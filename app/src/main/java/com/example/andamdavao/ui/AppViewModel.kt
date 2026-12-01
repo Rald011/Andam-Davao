@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -47,6 +48,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _announcements = MutableStateFlow(DataState<PublicAnnouncement>())
     private val _weather = MutableStateFlow<WeatherState>(WeatherState.Loading)
     private val _userLocation = MutableStateFlow<Pair<Double, Double>?>(null)
+    val userLocation: StateFlow<Pair<Double, Double>?> = _userLocation
 
     /** Centers with distance filled in and sorted nearest-first once location is known. */
     val centers: StateFlow<DataState<EvacuationCenter>> =
@@ -60,7 +62,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         refresh()
+        observeCentersLive()
         startWeatherLoop()
+    }
+
+    /** Live Firestore listener for the evacuation map. Replaces the one-shot center fetch after startup. */
+    private fun observeCentersLive() {
+        viewModelScope.launch {
+            centerRepo.observePublicEvacuationCenters()
+                .catch { emit(Result.failure(it)) }
+                .collect { result ->
+                    applyResult(
+                        flow = rawCenters,
+                        result = result,
+                        saveCache = { cache.saveCenters(it) },
+                        sample = SampleData.sampleCenters
+                    )
+                }
+        }
     }
 
     fun refresh() {
@@ -106,7 +125,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         flow.update { it.copy(isLoading = true) }
 
         // 2. Ask the server.
-        val result = fetch()
+        applyResult(flow, fetch(), saveCache, sample)
+    }
+
+    private suspend fun <T> applyResult(
+        flow: MutableStateFlow<DataState<T>>,
+        result: Result<List<T>>,
+        saveCache: (List<T>) -> Unit,
+        sample: List<T>
+    ) {
         val fresh = result.getOrNull()
         if (fresh != null) {
             withContext(Dispatchers.IO) { saveCache(fresh) }

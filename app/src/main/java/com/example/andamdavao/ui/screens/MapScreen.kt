@@ -27,14 +27,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
+import com.example.andamdavao.ui.components.OsmMapView
 import com.example.andamdavao.utils.CenterLogic
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.example.andamdavao.ui.components.EvacuationStatusBadge
 import com.example.andamdavao.ui.theme.*
 import com.example.andamdavao.utils.LocationUtils
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.*
 
 data class EmergencyFacility(
     val name: String,
@@ -47,13 +44,9 @@ data class EmergencyFacility(
 fun MapScreen(viewModel: AppViewModel = viewModel()) {
     val context = LocalContext.current
 
-    val davaoCityCenter = remember { LatLng(7.0722, 125.6131) }
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(davaoCityCenter, 12f)
-    }
-
     var searchQuery by remember { mutableStateOf("") }
     val centersState by viewModel.centers.collectAsState()
+    val userLocation by viewModel.userLocation.collectAsState()
     var selectedCenterId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCenter: EvacuationCenter? =
         selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
@@ -91,44 +84,14 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
             .fillMaxSize()
             .background(LightGrayBackground)
     ) {
-        GoogleMap(
+        OsmMapView(
             modifier = Modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState,
-            uiSettings = MapUiSettings(
-                zoomControlsEnabled = false,
-                myLocationButtonEnabled = false,
-                compassEnabled = true
-            ),
-            properties = MapProperties(
-                isMyLocationEnabled = hasLocationPermission
-            )
-        ) {
-            davaoFilteredCenters.forEach { center ->
-                key(center.id) {
-                    Marker(
-                        state = rememberMarkerState(position = LatLng(center.latitude, center.longitude)),
-                        title = center.centerName,
-                        snippet = "${center.barangay} \u00B7 ${center.status}",
-                        icon = BitmapDescriptorFactory.defaultMarker(markerHue(center.status)),
-                        onClick = {
-                            selectedCenterId = center.id
-                            true
-                        }
-                    )
-                }
-            }
-
-            if (showEmergencyFacilities) {
-                emergencyFacilities.forEach { facility ->
-                    Marker(
-                        state = rememberMarkerState(position = LatLng(facility.latitude, facility.longitude)),
-                        title = facility.name,
-                        snippet = facility.type
-                    )
-                }
-            }
-
-        }
+            centers = davaoFilteredCenters,
+            facilities = emergencyFacilities,
+            showFacilities = showEmergencyFacilities,
+            userLocation = if (hasLocationPermission) userLocation else null,
+            onCenterClick = { selectedCenterId = it }
+        )
 
         Column(
             modifier = Modifier
@@ -386,13 +349,6 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
             }
         }
     }
-}
-
-private fun markerHue(status: String): Float = when (status.lowercase()) {
-    "open" -> BitmapDescriptorFactory.HUE_GREEN
-    "full" -> BitmapDescriptorFactory.HUE_ORANGE
-    "closed" -> BitmapDescriptorFactory.HUE_RED
-    else -> BitmapDescriptorFactory.HUE_VIOLET
 }
 
 @Composable

@@ -1,46 +1,33 @@
 package com.example.andamdavao.data.repository
 
 import com.example.andamdavao.data.model.EvacuationCenter
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 class EvacuationCenterRepository {
 
     private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
+    // Only centers a DRRMO admin has verified are shown to the public.
+    private fun publicQuery(): Query =
+        firestore.collection(COLLECTION)
+            .whereIn("verificationStatus", listOf("Verified", "Approved"))
+
     /**
-     * Failure means "could not reach or read the server" (including Firebase not set up yet).
-     * Callers decide what to show; this class never invents data.
+     * One-shot read. Failure means "could not reach or read the server"
+     * (including Firebase not set up yet). Callers decide what to show;
+     * this class never invents data.
      */
     suspend fun fetchPublicEvacuationCenters(): Result<List<EvacuationCenter>> {
         return try {
-            val snapshot = firestore.collection("evacuation_centers")
-                .whereIn("verificationStatus", listOf("Verified", "Approved"))
-                .get()
-                .await()
-
-            val centers = snapshot.documents.map { doc ->
-                EvacuationCenter(
-                    id = doc.id,
-                    centerName = doc.getString("centerName") ?: "",
-                    address = doc.getString("address") ?: "",
-                    barangay = doc.getString("barangay") ?: "",
-                    district = doc.getString("district") ?: "",
-                    latitude = doc.getDouble("latitude") ?: 0.0,
-                    longitude = doc.getDouble("longitude") ?: 0.0,
-                    facilities = (doc.get("facilities") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
-                    capacity = doc.getLong("capacity")?.toInt() ?: 0,
-                    currentOccupancy = doc.getLong("currentOccupancy")?.toInt() ?: 0,
-                    status = doc.getString("status") ?: "Status unknown",
-                    verificationStatus = doc.getString("verificationStatus") ?: "",
-                    verifiedAt = doc.getString("verifiedAt") ?: "Recently",
-                    verifiedBy = doc.getString("verifiedBy") ?: "Official DRRMO",
-                    contactNumber = doc.getString("contactNumber") ?: ""
-                )
-            }.filter { it.isUsable() }
-
-            Result.success(centers)
+            val snapshot = publicQuery().get().await()
+            Result.success(snapshot.documents.mapNotNull { it.toCenter() })
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -48,7 +35,56 @@ class EvacuationCenterRepository {
         }
     }
 
-    // A center with no name or no coordinates would show up as a pin at 0,0.
-    private fun EvacuationCenter.isUsable(): Boolean =
-        centerName.isNotBlank() && !(latitude == 0.0 && longitude == 0.0)
+    /**
+     * Live updates. Emits a new list whenever an admin changes a center's status or
+     * occupancy, so the map pins and colors update without a manual refresh.
+     * Each emission is a Result: failure means the listener errored (offline, rules,
+     * Firebase not configured). The flow stays open so it can recover on its own.
+     */
+    fun observePublicEvacuationCenters(): Flow<Result<List<EvacuationCenter>>> = callbackFlow {
+        val registration = try {
+            publicQuery().addSnapshotListener { snapshot, error ->
+                when {
+                    error != null -> trySend(Result.failure(error))
+                    snapshot != null -> {
+                        // Skip the local-cache echo that arrives before the server answers:
+                        // it would flash stale data as "fresh".
+                        if (snapshot.metadata.isFromCache && snapshot.isEmpty) return@addSnapshotListener
+                        trySend(Result.success(snapshot.documents.mapNotNull { it.toCenter() }))
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Typically IllegalStateException when google-services.json is missing.
+            trySend(Result.failure(e))
+            null
+        }
+        awaitClose { registration?.remove() }
+    }
+
+    private fun DocumentSnapshot.toCenter(): EvacuationCenter? {
+        val center = EvacuationCenter(
+            id = id,
+            centerName = getString("centerName") ?: "",
+            address = getString("address") ?: "",
+            barangay = getString("barangay") ?: "",
+            district = getString("district") ?: "",
+            latitude = getDouble("latitude") ?: 0.0,
+            longitude = getDouble("longitude") ?: 0.0,
+            facilities = (get("facilities") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+            capacity = getLong("capacity")?.toInt() ?: 0,
+            currentOccupancy = getLong("currentOccupancy")?.toInt() ?: 0,
+            status = getString("status") ?: "Status unknown",
+            verificationStatus = getString("verificationStatus") ?: "",
+            verifiedAt = getString("verifiedAt") ?: "Recently",
+            verifiedBy = getString("verifiedBy") ?: "Official DRRMO",
+            contactNumber = getString("contactNumber") ?: ""
+        )
+        // A center with no name or no coordinates would show up as a pin at 0,0.
+        return center.takeIf { it.centerName.isNotBlank() && !(it.latitude == 0.0 && it.longitude == 0.0) }
+    }
+
+    private companion object {
+        const val COLLECTION = "evacuation_centers"
+    }
 }
