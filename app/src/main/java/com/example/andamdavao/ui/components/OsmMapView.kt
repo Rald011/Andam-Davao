@@ -42,7 +42,7 @@ fun OsmMapView(
     // cache in app-private storage so no storage permission is needed.
     remember {
         Configuration.getInstance().apply {
-            userAgentValue = context.packageName
+            userAgentValue = "AndamDavao/1.0 (+https://github.com/Rald011/Andam-Davao)"
             osmdroidBasePath = context.filesDir
             osmdroidTileCache = context.cacheDir.resolve("osmdroid")
         }
