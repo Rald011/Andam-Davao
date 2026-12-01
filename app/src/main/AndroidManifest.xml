@@ -18,10 +18,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AndamDavao">
 
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="YOUR_MAPS_API_KEY_HERE" />
-
         <service
             android:name=".service.AndamFirebaseMessagingService"
             android:exported="false">

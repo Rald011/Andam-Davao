@@ -1,0 +1,50 @@
+{
+  "ec_001": {
+    "centerName": "Rizal Memorial Coliseum",
+    "address": "Rizal Park, Poblacion District",
+    "barangay": "Poblacion 4-A",
+    "district": "Poblacion District",
+    "latitude": 7.0655,
+    "longitude": 125.6089,
+    "facilities": ["Large Hall", "Restrooms", "Water Supply", "First Aid", "Generator"],
+    "capacity": 1000,
+    "currentOccupancy": 400,
+    "status": "Open",
+    "verificationStatus": "Verified",
+    "verifiedAt": "Today at 08:30 AM",
+    "verifiedBy": "Davao City DRRMO Inspector",
+    "contactNumber": "(082) 221-1247"
+  },
+  "ec_002": {
+    "centerName": "Davao City National High School Gym",
+    "address": "F. Torres St, Poblacion District",
+    "barangay": "Poblacion 8-A",
+    "district": "Poblacion District",
+    "latitude": 7.0782,
+    "longitude": 125.6120,
+    "facilities": ["Covered Court", "Restrooms", "Water Supply", "First Aid"],
+    "capacity": 800,
+    "currentOccupancy": 780,
+    "status": "Full",
+    "verificationStatus": "Verified",
+    "verifiedAt": "Today at 09:15 AM",
+    "verifiedBy": "Barangay Disaster Response Team",
+    "contactNumber": "(082) 227-3105"
+  },
+  "ec_003": {
+    "centerName": "Calinan Gymnasium",
+    "address": "McArthur Highway, Calinan",
+    "barangay": "Calinan Poblacion",
+    "district": "Calinan District",
+    "latitude": 7.1852,
+    "longitude": 125.4598,
+    "facilities": ["Large Hall", "Restrooms", "Generator"],
+    "capacity": 600,
+    "currentOccupancy": 120,
+    "status": "Open",
+    "verificationStatus": "Verified",
+    "verifiedAt": "Yesterday at 04:00 PM",
+    "verifiedBy": "Calinan Admin Officer",
+    "contactNumber": "(082) 295-0122"
+  }
+}
