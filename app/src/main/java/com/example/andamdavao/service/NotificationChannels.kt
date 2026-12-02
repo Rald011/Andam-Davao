@@ -7,6 +7,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import androidx.annotation.RequiresApi
 
 /**
  * Notification channels. Created at app start so a push that names a channel
@@ -57,6 +58,7 @@ object NotificationChannels {
         )
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun ensureCategory(
         manager: NotificationManager,
         category: String,
@@ -68,6 +70,7 @@ object NotificationChannels {
         createChannel(manager, category, "$name (no vibration)", description, false, alarmSound)
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun createChannel(
         manager: NotificationManager,
         category: String,
