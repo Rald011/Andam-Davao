@@ -14,6 +14,12 @@ object AuthValidation {
 
     fun isValidPassword(password: String): Boolean = password.length >= MIN_PASSWORD_LENGTH
 
+    fun passwordChangeError(newPassword: String, confirmPassword: String): String? = when {
+        !isValidPassword(newPassword) -> "Password must be at least 8 characters."
+        newPassword != confirmPassword -> "New passwords do not match."
+        else -> null
+    }
+
     fun isValidDisplayName(displayName: String): Boolean {
         val value = displayName.trim()
         return value.isNotEmpty() && value.length <= MAX_DISPLAY_NAME_LENGTH

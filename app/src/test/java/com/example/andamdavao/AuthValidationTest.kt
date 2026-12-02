@@ -1,7 +1,9 @@
 package com.example.andamdavao
 
 import com.example.andamdavao.utils.AuthValidation
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,6 +28,19 @@ class AuthValidationTest {
         assertFalse(AuthValidation.isValidPassword("1234567"))
         assertTrue(AuthValidation.isValidPassword("12345678"))
         assertTrue(AuthValidation.isValidPassword("correct horse battery"))
+    }
+
+    @Test
+    fun passwordChange_rejectsWeakOrMismatchedPasswords() {
+        assertNull(AuthValidation.passwordChangeError("12345678", "12345678"))
+        assertEquals(
+            "Password must be at least 8 characters.",
+            AuthValidation.passwordChangeError("1234567", "1234567")
+        )
+        assertEquals(
+            "New passwords do not match.",
+            AuthValidation.passwordChangeError("12345678", "12345679")
+        )
     }
 
     @Test

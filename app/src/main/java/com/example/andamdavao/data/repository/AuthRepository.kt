@@ -2,6 +2,7 @@ package com.example.andamdavao.data.repository
 
 import com.google.firebase.FirebaseNetworkException
 import com.example.andamdavao.data.model.UserRole
+import com.example.andamdavao.utils.AuthValidation
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -34,6 +35,16 @@ sealed interface DeleteAccountResult {
     data object Success : DeleteAccountResult
     data object RequiresRecentLogin : DeleteAccountResult
     data class Failure(val message: String) : DeleteAccountResult
+}
+
+sealed interface UpdateDisplayNameResult {
+    data object Success : UpdateDisplayNameResult
+    data class Failure(val message: String) : UpdateDisplayNameResult
+}
+
+sealed interface ChangePasswordResult {
+    data object Success : ChangePasswordResult
+    data class Failure(val message: String) : ChangePasswordResult
 }
 
 class AuthRepository {
@@ -197,6 +208,62 @@ class AuthRepository {
             DeleteAccountResult.Failure("Incorrect email or password")
         } catch (e: Exception) {
             DeleteAccountResult.Failure(mapAuthError(e))
+        }
+    }
+
+    suspend fun updateDisplayName(displayName: String): UpdateDisplayNameResult {
+        val user = auth?.currentUser
+            ?: return UpdateDisplayNameResult.Failure("You are not signed in.")
+        val cleanName = displayName.trim()
+        if (!AuthValidation.isValidDisplayName(cleanName)) {
+            return UpdateDisplayNameResult.Failure("Enter a display name under 60 characters.")
+        }
+
+        return try {
+            val db = firestore
+            if (db != null) {
+                db.collection("users").document(user.uid)
+                    .set(mapOf("displayName" to cleanName), SetOptions.merge())
+                    .await()
+            }
+            user.updateProfile(
+                UserProfileChangeRequest.Builder().setDisplayName(cleanName).build()
+            ).await()
+            UpdateDisplayNameResult.Success
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            UpdateDisplayNameResult.Failure(mapAuthError(e))
+        }
+    }
+
+    suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String
+    ): ChangePasswordResult {
+        val user = auth?.currentUser
+            ?: return ChangePasswordResult.Failure("You are not signed in.")
+        val email = user.email
+            ?: return ChangePasswordResult.Failure("This account cannot change its password here.")
+        if (!AuthValidation.isValidPassword(newPassword)) {
+            return ChangePasswordResult.Failure("Password must be at least 8 characters.")
+        }
+
+        return try {
+            val credential = EmailAuthProvider.getCredential(email, currentPassword)
+            user.reauthenticate(credential).await()
+            user.updatePassword(newPassword).await()
+            ChangePasswordResult.Success
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            ChangePasswordResult.Failure("Current password is incorrect.")
+        } catch (e: FirebaseAuthWeakPasswordException) {
+            ChangePasswordResult.Failure("Password must be at least 8 characters.")
+        } catch (e: FirebaseAuthRecentLoginRequiredException) {
+            ChangePasswordResult.Failure("Please sign in again and retry.")
+        } catch (e: Exception) {
+            ChangePasswordResult.Failure(mapAuthError(e))
         }
     }
 

@@ -18,7 +18,9 @@ import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.data.model.EarthquakeState
 import com.example.andamdavao.data.model.UserRole
 import com.example.andamdavao.data.repository.AuthRepository
+import com.example.andamdavao.data.repository.ChangePasswordResult
 import com.example.andamdavao.data.repository.DeleteAccountResult
+import com.example.andamdavao.data.repository.UpdateDisplayNameResult
 import com.example.andamdavao.data.repository.EvacuationCenterRepository
 import com.example.andamdavao.data.repository.WeatherRepository
 import com.example.andamdavao.data.repository.mapAuthError
@@ -72,6 +74,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val authMessage: StateFlow<String?> = _authMessage.asStateFlow()
     private val _deleteRequiresPassword = MutableStateFlow(false)
     val deleteRequiresPassword: StateFlow<Boolean> = _deleteRequiresPassword.asStateFlow()
+    private val _accountActionInProgress = MutableStateFlow(false)
+    val accountActionInProgress: StateFlow<Boolean> = _accountActionInProgress.asStateFlow()
+    private val _accountMessage = MutableStateFlow<String?>(null)
+    val accountMessage: StateFlow<String?> = _accountMessage.asStateFlow()
+    private val _accountMessageIsError = MutableStateFlow(false)
+    val accountMessageIsError: StateFlow<Boolean> = _accountMessageIsError.asStateFlow()
     private val _favorites = MutableStateFlow<Set<String>>(emptySet())
     val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
     private var signedInUid: String? = null
@@ -519,6 +527,65 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    fun updateDisplayName(displayName: String) {
+        if (!AuthValidation.isValidDisplayName(displayName)) {
+            _accountMessageIsError.value = true
+            _accountMessage.value = "Enter a display name under 60 characters."
+            return
+        }
+        _accountActionInProgress.value = true
+        _accountMessage.value = null
+        viewModelScope.launch {
+            when (val result = authRepo.updateDisplayName(displayName)) {
+                UpdateDisplayNameResult.Success -> {
+                    val current = _authState.value
+                    if (current is AuthState.SignedIn) {
+                        _authState.value = current.copy(displayName = displayName.trim())
+                    }
+                    _accountMessageIsError.value = false
+                    _accountMessage.value = "Display name updated."
+                }
+                is UpdateDisplayNameResult.Failure -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = result.message
+                }
+            }
+            _accountActionInProgress.value = false
+        }
+    }
+
+    fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ) {
+        val validationError = AuthValidation.passwordChangeError(newPassword, confirmPassword)
+        if (validationError != null) {
+            _accountMessageIsError.value = true
+            _accountMessage.value = validationError
+            return
+        }
+        _accountActionInProgress.value = true
+        _accountMessage.value = null
+        viewModelScope.launch {
+            when (val result = authRepo.changePassword(currentPassword, newPassword)) {
+                ChangePasswordResult.Success -> {
+                    _accountMessageIsError.value = false
+                    _accountMessage.value = "Password updated."
+                }
+                is ChangePasswordResult.Failure -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = result.message
+                }
+            }
+            _accountActionInProgress.value = false
+        }
+    }
+
+    fun clearAccountMessage() {
+        _accountMessage.value = null
     }
 
     fun clearDeletePasswordRequirement() {
