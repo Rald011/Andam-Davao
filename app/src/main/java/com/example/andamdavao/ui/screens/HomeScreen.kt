@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
+import com.example.andamdavao.ui.components.ForecastCard
 import com.example.andamdavao.ui.components.WeatherCard
 import com.example.andamdavao.ui.theme.*
 
@@ -44,6 +45,7 @@ fun HomeScreen(
 
     val announcementsState by viewModel.announcements.collectAsState()
     val weatherState by viewModel.weather.collectAsState()
+    val forecastState by viewModel.forecast.collectAsState()
 
     val activeAnnouncements = announcementsState.items.filter { !it.isHistory }
     val primaryAlert = activeAnnouncements.firstOrNull { it.severity == "Urgent" }
@@ -197,6 +199,10 @@ fun HomeScreen(
             WeatherCard(
                 state = weatherState,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+            ForecastCard(
+                state = forecastState,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
             )
         }
 

@@ -13,6 +13,8 @@ import com.example.andamdavao.data.model.SampleData
 import com.example.andamdavao.data.model.WeatherState
 import com.example.andamdavao.data.repository.AnnouncementRepository
 import com.example.andamdavao.data.repository.EarthquakeRepository
+import com.example.andamdavao.data.repository.ForecastRepository
+import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.data.model.EarthquakeState
 import com.example.andamdavao.data.repository.EvacuationCenterRepository
 import com.example.andamdavao.data.repository.WeatherRepository
@@ -45,6 +47,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val centerRepo = EvacuationCenterRepository()
     private val announcementRepo = AnnouncementRepository()
     private val earthquakeRepo = EarthquakeRepository()
+    private val forecastRepo = ForecastRepository()
+    private val _forecast = MutableStateFlow(ForecastState())
     private val _earthquakes = MutableStateFlow(EarthquakeState())
     private val weatherRepo = WeatherRepository()
 
@@ -64,6 +68,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val announcements: StateFlow<DataState<PublicAnnouncement>> = _announcements.asStateFlow()
     val weather: StateFlow<WeatherState> = _weather.asStateFlow()
     val earthquakes: StateFlow<EarthquakeState> = _earthquakes.asStateFlow()
+    val forecast: StateFlow<ForecastState> = _forecast.asStateFlow()
 
     init {
         refresh()
@@ -71,6 +76,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         observeAnnouncementsLive()
         startWeatherLoop()
         startEarthquakeLoop()
+        startForecastLoop()
     }
 
     /** Live Firestore listener for the evacuation map. Replaces the one-shot center fetch after startup. */
@@ -180,6 +186,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** 7-day forecast, refreshed every 30 minutes while the app is open. Failures keep the last forecast. */
+    private fun startForecastLoop() {
+        viewModelScope.launch {
+            while (isActive) {
+                val days = forecastRepo.fetchDavaoForecast().getOrNull()
+                if (days != null) {
+                    _forecast.value = ForecastState(
+                        days = days,
+                        isLoading = false,
+                        hasError = false,
+                        lastUpdatedMillis = System.currentTimeMillis()
+                    )
+                    delay(FORECAST_REFRESH_MS)
+                } else {
+                    _forecast.value = _forecast.value.copy(isLoading = false, hasError = true)
+                    delay(WEATHER_RETRY_MS)
+                }
+            }
+        }
+    }
+
     /** Checks the USGS feed every few minutes while the app is open. Failures keep the last data and flag an error. */
     private fun startEarthquakeLoop() {
         viewModelScope.launch {
@@ -257,6 +284,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         const val WEATHER_REFRESH_MS = 15 * 60_000L
         const val WEATHER_RETRY_MS = 60_000L
         const val EARTHQUAKE_REFRESH_MS = 10 * 60_000L
+        const val FORECAST_REFRESH_MS = 30 * 60_000L
         const val WEATHER_MAX_STALE_MS = 3 * 60 * 60_000L
     }
 }
