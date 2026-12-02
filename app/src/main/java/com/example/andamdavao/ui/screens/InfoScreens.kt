@@ -26,7 +26,7 @@ import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.ui.theme.*
 
 // TODO: replace with the real support address before release.
-private const val SUPPORT_EMAIL = "support@example.com"
+private const val SUPPORT_EMAIL = "jeraldjamespatiag21@gmail.com"
 
 private data class FaqItem(val question: String, val answer: String)
 
