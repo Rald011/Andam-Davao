@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,12 +18,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.example.andamdavao.BuildConfig
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 // TODO: replace with the real support address before release.
@@ -129,8 +132,18 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             InfoCard {
-                Text("Andam Davao", color = PrimaryNavy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Version ${BuildConfig.VERSION_NAME}", color = TextPrimaryNavy, fontSize = 14.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_andam_logo),
+                        contentDescription = "Andam Davao logo",
+                        modifier = Modifier.size(56.dp)
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column {
+                        Text("Andam Davao", color = PrimaryNavy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("Version ${BuildConfig.VERSION_NAME}", color = TextPrimaryNavy, fontSize = 14.sp)
+                    }
+                }
             }
             InfoCard {
                 Text("About the app", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
