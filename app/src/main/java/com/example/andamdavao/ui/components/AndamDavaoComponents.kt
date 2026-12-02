@@ -1,6 +1,7 @@
 package com.example.andamdavao.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,10 +21,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 @Composable
@@ -35,31 +38,11 @@ fun AndamShieldLogo(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .size(110.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(PrimaryNavy, RoyalBlue)
-                    ),
-                    shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp, bottomStart = 55.dp, bottomEnd = 55.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Shield,
-                contentDescription = "Andam Davao Shield",
-                tint = SurfaceWhite,
-                modifier = Modifier.size(64.dp)
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(0.7f)
-                    .height(6.dp)
-                    .background(CrimsonRed, shape = RoundedCornerShape(3.dp))
-            )
-        }
+        Image(
+            painter = painterResource(R.drawable.ic_andam_logo),
+            contentDescription = "Andam Davao logo",
+            modifier = Modifier.size(120.dp)
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
