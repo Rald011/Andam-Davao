@@ -11,7 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.TextButtonDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -77,7 +77,7 @@ fun SettingsScreen(
         cursorColor = PrimaryNavy
     )
 
-    val dialogButtonColors = TextButtonDefaults.textButtonColors(
+    val dialogButtonColors = ButtonDefaults.textButtonColors(
         contentColor = PrimaryNavy,
         disabledContentColor = TextSecondary
     )
