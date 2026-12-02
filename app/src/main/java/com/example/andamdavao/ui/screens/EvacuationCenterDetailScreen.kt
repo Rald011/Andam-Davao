@@ -24,6 +24,8 @@ import com.example.andamdavao.utils.LocationUtils
 @Composable
 fun EvacuationCenterDetailScreen(
     center: EvacuationCenter,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     onBackClicked: () -> Unit
 ) {
     val context = LocalContext.current
@@ -62,7 +64,24 @@ fun EvacuationCenterDetailScreen(
                     )
                 }
 
-                EvacuationStatusBadge(statusText = center.status)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onToggleFavorite) {
+                        Icon(
+                            imageVector = if (isFavorite) {
+                                Icons.Default.Favorite
+                            } else {
+                                Icons.Default.FavoriteBorder
+                            },
+                            contentDescription = if (isFavorite) {
+                                "Remove from favorites"
+                            } else {
+                                "Add to favorites"
+                            },
+                            tint = if (isFavorite) CrimsonRed else TextSecondary
+                        )
+                    }
+                    EvacuationStatusBadge(statusText = center.status)
+                }
             }
         }
 

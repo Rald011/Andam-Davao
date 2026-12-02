@@ -18,6 +18,7 @@ import com.example.andamdavao.ui.components.NavTab
 private const val SUB_DIRECTORY = "directory"
 private const val SUB_HOTLINES = "hotlines"
 private const val SUB_GUIDES = "guides"
+private const val SUB_FAVORITES = "favorites"
 
 @Composable
 fun MainScreen(
@@ -33,6 +34,7 @@ fun MainScreen(
 
     val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val announcementsState by viewModel.announcements.collectAsStateWithLifecycle()
+    val favorites by viewModel.favorites.collectAsStateWithLifecycle()
 
     val currentTab = NavTab.fromRoute(currentTabRoute)
     val selectedCenter = selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
@@ -79,6 +81,8 @@ fun MainScreen(
                 selectedCenter != null -> {
                     EvacuationCenterDetailScreen(
                         center = selectedCenter,
+                        isFavorite = selectedCenter.id in favorites,
+                        onToggleFavorite = { viewModel.toggleFavorite(selectedCenter.id) },
                         onBackClicked = { selectedCenterId = null }
                     )
                 }
@@ -93,6 +97,14 @@ fun MainScreen(
                 subScreen == SUB_DIRECTORY -> {
                     EvacuationDirectoryScreen(
                         initialQuery = directoryQuery,
+                        onCenterSelected = { center -> selectedCenterId = center.id },
+                        onBackClicked = { subScreen = null },
+                        viewModel = viewModel
+                    )
+                }
+
+                subScreen == SUB_FAVORITES -> {
+                    FavoritesScreen(
                         onCenterSelected = { center -> selectedCenterId = center.id },
                         onBackClicked = { subScreen = null },
                         viewModel = viewModel
@@ -128,7 +140,9 @@ fun MainScreen(
                         NavTab.More -> MoreScreen(
                             onSignInClicked = onSignInClicked,
                             onHotlinesClicked = { subScreen = SUB_HOTLINES },
-                            onGuidesClicked = { subScreen = SUB_GUIDES }
+                            onGuidesClicked = { subScreen = SUB_GUIDES },
+                            onFavoritesClicked = { subScreen = SUB_FAVORITES },
+                            viewModel = viewModel
                         )
                     }
                 }

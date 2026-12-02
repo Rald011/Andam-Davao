@@ -48,6 +48,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
     var recenterRequest by remember { mutableStateOf(0) }
     val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
+    val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     var selectedCenterId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCenter: EvacuationCenter? =
         selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
@@ -309,7 +310,24 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             )
                         }
 
-                        EvacuationStatusBadge(statusText = center.status)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { viewModel.toggleFavorite(center.id) }) {
+                                Icon(
+                                    imageVector = if (center.id in favorites) {
+                                        Icons.Default.Favorite
+                                    } else {
+                                        Icons.Default.FavoriteBorder
+                                    },
+                                    contentDescription = if (center.id in favorites) {
+                                        "Remove from favorites"
+                                    } else {
+                                        "Add to favorites"
+                                    },
+                                    tint = if (center.id in favorites) CrimsonRed else TextSecondary
+                                )
+                            }
+                            EvacuationStatusBadge(statusText = center.status)
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))

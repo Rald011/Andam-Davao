@@ -31,6 +31,13 @@ class LocalCache(context: Context) {
     fun loadWeather(): Cached<WeatherData>? =
         load(KEY_WEATHER) { JsonCodec.weatherFromJson(it) }
 
+    fun loadFavoriteIds(): Set<String> =
+        prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().toSet()
+
+    fun saveFavoriteIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_FAVORITES, ids.toSet()).apply()
+    }
+
     private fun save(key: String, json: String) {
         prefs.edit()
             .putString(key, json)
@@ -51,6 +58,7 @@ class LocalCache(context: Context) {
         const val KEY_CENTERS = "centers"
         const val KEY_ANNOUNCEMENTS = "announcements"
         const val KEY_WEATHER = "weather"
+        const val KEY_FAVORITES = "favorite_ids"
         const val TIME_SUFFIX = "_saved_at"
     }
 }

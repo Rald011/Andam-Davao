@@ -33,7 +33,14 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      allow read, delete: if isAuthenticated() && request.auth.uid == userId;
+      allow create, update: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly(['displayName', 'createdAt', 'favorites']) &&
+        request.resource.data.displayName is string &&
+        request.resource.data.displayName.size() < 60 &&
+        request.resource.data.createdAt is int &&
+        request.resource.data.favorites is list &&
+        request.resource.data.favorites.size() <= 100;
     }
 
     match /activity_logs/{logId} {
