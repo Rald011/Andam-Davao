@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
         val prefs = getSharedPreferences("andam_prefs", Context.MODE_PRIVATE)
 
+        com.example.andamdavao.service.NotificationChannels.ensure(this)
         subscribeToPublicAlerts()
         requestNotificationPermissionIfNeeded()
 

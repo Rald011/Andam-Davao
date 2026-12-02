@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.TimeUtils
 
 @Composable
 fun AlertsScreen(
@@ -31,6 +32,7 @@ fun AlertsScreen(
     val tabs = listOf("Latest", "History")
 
     val state by viewModel.announcements.collectAsState()
+    val quakes by viewModel.earthquakes.collectAsState()
     val latestAlerts = state.items.filter { !it.isHistory }
     val historyAlerts = state.items.filter { it.isHistory }
 
@@ -105,6 +107,110 @@ fun AlertsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (selectedTab == 0) {
+                item(key = "quake_header") {
+                    Column {
+                        Text(
+                            text = "Earthquakes near Davao",
+                            color = PrimaryNavy,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Automatic \u2022 USGS \u2022 M4.0+ within 500 km \u2022 last 24 hours",
+                            color = TextSecondary,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+                if (quakes.events.isEmpty()) {
+                    item(key = "quake_empty") {
+                        Text(
+                            text = when {
+                                quakes.hasError -> "Earthquake data is unavailable right now."
+                                quakes.isLoading -> "Checking USGS\u2026"
+                                else -> "No M4.0+ earthquakes within 500 km in the last 24 hours."
+                            },
+                            color = TextSecondary,
+                            fontSize = 13.sp
+                        )
+                    }
+                } else if (quakes.hasError) {
+                    item(key = "quake_stale") {
+                        Text(
+                            text = "Could not reach USGS. Showing the last data received.",
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+                items(quakes.events, key = { "quake_" + it.id }) { quake ->
+                    val quakeColor = when {
+                        quake.magnitude >= 6.0 -> CrimsonRed
+                        quake.magnitude >= 5.0 -> StatusCautionAmber
+                        else -> RoyalBlue
+                    }
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Surface(
+                                color = quakeColor.copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.size(44.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = "M" + String.format(java.util.Locale.US, "%.1f", quake.magnitude),
+                                        color = quakeColor,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = quake.place,
+                                    color = PrimaryNavy,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "${quake.distanceKm} km from Davao \u2022 depth ${quake.depthKm.toInt()} km \u2022 " +
+                                        TimeUtils.formatAgo(quake.timeMillis),
+                                    color = TextPrimaryNavy,
+                                    fontSize = 13.sp
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Source: USGS (automatic). Not an official PHIVOLCS or NDRRMC bulletin.",
+                                    color = TextSecondary,
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                    }
+                }
+                item(key = "announcements_header") {
+                    Text(
+                        text = "Official announcements",
+                        color = PrimaryNavy,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
             if (currentList.isEmpty() && !state.isLoading) {
                 item {
                     Text(

@@ -1,0 +1,118 @@
+package com.example.andamdavao.ui.components
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.andamdavao.data.model.ForecastState
+import com.example.andamdavao.ui.theme.CrimsonRed
+import com.example.andamdavao.ui.theme.PrimaryNavy
+import com.example.andamdavao.ui.theme.SurfaceWhite
+import com.example.andamdavao.ui.theme.TextPrimaryNavy
+import com.example.andamdavao.ui.theme.TextSecondary
+import com.example.andamdavao.utils.ForecastParser
+import kotlin.math.roundToInt
+
+@Composable
+fun ForecastCard(
+    state: ForecastState,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "7-day forecast \u2022 Davao City",
+                color = PrimaryNavy,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+
+            if (state.days.isEmpty()) {
+                Text(
+                    text = if (state.hasError) "Forecast is unavailable right now." else "Loading forecast\u2026",
+                    color = TextSecondary,
+                    fontSize = 13.sp
+                )
+            } else {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    state.days.forEachIndexed { index, day ->
+                        Surface(
+                            color = if (day.isAlertLevel) Color(0xFFFDE8E8) else Color(0xFFF3F6FB),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .width(72.dp)
+                                    .padding(vertical = 10.dp, horizontal = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = ForecastParser.dayLabel(day.date, index == 0),
+                                    color = PrimaryNavy,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(text = ForecastParser.symbolFor(day.weatherCode), fontSize = 22.sp)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "${day.high.roundToInt()}\u00B0",
+                                    color = TextPrimaryNavy,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${day.low.roundToInt()}\u00B0",
+                                    color = TextSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = day.rainChance?.let { "$it%" } ?: "--",
+                                    color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else TextSecondary,
+                                    fontSize = 11.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "High / low in \u00B0C, chance of rain below. Source: Open-Meteo model forecast, not an official PAGASA bulletin." +
+                        if (state.hasError) " Could not refresh; showing the last forecast." else "",
+                    color = TextSecondary,
+                    fontSize = 10.sp
+                )
+            }
+        }
+    }
+}
