@@ -16,8 +16,15 @@ import com.example.andamdavao.data.repository.EarthquakeRepository
 import com.example.andamdavao.data.repository.ForecastRepository
 import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.data.model.EarthquakeState
+import com.example.andamdavao.data.model.UserRole
+import com.example.andamdavao.data.repository.AuthRepository
+import com.example.andamdavao.data.repository.ChangePasswordResult
+import com.example.andamdavao.data.repository.DeleteAccountResult
+import com.example.andamdavao.data.repository.UpdateDisplayNameResult
 import com.example.andamdavao.data.repository.EvacuationCenterRepository
 import com.example.andamdavao.data.repository.WeatherRepository
+import com.example.andamdavao.data.repository.mapAuthError
+import com.example.andamdavao.utils.AuthValidation
 import com.example.andamdavao.utils.CenterLogic
 import com.example.andamdavao.utils.LocationUtils
 import com.google.android.gms.location.LocationServices
@@ -38,6 +45,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+sealed interface AuthState {
+    data object SignedOut : AuthState
+    data object Working : AuthState
+    data class SignedIn(val displayName: String, val role: UserRole) : AuthState
+    data class Error(val message: String) : AuthState
+}
+
 /**
  * One ViewModel shared by all screens (obtained with viewModel() from the Activity).
  * Flow: show saved data instantly, refresh from the network, keep saved data if refresh fails.
@@ -52,6 +66,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _forecast = MutableStateFlow(ForecastState())
     private val _earthquakes = MutableStateFlow(EarthquakeState())
     private val weatherRepo = WeatherRepository()
+    private val authRepo = AuthRepository()
+
+    private val _authState = MutableStateFlow<AuthState>(AuthState.SignedOut)
+    val authState: StateFlow<AuthState> = _authState.asStateFlow()
+    private val _authMessage = MutableStateFlow<String?>(null)
+    val authMessage: StateFlow<String?> = _authMessage.asStateFlow()
+    private val _deleteRequiresPassword = MutableStateFlow(false)
+    val deleteRequiresPassword: StateFlow<Boolean> = _deleteRequiresPassword.asStateFlow()
+    private val _accountActionInProgress = MutableStateFlow(false)
+    val accountActionInProgress: StateFlow<Boolean> = _accountActionInProgress.asStateFlow()
+    private val _accountMessage = MutableStateFlow<String?>(null)
+    val accountMessage: StateFlow<String?> = _accountMessage.asStateFlow()
+    private val _accountMessageIsError = MutableStateFlow(false)
+    val accountMessageIsError: StateFlow<Boolean> = _accountMessageIsError.asStateFlow()
+    private val _favorites = MutableStateFlow<Set<String>>(emptySet())
+    val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+    private var signedInUid: String? = null
+    private var authActionInProgress = false
+    private var canSyncFavorites = false
 
     private val rawCenters = MutableStateFlow(DataState<EvacuationCenter>())
     private val _announcements = MutableStateFlow(DataState<PublicAnnouncement>())
@@ -72,12 +105,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val forecast: StateFlow<ForecastState> = _forecast.asStateFlow()
 
     init {
+        _favorites.value = cache.loadFavoriteIds()
         loadCachedData()
         observeCentersLive()
         observeAnnouncementsLive()
         startWeatherLoop()
         startEarthquakeLoop()
         startForecastLoop()
+        observeAuthState()
     }
 
     /** Show saved data immediately. The live listeners replace it with server data. */
@@ -304,6 +339,283 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: SecurityException) {
             // Permission revoked between the check and the call. Ignore.
             cancellation.cancel()
+        }
+    }
+
+    private fun observeAuthState() {
+        viewModelScope.launch {
+            authRepo.authState
+                .catch { emit(null) }
+                .collect { user ->
+                    if (user == null) {
+                        signedInUid = null
+                        canSyncFavorites = false
+                        _deleteRequiresPassword.value = false
+                        _authState.value = AuthState.SignedOut
+                        _favorites.value = cache.loadFavoriteIds()
+                    } else if (!authActionInProgress) {
+                        hydrateSession(user.uid, user.displayName)
+                    }
+                }
+        }
+    }
+
+    private suspend fun hydrateSession(uid: String, fallbackName: String) {
+        if (signedInUid == uid && _authState.value is AuthState.SignedIn) return
+        _authState.value = AuthState.Working
+        signedInUid = uid
+
+        val role = authRepo.checkAdminRole(uid)
+        val localFavorites = cache.loadFavoriteIds()
+        val profile = authRepo.loadUserProfile(uid).getOrNull()
+        canSyncFavorites = profile != null
+        val remoteFavorites = profile?.favorites.orEmpty()
+        val displayName = profile?.displayName?.takeIf { it.isNotBlank() }
+            ?: fallbackName.takeIf { it.isNotBlank() }
+            ?: "Resident"
+
+        val merged = (localFavorites + remoteFavorites).toSet()
+        _favorites.value = merged
+        cache.saveFavoriteIds(merged)
+        if (profile != null && merged != remoteFavorites.toSet()) {
+            authRepo.saveFavorites(uid, merged.toList())
+        }
+
+        _authState.value = AuthState.SignedIn(displayName, role)
+    }
+
+    fun signIn(email: String, password: String) {
+        if (!AuthValidation.isValidEmail(email)) {
+            _authState.value = AuthState.Error("Enter a valid email address.")
+            return
+        }
+        if (!AuthValidation.isValidPassword(password)) {
+            _authState.value = AuthState.Error("Password must be at least 8 characters.")
+            return
+        }
+
+        _authState.value = AuthState.Working
+        _authMessage.value = null
+        authActionInProgress = true
+        viewModelScope.launch {
+            try {
+                val result = authRepo.signIn(email, password)
+                if (result.isSuccess) {
+                    val user = authRepo.currentUser
+                    if (user != null) {
+                        hydrateSession(user.uid, user.displayName.orEmpty())
+                    } else {
+                        _authState.value = AuthState.Error("Could not sign in.")
+                    }
+                } else {
+                    _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
+                }
+            } finally {
+                authActionInProgress = false
+            }
+        }
+    }
+
+    fun signUp(email: String, password: String, displayName: String) {
+        if (!AuthValidation.isValidEmail(email)) {
+            _authState.value = AuthState.Error("Enter a valid email address.")
+            return
+        }
+        if (!AuthValidation.isValidPassword(password)) {
+            _authState.value = AuthState.Error("Password must be at least 8 characters.")
+            return
+        }
+        if (!AuthValidation.isValidDisplayName(displayName)) {
+            _authState.value = AuthState.Error("Enter a display name under 60 characters.")
+            return
+        }
+
+        _authState.value = AuthState.Working
+        _authMessage.value = null
+        authActionInProgress = true
+        viewModelScope.launch {
+            try {
+                val result = authRepo.signUp(email, password, displayName)
+                if (result.isSuccess) {
+                    val user = authRepo.currentUser
+                    if (user != null) {
+                        hydrateSession(user.uid, displayName.trim())
+                    } else {
+                        _authState.value = AuthState.SignedIn(
+                            displayName.trim(),
+                            UserRole.RESIDENT
+                        )
+                    }
+                    _authMessage.value = "Account created. Check your email to verify it."
+                } else {
+                    _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
+                }
+            } finally {
+                authActionInProgress = false
+            }
+        }
+    }
+
+    fun signOut() {
+        authActionInProgress = false
+        authRepo.signOut()
+        signedInUid = null
+        canSyncFavorites = false
+        _deleteRequiresPassword.value = false
+        _authState.value = AuthState.SignedOut
+        _favorites.value = cache.loadFavoriteIds()
+        _authMessage.value = null
+    }
+
+    fun sendPasswordReset(email: String) {
+        if (!AuthValidation.isValidEmail(email)) {
+            _authState.value = AuthState.Error("Enter a valid email address.")
+            return
+        }
+
+        _authState.value = AuthState.Working
+        _authMessage.value = null
+        viewModelScope.launch {
+            val result = authRepo.sendPasswordReset(email)
+            if (result.isSuccess) {
+                _authState.value = AuthState.SignedOut
+                _authMessage.value = "Password reset email sent. Check your inbox."
+            } else {
+                _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
+            }
+        }
+    }
+
+    fun sendEmailVerification() {
+        viewModelScope.launch {
+            val result = authRepo.sendEmailVerification()
+            _authMessage.value = if (result.isSuccess) {
+                "Verification email sent."
+            } else {
+                mapAuthError(result.exceptionOrNull())
+            }
+        }
+    }
+
+    fun deleteAccount(password: String? = null) {
+        val previous = _authState.value
+        _authState.value = AuthState.Working
+        _authMessage.value = null
+        viewModelScope.launch {
+            when (val result = authRepo.deleteAccount(password)) {
+                DeleteAccountResult.Success -> {
+                    cache.saveFavoriteIds(emptySet())
+                    signedInUid = null
+                    canSyncFavorites = false
+                    _deleteRequiresPassword.value = false
+                    _favorites.value = emptySet()
+                    _authState.value = AuthState.SignedOut
+                    _authMessage.value = "Account deleted."
+                }
+                DeleteAccountResult.RequiresRecentLogin -> {
+                    _authState.value = previous
+                    _deleteRequiresPassword.value = true
+                    _authMessage.value = "Please re-enter your password to delete the account."
+                }
+                is DeleteAccountResult.Failure -> {
+                    _authState.value = if (previous is AuthState.SignedIn) {
+                        previous
+                    } else {
+                        AuthState.Error(result.message)
+                    }
+                    _authMessage.value = result.message
+                }
+            }
+        }
+    }
+
+    fun updateDisplayName(displayName: String) {
+        if (!AuthValidation.isValidDisplayName(displayName)) {
+            _accountMessageIsError.value = true
+            _accountMessage.value = "Enter a display name under 60 characters."
+            return
+        }
+        _accountActionInProgress.value = true
+        _accountMessage.value = null
+        viewModelScope.launch {
+            when (val result = authRepo.updateDisplayName(displayName)) {
+                UpdateDisplayNameResult.Success -> {
+                    val current = _authState.value
+                    if (current is AuthState.SignedIn) {
+                        _authState.value = current.copy(displayName = displayName.trim())
+                    }
+                    _accountMessageIsError.value = false
+                    _accountMessage.value = "Display name updated."
+                }
+                is UpdateDisplayNameResult.Failure -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = result.message
+                }
+            }
+            _accountActionInProgress.value = false
+        }
+    }
+
+    fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ) {
+        val validationError = AuthValidation.passwordChangeError(newPassword, confirmPassword)
+        if (validationError != null) {
+            _accountMessageIsError.value = true
+            _accountMessage.value = validationError
+            return
+        }
+        _accountActionInProgress.value = true
+        _accountMessage.value = null
+        viewModelScope.launch {
+            when (val result = authRepo.changePassword(currentPassword, newPassword)) {
+                ChangePasswordResult.Success -> {
+                    _accountMessageIsError.value = false
+                    _accountMessage.value = "Password updated."
+                }
+                is ChangePasswordResult.Failure -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = result.message
+                }
+            }
+            _accountActionInProgress.value = false
+        }
+    }
+
+    fun clearAccountMessage() {
+        _accountMessage.value = null
+    }
+
+    fun clearDeletePasswordRequirement() {
+        _deleteRequiresPassword.value = false
+    }
+
+    fun clearAuthMessage() {
+        _authMessage.value = null
+    }
+
+    fun clearAuthError() {
+        if (_authState.value is AuthState.Error) {
+            _authState.value = AuthState.SignedOut
+        }
+    }
+
+    fun toggleFavorite(centerId: String) {
+        if (centerId.isBlank()) return
+        val updated = if (centerId in _favorites.value) {
+            _favorites.value - centerId
+        } else {
+            _favorites.value + centerId
+        }
+        _favorites.value = updated
+        cache.saveFavoriteIds(updated)
+
+        val uid = signedInUid ?: return
+        if (!canSyncFavorites) return
+        viewModelScope.launch {
+            authRepo.saveFavorites(uid, updated.toList())
         }
     }
 

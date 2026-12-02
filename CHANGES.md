@@ -1,5 +1,31 @@
 # Changes in this update
 
+Added
+- Optional resident email and password accounts, with admin sign-in on the same screen
+- Guest-first favorites with heart toggles on center cards, the map card, and the detail screen
+- Favorites screen reachable from More
+- Local favorites for guests, merged into the account on sign-in
+- Privacy screen, consent checkbox, password reset, and email verification
+- Admin role from the admins collection, with resident fallback when the check fails
+- Account deletion with password re-entry when Firebase requires a recent login
+- Unit tests for email, password, and display name validation
+
+Changed
+- users/{uid} stores only displayName, createdAt, and favorites
+- firestore.rules users match is limited to own documents and allowed keys
+
+Security
+- No passwords or emails are logged
+- Bad credentials use one generic message
+- Password minimum is 8 characters
+- Sync and role-check failures do not crash the app or block residents
+
+Not done
+- Not compiled here (no Android SDK). Run a build first.
+- Firestore rules cannot check every favorites element type. The client writes strings only.
+
+# Previous update
+
 Fixed
 - WeatherRepository imported HttpUrlConnection (wrong case), so it did not compile
 - Home "Latest Updates" and the Alerts tab always showed SampleData, never real data
