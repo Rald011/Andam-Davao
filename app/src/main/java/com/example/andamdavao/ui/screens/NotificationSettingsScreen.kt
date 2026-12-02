@@ -1,0 +1,324 @@
+package com.example.andamdavao.ui.screens
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.andamdavao.data.local.LocalCache
+import com.example.andamdavao.data.local.NotificationSettings
+import com.example.andamdavao.service.NotificationChannels
+import com.example.andamdavao.ui.theme.*
+
+@Composable
+fun NotificationSettingsScreen(
+    onBackClicked: () -> Unit
+) {
+    val context = LocalContext.current
+    val cache = remember(context) { LocalCache(context) }
+    var settings by remember(cache) { mutableStateOf(cache.loadNotificationSettings()) }
+    var permissionGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                permissionGranted = hasNotificationPermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        permissionGranted = hasNotificationPermission(context)
+    }
+
+    fun persist(updated: NotificationSettings) {
+        settings = updated
+        cache.saveNotificationSettings(updated)
+        NotificationChannels.ensure(context)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LightGrayBackground)
+    ) {
+        Surface(
+            color = SurfaceWhite,
+            shadowElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBackClicked) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = PrimaryNavy
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Notification Settings",
+                    color = PrimaryNavy,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionGranted) {
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = IceBlue),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = "Notifications are blocked",
+                                color = PrimaryNavy,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Allow notifications so emergency alerts can reach you.",
+                                color = TextSecondary,
+                                fontSize = 12.sp
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            TextButton(
+                                onClick = {
+                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                },
+                                colors = ButtonDefaults.textButtonColors(contentColor = PrimaryNavy)
+                            ) {
+                                Text("Allow notifications", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                NotificationSettingsCard {
+                    NotificationSectionTitle("Alerts")
+                    HorizontalDivider(color = DividerGray)
+                    NotificationSwitchRow(
+                        title = "Emergency alerts",
+                        icon = Icons.Default.Warning,
+                        checked = settings.emergencyAlerts,
+                        onCheckedChange = { persist(settings.copy(emergencyAlerts = it)) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = DividerGray
+                    )
+                    NotificationSwitchRow(
+                        title = "Weather warnings",
+                        icon = Icons.Default.Cloud,
+                        checked = settings.weatherWarnings,
+                        onCheckedChange = { persist(settings.copy(weatherWarnings = it)) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = DividerGray
+                    )
+                    NotificationSwitchRow(
+                        title = "Evacuation center updates",
+                        icon = Icons.Default.LocationOn,
+                        checked = settings.evacuationUpdates,
+                        onCheckedChange = { persist(settings.copy(evacuationUpdates = it)) }
+                    )
+                }
+            }
+
+            item {
+                NotificationSettingsCard {
+                    NotificationSectionTitle("Sound and vibration")
+                    HorizontalDivider(color = DividerGray)
+                    NotificationSwitchRow(
+                        title = "Vibration",
+                        icon = Icons.Default.Notifications,
+                        checked = settings.vibration,
+                        onCheckedChange = { persist(settings.copy(vibration = it)) }
+                    )
+                }
+            }
+
+            item {
+                NotificationSettingsCard {
+                    NotificationSectionTitle("System")
+                    HorizontalDivider(color = DividerGray)
+                    SystemSettingsRow(
+                        onClick = { openSystemNotificationSettings(context) }
+                    )
+                }
+            }
+
+            item {
+                Text(
+                    text = "No account required. Your choices are saved on this device.",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+private fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+private fun openSystemNotificationSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(Uri.parse("package:${context.packageName}"))
+    }
+    context.startActivity(intent)
+}
+
+@Composable
+private fun NotificationSettingsCard(content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(content = content)
+    }
+}
+
+@Composable
+private fun NotificationSectionTitle(title: String) {
+    Text(
+        text = title,
+        color = PrimaryNavy,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 16.dp, top = 14.dp, bottom = 10.dp)
+    )
+}
+
+@Composable
+private fun NotificationSwitchRow(
+    title: String,
+    icon: ImageVector,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = PrimaryNavy,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(modifier = Modifier.width(14.dp))
+        Text(
+            text = title,
+            color = TextPrimaryNavy,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f)
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = SurfaceWhite,
+                checkedTrackColor = PrimaryNavy
+            )
+        )
+    }
+}
+
+@Composable
+private fun SystemSettingsRow(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = null,
+                tint = PrimaryNavy,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Text(
+                text = "System notification settings",
+                color = TextPrimaryNavy,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = "Open",
+            tint = TextSecondary
+        )
+    }
+}

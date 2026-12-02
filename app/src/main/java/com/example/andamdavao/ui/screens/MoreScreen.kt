@@ -36,6 +36,7 @@ fun MoreScreen(
     onHotlinesClicked: () -> Unit,
     onGuidesClicked: () -> Unit,
     onFavoritesClicked: () -> Unit,
+    onNotificationSettingsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     viewModel: AppViewModel = viewModel()
 ) {
@@ -47,7 +48,7 @@ fun MoreScreen(
         MoreOption("Emergency Hotlines", Icons.Default.Phone) { onHotlinesClicked() },
         MoreOption("Preparedness Guides", Icons.Default.VerifiedUser) { onGuidesClicked() },
         MoreOption("Favorites", Icons.Default.Favorite) { onFavoritesClicked() },
-        MoreOption("Notification Settings", Icons.Default.Notifications) { },
+        MoreOption("Notification Settings", Icons.Default.Notifications) { onNotificationSettingsClicked() },
         MoreOption("About Andam Davao", Icons.Default.Info) { },
         MoreOption("Settings", Icons.Default.Settings) { onSettingsClicked() },
         MoreOption("Help & Support", Icons.Default.Help) { }

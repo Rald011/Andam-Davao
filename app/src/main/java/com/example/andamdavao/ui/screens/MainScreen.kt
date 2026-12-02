@@ -19,6 +19,7 @@ private const val SUB_DIRECTORY = "directory"
 private const val SUB_HOTLINES = "hotlines"
 private const val SUB_GUIDES = "guides"
 private const val SUB_FAVORITES = "favorites"
+private const val SUB_NOTIFICATION_SETTINGS = "notification_settings"
 private const val SUB_SETTINGS = "settings"
 private const val SUB_PRIVACY = "privacy"
 
@@ -114,6 +115,12 @@ fun MainScreen(
                     )
                 }
 
+                subScreen == SUB_NOTIFICATION_SETTINGS -> {
+                    NotificationSettingsScreen(
+                        onBackClicked = { subScreen = null }
+                    )
+                }
+
                 subScreen == SUB_SETTINGS -> {
                     SettingsScreen(
                         onBackClicked = { subScreen = null },
@@ -158,6 +165,7 @@ fun MainScreen(
                             onHotlinesClicked = { subScreen = SUB_HOTLINES },
                             onGuidesClicked = { subScreen = SUB_GUIDES },
                             onFavoritesClicked = { subScreen = SUB_FAVORITES },
+                            onNotificationSettingsClicked = { subScreen = SUB_NOTIFICATION_SETTINGS },
                             onSettingsClicked = { subScreen = SUB_SETTINGS },
                             viewModel = viewModel
                         )

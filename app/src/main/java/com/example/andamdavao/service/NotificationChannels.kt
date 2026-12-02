@@ -1,5 +1,6 @@
 package com.example.andamdavao.service
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -10,48 +11,95 @@ import android.os.Build
 /**
  * Notification channels. Created at app start so a push that names a channel
  * (for example from the Firebase console) finds it already there.
+ *
+ * Android cannot change a channel's vibration after it is created, so each
+ * category has a vibrate and a no-vibration channel.
  */
 object NotificationChannels {
-    const val PUBLIC_ALERTS = "andam_davao_public_alerts"
+    const val CATEGORY_EMERGENCY = "emergency"
+    const val CATEGORY_WEATHER = "weather"
+    const val CATEGORY_EVACUATION = "evacuation"
 
-    /** Loud, alarm-style channel for urgent alerts (typhoon, flood, earthquake, evacuation orders). */
-    const val EMERGENCY = "andam_davao_emergency"
+    fun channelId(category: String, vibrate: Boolean): String =
+        "andam_davao_${category}_${if (vibrate) "vibrate" else "silent"}"
+
+    fun patternFor(category: String): LongArray =
+        if (category == CATEGORY_EMERGENCY) {
+            longArrayOf(0, 800, 300, 800, 300, 800, 300, 1200)
+        } else {
+            longArrayOf(0, 400, 200, 400)
+        }
 
     fun ensure(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        manager.createNotificationChannel(
-            NotificationChannel(
-                PUBLIC_ALERTS,
-                "Official Public Safety Advisories",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Flood warnings, typhoon advisories, and disaster alerts for Davao City."
-            }
+        ensureCategory(
+            manager,
+            CATEGORY_EMERGENCY,
+            "Emergency Alerts",
+            "Urgent, alarm-style alerts from NDRRMC and Davao City authorities.",
+            alarmSound = true
         )
+        ensureCategory(
+            manager,
+            CATEGORY_WEATHER,
+            "Weather Warnings",
+            "Flood warnings, typhoon advisories, and weather alerts for Davao City.",
+            alarmSound = false
+        )
+        ensureCategory(
+            manager,
+            CATEGORY_EVACUATION,
+            "Evacuation Center Updates",
+            "Evacuation center openings, closures, and status updates.",
+            alarmSound = false
+        )
+    }
 
-        val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+    private fun ensureCategory(
+        manager: NotificationManager,
+        category: String,
+        name: String,
+        description: String,
+        alarmSound: Boolean
+    ) {
+        createChannel(manager, category, "$name (vibrate)", description, true, alarmSound)
+        createChannel(manager, category, "$name (no vibration)", description, false, alarmSound)
+    }
+
+    private fun createChannel(
+        manager: NotificationManager,
+        category: String,
+        name: String,
+        description: String,
+        vibrate: Boolean,
+        alarmSound: Boolean
+    ) {
         manager.createNotificationChannel(
             NotificationChannel(
-                EMERGENCY,
-                "Emergency Alerts",
+                channelId(category, vibrate),
+                name,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Urgent, alarm-style alerts from NDRRMC and Davao City authorities."
-                setSound(
-                    alarmSound,
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 800, 300, 800, 300, 800, 300, 1200)
-                enableLights(true)
-                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
-                // Not set: bypassing Do Not Disturb. Android only allows that if the person grants it.
+                this.description = description
+                enableVibration(vibrate)
+                if (vibrate) vibrationPattern = patternFor(category)
+                if (alarmSound) {
+                    val alarm = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                    setSound(
+                        alarm,
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                }
+                if (category == CATEGORY_EMERGENCY) {
+                    enableLights(true)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
             }
         )
     }
