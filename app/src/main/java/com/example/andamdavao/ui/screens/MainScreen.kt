@@ -19,6 +19,8 @@ private const val SUB_DIRECTORY = "directory"
 private const val SUB_HOTLINES = "hotlines"
 private const val SUB_GUIDES = "guides"
 private const val SUB_FAVORITES = "favorites"
+private const val SUB_SETTINGS = "settings"
+private const val SUB_PRIVACY = "privacy"
 
 @Composable
 fun MainScreen(
@@ -53,6 +55,7 @@ fun MainScreen(
         when {
             selectedCenter != null -> selectedCenterId = null
             selectedAnnouncement != null -> selectedAnnouncementId = null
+            subScreen == SUB_PRIVACY -> subScreen = SUB_SETTINGS
             subScreen != null -> subScreen = null
             else -> currentTabRoute = NavTab.Home.route
         }
@@ -111,6 +114,19 @@ fun MainScreen(
                     )
                 }
 
+                subScreen == SUB_SETTINGS -> {
+                    SettingsScreen(
+                        onBackClicked = { subScreen = null },
+                        onSignInClicked = onSignInClicked,
+                        onPrivacyClicked = { subScreen = SUB_PRIVACY },
+                        viewModel = viewModel
+                    )
+                }
+
+                subScreen == SUB_PRIVACY -> {
+                    PrivacyScreen(onBackClicked = { subScreen = SUB_SETTINGS })
+                }
+
                 subScreen == SUB_HOTLINES -> HotlinesScreen()
 
                 subScreen == SUB_GUIDES -> GuidesScreen()
@@ -142,6 +158,7 @@ fun MainScreen(
                             onHotlinesClicked = { subScreen = SUB_HOTLINES },
                             onGuidesClicked = { subScreen = SUB_GUIDES },
                             onFavoritesClicked = { subScreen = SUB_FAVORITES },
+                            onSettingsClicked = { subScreen = SUB_SETTINGS },
                             viewModel = viewModel
                         )
                     }
