@@ -22,6 +22,8 @@ private const val SUB_FAVORITES = "favorites"
 private const val SUB_NOTIFICATION_SETTINGS = "notification_settings"
 private const val SUB_SETTINGS = "settings"
 private const val SUB_PRIVACY = "privacy"
+private const val SUB_ABOUT = "about"
+private const val SUB_HELP = "help"
 
 @Composable
 fun MainScreen(
@@ -121,6 +123,17 @@ fun MainScreen(
                     )
                 }
 
+subScreen == SUB_ABOUT -> {
+    AboutScreen(
+        onBackClicked = { subScreen = null },
+        onPrivacyClicked = { subScreen = SUB_PRIVACY }
+    )
+}
+
+subScreen == SUB_HELP -> {
+    HelpSupportScreen(onBackClicked = { subScreen = null })
+}
+
                 subScreen == SUB_SETTINGS -> {
                     SettingsScreen(
                         onBackClicked = { subScreen = null },
@@ -167,6 +180,8 @@ fun MainScreen(
                             onFavoritesClicked = { subScreen = SUB_FAVORITES },
                             onNotificationSettingsClicked = { subScreen = SUB_NOTIFICATION_SETTINGS },
                             onSettingsClicked = { subScreen = SUB_SETTINGS },
+                            onAboutClicked = { subScreen = SUB_ABOUT },
+                            onHelpClicked = { subScreen = SUB_HELP },
                             viewModel = viewModel
                         )
                     }
