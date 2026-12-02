@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.data.model.EvacuationCenter
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
@@ -37,7 +38,7 @@ fun EvacuationDirectoryScreen(
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     val filters = listOf("All", "Open", "Full", "Closed")
 
-    val centersState by viewModel.centers.collectAsState()
+    val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val filteredCenters = CenterLogic.filter(centersState.items, searchQuery, selectedFilter)
 
     // Distance and nearest-first sorting need location. No-op if permission is not granted.

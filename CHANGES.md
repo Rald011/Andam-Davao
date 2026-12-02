@@ -33,8 +33,6 @@ Changed
 - pre_launch_test_plan.md statuses corrected to match reality
 
 Not done
-- Firebase setup, rules deployment, FCM token and topic handling
-- Notification permission request (Android 13+)
 - Tagalog / Cebuano strings (all UI text is still hardcoded)
 - Admin dashboard is still a mockup
 - Not compiled here (no Android SDK in my environment). Run a build first.

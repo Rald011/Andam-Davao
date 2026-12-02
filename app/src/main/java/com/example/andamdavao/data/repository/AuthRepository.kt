@@ -1,5 +1,6 @@
 package com.example.andamdavao.data.repository
 
+// Unused. Planned for admin sign-in.
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore

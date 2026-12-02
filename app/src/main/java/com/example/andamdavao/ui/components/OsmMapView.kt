@@ -5,6 +5,8 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -34,6 +36,7 @@ fun OsmMapView(
     facilities: List<EmergencyFacility>,
     showFacilities: Boolean,
     userLocation: Pair<Double, Double>?,
+    recenterRequest: Int = 0,
     onCenterClick: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -56,6 +59,15 @@ fun OsmMapView(
             minZoomLevel = 5.0
             controller.setZoom(12.0)
             controller.setCenter(GeoPoint(7.0722, 125.6131)) // Davao City
+        }
+    }
+
+    val handledRecenter = remember { mutableIntStateOf(0) }
+    LaunchedEffect(recenterRequest, userLocation) {
+        val loc = userLocation ?: return@LaunchedEffect
+        if (recenterRequest > handledRecenter.intValue) {
+            handledRecenter.intValue = recenterRequest
+            mapView.controller.setCenter(GeoPoint(loc.first, loc.second))
         }
     }
 

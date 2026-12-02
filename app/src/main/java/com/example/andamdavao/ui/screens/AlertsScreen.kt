@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.data.model.PublicAnnouncement
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
@@ -31,9 +32,9 @@ fun AlertsScreen(
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Latest", "History")
 
-    val state by viewModel.announcements.collectAsState()
-    val quakes by viewModel.earthquakes.collectAsState()
-    val latestAlerts = state.items.filter { !it.isHistory }
+    val state by viewModel.announcements.collectAsStateWithLifecycle()
+    val quakes by viewModel.earthquakes.collectAsStateWithLifecycle()
+    val latestAlerts = state.items.filter { !it.isHistory && !TimeUtils.isExpired(it.expiresAt) }
     val historyAlerts = state.items.filter { it.isHistory }
 
     Column(

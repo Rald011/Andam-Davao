@@ -47,9 +47,8 @@ class EvacuationCenterRepository {
                 when {
                     error != null -> trySend(Result.failure(error))
                     snapshot != null -> {
-                        // Skip the local-cache echo that arrives before the server answers:
-                        // it would flash stale data as "fresh".
-                        if (snapshot.metadata.isFromCache && snapshot.isEmpty) return@addSnapshotListener
+                        // Never show local-cache data as fresh.
+                        if (snapshot.metadata.isFromCache) return@addSnapshotListener
                         trySend(Result.success(snapshot.documents.mapNotNull { it.toCenter() }))
                     }
                 }

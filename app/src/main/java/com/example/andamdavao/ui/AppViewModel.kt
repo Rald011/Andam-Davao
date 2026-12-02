@@ -23,6 +23,7 @@ import com.example.andamdavao.utils.LocationUtils
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,7 +64,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         combine(rawCenters, _userLocation) { state, loc ->
             if (loc == null) state
             else state.copy(items = CenterLogic.withDistances(state.items, loc.first, loc.second))
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, DataState())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DataState())
 
     val announcements: StateFlow<DataState<PublicAnnouncement>> = _announcements.asStateFlow()
     val weather: StateFlow<WeatherState> = _weather.asStateFlow()
@@ -71,12 +72,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val forecast: StateFlow<ForecastState> = _forecast.asStateFlow()
 
     init {
-        refresh()
+        loadCachedData()
         observeCentersLive()
         observeAnnouncementsLive()
         startWeatherLoop()
         startEarthquakeLoop()
         startForecastLoop()
+    }
+
+    /** Show saved data immediately. The live listeners replace it with server data. */
+    private fun loadCachedData() {
+        viewModelScope.launch {
+            loadCacheInto(rawCenters) { cache.loadCenters() }
+        }
+        viewModelScope.launch {
+            loadCacheInto(_announcements) { cache.loadAnnouncements() }
+        }
     }
 
     /** Live Firestore listener for the evacuation map. Replaces the one-shot center fetch after startup. */
@@ -140,6 +151,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         sample: List<T>
     ) {
         // 1. Show saved data immediately, if we have any and nothing is on screen yet.
+        loadCacheInto(flow, loadCache)
+        flow.update { it.copy(isLoading = true) }
+
+        // 2. Ask the server.
+        applyResult(flow, fetch(), saveCache, sample)
+    }
+
+    private suspend fun <T> loadCacheInto(
+        flow: MutableStateFlow<DataState<T>>,
+        loadCache: () -> LocalCache.Cached<List<T>>?
+    ) {
         if (flow.value.items.isEmpty()) {
             val cached = withContext(Dispatchers.IO) { loadCache() }
             if (cached != null) {
@@ -151,10 +173,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
         }
-        flow.update { it.copy(isLoading = true) }
-
-        // 2. Ask the server.
-        applyResult(flow, fetch(), saveCache, sample)
     }
 
     private suspend fun <T> applyResult(
@@ -165,7 +183,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         val fresh = result.getOrNull()
         if (fresh != null) {
-            withContext(Dispatchers.IO) { saveCache(fresh) }
+            try {
+                withContext(Dispatchers.IO) { saveCache(fresh) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A cache write failure must not discard fresh data.
+            }
             flow.value = DataState(
                 items = fresh,
                 isLoading = false,
@@ -264,19 +288,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshLocation() {
         val app = getApplication<Application>()
         if (!LocationUtils.hasLocationPermission(app)) return
+        val cancellation = CancellationTokenSource()
         try {
             LocationServices.getFusedLocationProviderClient(app)
                 .getCurrentLocation(
                     Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                    CancellationTokenSource().token
+                    cancellation.token
                 )
                 .addOnSuccessListener { location ->
                     if (location != null) {
                         _userLocation.value = location.latitude to location.longitude
                     }
                 }
+                .addOnCompleteListener { cancellation.cancel() }
         } catch (e: SecurityException) {
             // Permission revoked between the check and the call. Ignore.
+            cancellation.cancel()
         }
     }
 
