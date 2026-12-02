@@ -38,6 +38,18 @@ class LocalCache(context: Context) {
         prefs.edit().putStringSet(KEY_FAVORITES, ids.toSet()).apply()
     }
 
+    /** Drops saved map/alert/weather data. Account and favorite ids stay on the device. */
+    fun clearCachedData() {
+        prefs.edit()
+            .remove(KEY_CENTERS)
+            .remove(KEY_CENTERS + TIME_SUFFIX)
+            .remove(KEY_ANNOUNCEMENTS)
+            .remove(KEY_ANNOUNCEMENTS + TIME_SUFFIX)
+            .remove(KEY_WEATHER)
+            .remove(KEY_WEATHER + TIME_SUFFIX)
+            .apply()
+    }
+
     private fun save(key: String, json: String) {
         prefs.edit()
             .putString(key, json)

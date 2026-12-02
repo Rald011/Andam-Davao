@@ -584,6 +584,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun clearCachedData() {
+        cache.clearCachedData()
+    }
+
     fun clearAccountMessage() {
         _accountMessage.value = null
     }
