@@ -41,6 +41,7 @@ fun SplashScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(LightGrayBackground)
+            .windowInsetsPadding(WindowInsets.systemBars)
     ) {
         TopWaveAccent(height = 180f)
 

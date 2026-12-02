@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.data.model.EvacuationCenter
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
@@ -37,7 +38,8 @@ fun EvacuationDirectoryScreen(
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     val filters = listOf("All", "Open", "Full", "Closed")
 
-    val centersState by viewModel.centers.collectAsState()
+    val centersState by viewModel.centers.collectAsStateWithLifecycle()
+    val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val filteredCenters = CenterLogic.filter(centersState.items, searchQuery, selectedFilter)
 
     // Distance and nearest-first sorting need location. No-op if permission is not granted.
@@ -153,6 +155,8 @@ fun EvacuationDirectoryScreen(
             items(filteredCenters, key = { it.id }) { center ->
                 CenterListItem(
                     center = center,
+                    isFavorite = center.id in favorites,
+                    onToggleFavorite = { viewModel.toggleFavorite(center.id) },
                     onClick = { onCenterSelected(center) }
                 )
             }
@@ -163,6 +167,8 @@ fun EvacuationDirectoryScreen(
 @Composable
 fun CenterListItem(
     center: EvacuationCenter,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     onClick: () -> Unit
 ) {
     Card(
@@ -193,7 +199,24 @@ fun CenterListItem(
                     )
                 }
 
-                EvacuationStatusBadge(statusText = center.status)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onToggleFavorite) {
+                        Icon(
+                            imageVector = if (isFavorite) {
+                                Icons.Default.Favorite
+                            } else {
+                                Icons.Default.FavoriteBorder
+                            },
+                            contentDescription = if (isFavorite) {
+                                "Remove from favorites"
+                            } else {
+                                "Add to favorites"
+                            },
+                            tint = if (isFavorite) CrimsonRed else TextSecondary
+                        )
+                    }
+                    EvacuationStatusBadge(statusText = center.status)
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))

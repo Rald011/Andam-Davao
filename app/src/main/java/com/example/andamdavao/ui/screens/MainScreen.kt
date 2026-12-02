@@ -8,14 +8,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
+import com.example.andamdavao.utils.TimeUtils
 import com.example.andamdavao.ui.components.AndamBottomNavigation
 import com.example.andamdavao.ui.components.NavTab
 
 private const val SUB_DIRECTORY = "directory"
 private const val SUB_HOTLINES = "hotlines"
 private const val SUB_GUIDES = "guides"
+private const val SUB_FAVORITES = "favorites"
+private const val SUB_NOTIFICATION_SETTINGS = "notification_settings"
+private const val SUB_SETTINGS = "settings"
+private const val SUB_PRIVACY = "privacy"
 
 @Composable
 fun MainScreen(
@@ -29,15 +35,18 @@ fun MainScreen(
     var subScreen by rememberSaveable { mutableStateOf<String?>(null) }
     var directoryQuery by rememberSaveable { mutableStateOf("") }
 
-    val centersState by viewModel.centers.collectAsState()
-    val announcementsState by viewModel.announcements.collectAsState()
+    val centersState by viewModel.centers.collectAsStateWithLifecycle()
+    val announcementsState by viewModel.announcements.collectAsStateWithLifecycle()
+    val favorites by viewModel.favorites.collectAsStateWithLifecycle()
 
     val currentTab = NavTab.fromRoute(currentTabRoute)
     val selectedCenter = selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
     val selectedAnnouncement = selectedAnnouncementId?.let { id ->
         announcementsState.items.firstOrNull { it.id == id }
     }
-    val activeAlertCount = announcementsState.items.count { !it.isHistory }
+    val activeAlertCount = announcementsState.items.count {
+        !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
+    }
 
     // System back button: close detail, then sub screen, then go back to Home.
     BackHandler(
@@ -47,6 +56,7 @@ fun MainScreen(
         when {
             selectedCenter != null -> selectedCenterId = null
             selectedAnnouncement != null -> selectedAnnouncementId = null
+            subScreen == SUB_PRIVACY -> subScreen = SUB_SETTINGS
             subScreen != null -> subScreen = null
             else -> currentTabRoute = NavTab.Home.route
         }
@@ -75,6 +85,8 @@ fun MainScreen(
                 selectedCenter != null -> {
                     EvacuationCenterDetailScreen(
                         center = selectedCenter,
+                        isFavorite = selectedCenter.id in favorites,
+                        onToggleFavorite = { viewModel.toggleFavorite(selectedCenter.id) },
                         onBackClicked = { selectedCenterId = null }
                     )
                 }
@@ -93,6 +105,33 @@ fun MainScreen(
                         onBackClicked = { subScreen = null },
                         viewModel = viewModel
                     )
+                }
+
+                subScreen == SUB_FAVORITES -> {
+                    FavoritesScreen(
+                        onCenterSelected = { center -> selectedCenterId = center.id },
+                        onBackClicked = { subScreen = null },
+                        viewModel = viewModel
+                    )
+                }
+
+                subScreen == SUB_NOTIFICATION_SETTINGS -> {
+                    NotificationSettingsScreen(
+                        onBackClicked = { subScreen = null }
+                    )
+                }
+
+                subScreen == SUB_SETTINGS -> {
+                    SettingsScreen(
+                        onBackClicked = { subScreen = null },
+                        onSignInClicked = onSignInClicked,
+                        onPrivacyClicked = { subScreen = SUB_PRIVACY },
+                        viewModel = viewModel
+                    )
+                }
+
+                subScreen == SUB_PRIVACY -> {
+                    PrivacyScreen(onBackClicked = { subScreen = SUB_SETTINGS })
                 }
 
                 subScreen == SUB_HOTLINES -> HotlinesScreen()
@@ -124,7 +163,11 @@ fun MainScreen(
                         NavTab.More -> MoreScreen(
                             onSignInClicked = onSignInClicked,
                             onHotlinesClicked = { subScreen = SUB_HOTLINES },
-                            onGuidesClicked = { subScreen = SUB_GUIDES }
+                            onGuidesClicked = { subScreen = SUB_GUIDES },
+                            onFavoritesClicked = { subScreen = SUB_FAVORITES },
+                            onNotificationSettingsClicked = { subScreen = SUB_NOTIFICATION_SETTINGS },
+                            onSettingsClicked = { subScreen = SUB_SETTINGS },
+                            viewModel = viewModel
                         )
                     }
                 }

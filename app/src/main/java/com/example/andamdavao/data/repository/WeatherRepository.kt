@@ -2,6 +2,7 @@ package com.example.andamdavao.data.repository
 
 import com.example.andamdavao.data.model.WeatherData
 import com.example.andamdavao.utils.WeatherParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -23,6 +24,8 @@ class WeatherRepository {
             }
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             WeatherParser.parse(body, System.currentTimeMillis())
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         } finally {

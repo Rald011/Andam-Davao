@@ -4,7 +4,6 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +23,7 @@ import com.example.andamdavao.data.model.EvacuationCenter
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
@@ -45,8 +45,10 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
     val context = LocalContext.current
 
     var searchQuery by remember { mutableStateOf("") }
-    val centersState by viewModel.centers.collectAsState()
-    val userLocation by viewModel.userLocation.collectAsState()
+    var recenterRequest by remember { mutableStateOf(0) }
+    val centersState by viewModel.centers.collectAsStateWithLifecycle()
+    val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
+    val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     var selectedCenterId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCenter: EvacuationCenter? =
         selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
@@ -90,6 +92,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
             facilities = emergencyFacilities,
             showFacilities = showEmergencyFacilities,
             userLocation = if (hasLocationPermission) userLocation else null,
+            recenterRequest = recenterRequest,
             onCenterClick = { selectedCenterId = it }
         )
 
@@ -207,14 +210,17 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Close Legend",
-                            tint = TextSecondary,
-                            modifier = Modifier
-                                .size(16.dp)
-                                .clickable { isLegendExpanded = false }
-                        )
+                        IconButton(
+                            onClick = { isLegendExpanded = false },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Close Legend",
+                                tint = TextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -260,6 +266,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                 Manifest.permission.ACCESS_COARSE_LOCATION
                             )
                         )
+                    } else {
+                        viewModel.refreshLocation()
+                        recenterRequest++
                     }
                 }) {
                     Icon(
@@ -301,7 +310,24 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             )
                         }
 
-                        EvacuationStatusBadge(statusText = center.status)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { viewModel.toggleFavorite(center.id) }) {
+                                Icon(
+                                    imageVector = if (center.id in favorites) {
+                                        Icons.Default.Favorite
+                                    } else {
+                                        Icons.Default.FavoriteBorder
+                                    },
+                                    contentDescription = if (center.id in favorites) {
+                                        "Remove from favorites"
+                                    } else {
+                                        "Add to favorites"
+                                    },
+                                    tint = if (center.id in favorites) CrimsonRed else TextSecondary
+                                )
+                            }
+                            EvacuationStatusBadge(statusText = center.status)
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))

@@ -26,6 +26,7 @@ fun WelcomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(LightGrayBackground)
+            .windowInsetsPadding(WindowInsets.systemBars)
     ) {
         TopWaveAccent(height = 200f)
 

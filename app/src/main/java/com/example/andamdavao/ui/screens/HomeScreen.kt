@@ -21,9 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.data.model.PublicAnnouncement
+import com.example.andamdavao.utils.TimeUtils
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
@@ -43,12 +45,16 @@ fun HomeScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
-    val announcementsState by viewModel.announcements.collectAsState()
-    val weatherState by viewModel.weather.collectAsState()
-    val forecastState by viewModel.forecast.collectAsState()
+    val announcementsState by viewModel.announcements.collectAsStateWithLifecycle()
+    val weatherState by viewModel.weather.collectAsStateWithLifecycle()
+    val forecastState by viewModel.forecast.collectAsStateWithLifecycle()
 
-    val activeAnnouncements = announcementsState.items.filter { !it.isHistory }
-    val primaryAlert = activeAnnouncements.firstOrNull { it.severity == "Urgent" }
+    val activeAnnouncements = announcementsState.items.filter {
+        !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
+    }
+    val primaryAlert = activeAnnouncements.firstOrNull {
+        it.severity.trim().equals("Urgent", ignoreCase = true)
+    }
 
     LazyColumn(
         modifier = Modifier

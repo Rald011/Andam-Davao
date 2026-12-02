@@ -1,5 +1,6 @@
 package com.example.andamdavao.ui.screens
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -171,31 +172,42 @@ fun AlertDetailScreen(
                             lineHeight = 22.sp
                         )
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                        if (announcement.sourceUrl.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(20.dp))
 
-                        Button(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(announcement.sourceUrl))
-                                context.startActivity(intent)
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                            shape = RoundedCornerShape(20.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Language,
-                                    contentDescription = null,
-                                    tint = SurfaceWhite,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "View Official Source Web Page",
-                                    color = SurfaceWhite,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            Button(
+                                onClick = {
+                                    try {
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse(announcement.sourceUrl)
+                                        )
+                                        context.startActivity(intent)
+                                    } catch (e: ActivityNotFoundException) {
+                                        // No browser installed.
+                                    } catch (e: IllegalArgumentException) {
+                                        // Malformed URL.
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                                shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.Language,
+                                        contentDescription = null,
+                                        tint = SurfaceWhite,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "View Official Source Web Page",
+                                        color = SurfaceWhite,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }

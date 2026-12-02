@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,11 +14,12 @@ import com.google.firebase.messaging.FirebaseMessaging
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.andamdavao.ui.screens.MainScreen
+import com.example.andamdavao.ui.screens.SignInScreen
 import com.example.andamdavao.ui.screens.SplashScreen
 import com.example.andamdavao.ui.screens.WelcomeScreen
 import com.example.andamdavao.ui.theme.AndamDavaoTheme
 
-enum class Screen { Splash, Welcome, Main }
+enum class Screen { Splash, Welcome, Main, SignIn }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,25 +59,24 @@ class MainActivity : ComponentActivity() {
                                 currentScreen = Screen.Main
                             },
                             onSignInClicked = {
-                                Toast.makeText(
-                                    this,
-                                    "Sign in is coming soon. Continuing as guest.",
-                                    Toast.LENGTH_LONG
-                                ).show()
                                 prefs.edit().putBoolean(KEY_SEEN_WELCOME, true).apply()
-                                currentScreen = Screen.Main
+                                currentScreen = Screen.SignIn
                             }
                         )
                     }
 
                     Screen.Main -> {
                         MainScreen(
-                            onSignInClicked = {
-                                Toast.makeText(
-                                    this,
-                                    "Sign in is coming soon.",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                            onSignInClicked = { currentScreen = Screen.SignIn }
+                        )
+                    }
+
+                    Screen.SignIn -> {
+                        SignInScreen(
+                            onBackClicked = { currentScreen = Screen.Main },
+                            onSignedIn = {
+                                prefs.edit().putBoolean(KEY_SEEN_WELCOME, true).apply()
+                                currentScreen = Screen.Main
                             }
                         )
                     }

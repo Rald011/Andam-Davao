@@ -3,9 +3,11 @@ package com.example.andamdavao.service
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.example.andamdavao.MainActivity
 import com.example.andamdavao.R
+import com.example.andamdavao.data.local.LocalCache
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -24,17 +26,37 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         val emergency = severity.equals("Urgent", ignoreCase = true) ||
             severity.equals("Emergency", ignoreCase = true)
 
-        showNotification(title, body, emergency)
+        // TODO: weather and evacuation pushes must include a "category" until those FCM topics exist.
+        val category = when (remoteMessage.data["category"]?.lowercase()) {
+            NotificationChannels.CATEGORY_WEATHER -> NotificationChannels.CATEGORY_WEATHER
+            NotificationChannels.CATEGORY_EVACUATION -> NotificationChannels.CATEGORY_EVACUATION
+            else -> NotificationChannels.CATEGORY_EMERGENCY
+        }
+        val settings = LocalCache(this).loadNotificationSettings()
+        val enabled = when (category) {
+            NotificationChannels.CATEGORY_WEATHER -> settings.weatherWarnings
+            NotificationChannels.CATEGORY_EVACUATION -> settings.evacuationUpdates
+            else -> settings.emergencyAlerts
+        }
+        if (!enabled) return
+
+        showNotification(title, body, emergency, category, settings.vibration)
     }
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
     }
 
-    private fun showNotification(title: String, message: String, emergency: Boolean) {
+    private fun showNotification(
+        title: String,
+        message: String,
+        emergency: Boolean,
+        category: String,
+        vibrate: Boolean
+    ) {
         NotificationChannels.ensure(this)
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = if (emergency) NotificationChannels.EMERGENCY else NotificationChannels.PUBLIC_ALERTS
+        val channelId = NotificationChannels.channelId(category, vibrate)
 
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -44,7 +66,7 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         )
 
         val builder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -57,6 +79,11 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setColor(0xFFC62828.toInt())
+        }
+
+        // Below Android 8 there are no channels, so vibration is set on the builder.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O && vibrate) {
+            builder.setVibrate(NotificationChannels.patternFor(category))
         }
 
         manager.notify(System.currentTimeMillis().toInt(), builder.build())

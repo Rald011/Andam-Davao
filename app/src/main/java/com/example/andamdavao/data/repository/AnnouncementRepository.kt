@@ -38,7 +38,7 @@ class AnnouncementRepository {
                 when {
                     error != null -> trySend(Result.failure(error))
                     snapshot != null -> {
-                        if (snapshot.metadata.isFromCache && snapshot.isEmpty) return@addSnapshotListener
+                        if (snapshot.metadata.isFromCache) return@addSnapshotListener
                         trySend(Result.success(snapshot.documents.mapNotNull { it.toAnnouncement() }))
                     }
                 }

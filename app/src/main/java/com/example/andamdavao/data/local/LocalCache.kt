@@ -5,6 +5,13 @@ import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.data.model.PublicAnnouncement
 import com.example.andamdavao.data.model.WeatherData
 
+data class NotificationSettings(
+    val emergencyAlerts: Boolean = true,
+    val weatherWarnings: Boolean = true,
+    val evacuationUpdates: Boolean = true,
+    val vibration: Boolean = true
+)
+
 /** Last-known-good data so the app still shows something with no network. */
 class LocalCache(context: Context) {
 
@@ -31,6 +38,41 @@ class LocalCache(context: Context) {
     fun loadWeather(): Cached<WeatherData>? =
         load(KEY_WEATHER) { JsonCodec.weatherFromJson(it) }
 
+    fun loadFavoriteIds(): Set<String> =
+        prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().toSet()
+
+    fun saveFavoriteIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_FAVORITES, ids.toSet()).apply()
+    }
+
+    fun loadNotificationSettings(): NotificationSettings = NotificationSettings(
+        emergencyAlerts = prefs.getBoolean(KEY_NOTIFY_EMERGENCY, true),
+        weatherWarnings = prefs.getBoolean(KEY_NOTIFY_WEATHER, true),
+        evacuationUpdates = prefs.getBoolean(KEY_NOTIFY_EVACUATION, true),
+        vibration = prefs.getBoolean(KEY_NOTIFY_VIBRATION, true)
+    )
+
+    fun saveNotificationSettings(settings: NotificationSettings) {
+        prefs.edit()
+            .putBoolean(KEY_NOTIFY_EMERGENCY, settings.emergencyAlerts)
+            .putBoolean(KEY_NOTIFY_WEATHER, settings.weatherWarnings)
+            .putBoolean(KEY_NOTIFY_EVACUATION, settings.evacuationUpdates)
+            .putBoolean(KEY_NOTIFY_VIBRATION, settings.vibration)
+            .apply()
+    }
+
+    /** Drops saved map/alert/weather data. Account and favorite ids stay on the device. */
+    fun clearCachedData() {
+        prefs.edit()
+            .remove(KEY_CENTERS)
+            .remove(KEY_CENTERS + TIME_SUFFIX)
+            .remove(KEY_ANNOUNCEMENTS)
+            .remove(KEY_ANNOUNCEMENTS + TIME_SUFFIX)
+            .remove(KEY_WEATHER)
+            .remove(KEY_WEATHER + TIME_SUFFIX)
+            .apply()
+    }
+
     private fun save(key: String, json: String) {
         prefs.edit()
             .putString(key, json)
@@ -51,6 +93,11 @@ class LocalCache(context: Context) {
         const val KEY_CENTERS = "centers"
         const val KEY_ANNOUNCEMENTS = "announcements"
         const val KEY_WEATHER = "weather"
+        const val KEY_FAVORITES = "favorite_ids"
+        const val KEY_NOTIFY_EMERGENCY = "notify_emergency"
+        const val KEY_NOTIFY_WEATHER = "notify_weather"
+        const val KEY_NOTIFY_EVACUATION = "notify_evacuation"
+        const val KEY_NOTIFY_VIBRATION = "notify_vibration"
         const val TIME_SUFFIX = "_saved_at"
     }
 }
