@@ -68,7 +68,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val weatherRepo = WeatherRepository()
     private val authRepo = AuthRepository()
 
-    private val _authState = MutableStateFlow<AuthState>(AuthState.SignedOut)
+    private val _authState = MutableStateFlow<AuthState>(AuthState.Working)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
     private val _authMessage = MutableStateFlow<String?>(null)
     val authMessage: StateFlow<String?> = _authMessage.asStateFlow()
@@ -388,6 +388,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _authState.value = AuthState.SignedIn(displayName, role)
     }
 
+    /** True when Firebase already has a user, so the splash can skip the sign-in screen. */
+    fun hasSignedInUser(): Boolean = authRepo.currentUser != null
+
     fun signIn(email: String, password: String) {
         if (!AuthValidation.isValidEmail(email)) {
             _authState.value = AuthState.Error("Enter a valid email address.")
@@ -410,6 +413,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         hydrateSession(user.uid, user.displayName.orEmpty())
                     } else {
                         _authState.value = AuthState.Error("Could not sign in.")
+                    }
+                } else {
+                    _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
+                }
+            } finally {
+                authActionInProgress = false
+            }
+        }
+    }
+
+    fun signInWithGoogle(idToken: String) {
+        _authState.value = AuthState.Working
+        _authMessage.value = null
+        authActionInProgress = true
+        viewModelScope.launch {
+            try {
+                val result = authRepo.signInWithGoogle(idToken)
+                if (result.isSuccess) {
+                    val user = authRepo.currentUser
+                    if (user != null) {
+                        hydrateSession(user.uid, user.displayName.orEmpty())
+                    } else {
+                        _authState.value = AuthState.Error("Could not sign in with Google.")
                     }
                 } else {
                     _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))

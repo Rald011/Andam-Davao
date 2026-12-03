@@ -36,7 +36,6 @@ import com.example.andamdavao.ui.theme.*
 @Composable
 fun SettingsScreen(
     onBackClicked: () -> Unit,
-    onSignInClicked: () -> Unit,
     onPrivacyClicked: () -> Unit,
     viewModel: AppViewModel = viewModel()
 ) {
@@ -167,23 +166,12 @@ fun SettingsScreen(
                             }
                         )
                     } else {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Button(
-                                onClick = onSignInClicked,
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                                shape = RoundedCornerShape(24.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                            ) {
-                                Text(
-                                    text = "Sign in",
-                                    color = SurfaceWhite,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
+                        Text(
+                            text = "Sign in to manage your account.",
+                            color = TextSecondary,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(16.dp)
+                        )
                     }
                     if (accountMessage != null && !deleteRequiresPassword &&
                         !showRenameDialog && !showPasswordDialog) {

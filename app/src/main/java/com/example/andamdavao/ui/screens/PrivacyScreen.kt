@@ -57,8 +57,8 @@ fun PrivacyScreen(onBackClicked: () -> Unit) {
         ) {
             item {
                 PrivacyCard(
-                    title = "Optional account",
-                    body = "An account is optional. Evacuation maps, centers, alerts, hotlines, guides, weather, and notifications work without one."
+                    title = "Account required",
+                    body = "Sign in with email or Google to use Andam Davao. Your favorites and emergency contacts are stored with your account."
                 )
             }
             item {
@@ -70,13 +70,13 @@ fun PrivacyScreen(onBackClicked: () -> Unit) {
             item {
                 PrivacyCard(
                     title = "What we do not store",
-                    body = "We do not store your phone number, home address, or location. Guests keep favorites only on this device."
+                    body = "We do not store your home address or device location."
                 )
             }
             item {
                 PrivacyCard(
                     title = "How it is used",
-                    body = "An account is used only to sign you in and sync favorites. Your email is used only to sign in and reset your password. Your display name and favorites are stored to sync favorites across your devices. They are not used for advertising or shown publicly."
+                    body = "Your account is used to sign you in and to sync your favorites and emergency contacts. Your email is used only to sign in and reset your password. Your display name, favorites, and emergency contacts are stored to sync them across your devices. They are not used for advertising or shown publicly."
                 )
             }
             item {

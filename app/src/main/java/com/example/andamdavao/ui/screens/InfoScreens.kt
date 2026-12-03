@@ -29,7 +29,7 @@ import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 // TODO: replace with the real support address before release.
-private const val SUPPORT_EMAIL = "jeraldjamespatiag21@gmail.com"
+private const val SUPPORT_EMAIL = "andamdavao@gmail.com"
 
 private data class FaqItem(val question: String, val answer: String)
 
@@ -154,9 +154,9 @@ fun AboutScreen(
                 )
             }
             InfoCard {
-                Text("No account required", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Sign in required", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "The map, centers, alerts, hotlines, guides, weather, and notifications work without an account. An account is optional.",
+                    "Sign in with email or Google to use Andam Davao. Your account keeps favorites and emergency contacts in sync.",
                     color = TextPrimaryNavy,
                     fontSize = 14.sp
                 )

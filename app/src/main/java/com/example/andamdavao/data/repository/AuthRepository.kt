@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -146,6 +147,29 @@ class AuthRepository {
             auth?.signOut()
         } catch (e: Exception) {
             // Signing out locally cannot fail in a way the user can act on.
+        }
+    }
+
+    suspend fun signInWithGoogle(idToken: String): Result<Unit> {
+        val authInstance = auth
+            ?: return Result.failure(Exception("Sign in is unavailable right now."))
+        if (idToken.isBlank()) {
+            return Result.failure(Exception("Google sign-in did not return a token."))
+        }
+        return try {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val result = authInstance.signInWithCredential(credential).await()
+            val user = result.user
+                ?: return Result.failure(Exception("Could not sign in with Google."))
+            ensureUserDocument(
+                user.uid,
+                user.displayName?.takeIf { it.isNotBlank() } ?: "Resident"
+            )
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

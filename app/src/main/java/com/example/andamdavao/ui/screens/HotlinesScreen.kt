@@ -33,11 +33,11 @@ fun HotlinesScreen() {
     val hotlines = listOf(
         // TODO: verify every number below against official sources before release.
         EmergencyHotline("National Emergency Hotline", "911"),
-        EmergencyHotline("Davao City DRRMO", "(082) 241-1000"),
-        EmergencyHotline("Philippine Red Cross", "(082) 226-4521"),
-        EmergencyHotline("BFP Davao City", "(082) 224-4206"),
-        EmergencyHotline("PNP Davao City", "(082) 222-3296"),
-        EmergencyHotline("DOH Hotline", "(1555)")
+        EmergencyHotline("Davao City DRRMO", "(082) 295-2387"),
+        EmergencyHotline("Philippine Red Cross", "143"),
+        EmergencyHotline("BFP Davao City", "(082) 221-0110"),
+        EmergencyHotline("PNP Davao City", "(082) 227-5777"),
+        EmergencyHotline("DOH Hotline", "(02) 8651-7800")
     )
 
     Column(

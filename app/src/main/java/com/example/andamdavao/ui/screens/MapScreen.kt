@@ -52,7 +52,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
     var selectedCenterId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedCenter: EvacuationCenter? =
         selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
-    var isLegendExpanded by remember { mutableStateOf(true) }
+    var isLegendExpanded by remember { mutableStateOf(false) }
     var showBarangaySelector by remember { mutableStateOf(false) }
     var selectedBarangay by remember { mutableStateOf("All") }
 
@@ -194,8 +194,8 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 shape = RoundedCornerShape(12.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                 modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 16.dp, top = 80.dp)
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, bottom = 16.dp)
                     .width(220.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {

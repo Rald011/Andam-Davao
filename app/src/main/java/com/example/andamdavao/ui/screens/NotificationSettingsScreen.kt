@@ -197,7 +197,7 @@ fun NotificationSettingsScreen(
 
             item {
                 Text(
-                    text = "No account required. Your choices are saved on this device.",
+                    text = "Your choices are saved on this device.",
                     color = TextSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier
