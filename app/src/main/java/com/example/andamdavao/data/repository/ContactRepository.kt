@@ -99,6 +99,19 @@ class ContactRepository {
         }
     }
 
+    suspend fun deleteAll(uid: String): Result<Unit> {
+        val ref = contactsRef(uid)
+            ?: return Result.failure(Exception(UNAVAILABLE_MESSAGE))
+        return try {
+            ref.removeValue().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     private fun contactsRef(uid: String): DatabaseReference? {
         if (uid.isBlank()) return null
         return database?.getReference("users")?.child(uid)?.child("contacts")

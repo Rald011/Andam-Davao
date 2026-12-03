@@ -66,6 +66,8 @@ class AuthRepository {
         }
     }
 
+    private val contactRepository = ContactRepository()
+
     val currentUser: FirebaseUser?
         get() = auth?.currentUser
 
@@ -214,6 +216,11 @@ class AuthRepository {
                 user.reauthenticate(credential).await()
             }
 
+            contactRepository.deleteAll(user.uid).getOrElse {
+                return DeleteAccountResult.Failure(
+                    "Could not remove your saved emergency contacts. Try again."
+                )
+            }
             val deletedProfile = deleteUserDocument(user.uid).getOrElse {
                 return DeleteAccountResult.Failure(
                     "Could not remove your saved account data. Try again."
@@ -352,21 +359,17 @@ class AuthRepository {
 
     private suspend fun ensureUserDocument(uid: String, displayName: String) {
         val db = firestore ?: return
-        try {
-            val doc = db.collection("users").document(uid)
-            if (!doc.get().await().exists()) {
-                doc.set(
-                    mapOf(
-                        "displayName" to displayName,
-                        "createdAt" to System.currentTimeMillis(),
-                        "favorites" to emptyList<String>()
-                    )
-                ).await()
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Auth still works when profile sync is unavailable.
+        val doc = db.collection("users").document(uid)
+        val snapshot = doc.get().await()
+        // Fill only the missing fields so a partial doc cannot block merge() writes.
+        val now = System.currentTimeMillis()
+        val missing = buildMap<String, Any> {
+            if (!snapshot.contains("displayName")) put("displayName", displayName)
+            if (!snapshot.contains("createdAt")) put("createdAt", now)
+            if (!snapshot.contains("favorites")) put("favorites", emptyList<String>())
+        }
+        if (missing.isNotEmpty()) {
+            doc.set(missing, SetOptions.merge()).await()
         }
     }
 
