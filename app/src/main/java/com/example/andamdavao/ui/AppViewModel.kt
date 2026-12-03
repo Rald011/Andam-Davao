@@ -105,7 +105,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val forecast: StateFlow<ForecastState> = _forecast.asStateFlow()
 
     init {
-        _favorites.value = cache.loadFavoriteIds()
+        _favorites.value = cache.loadGuestFavoriteIds()
         loadCachedData()
         observeCentersLive()
         observeAnnouncementsLive()
@@ -352,7 +352,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         canSyncFavorites = false
                         _deleteRequiresPassword.value = false
                         _authState.value = AuthState.SignedOut
-                        _favorites.value = cache.loadFavoriteIds()
+                        _favorites.value = cache.loadGuestFavoriteIds()
                     } else if (!authActionInProgress) {
                         hydrateSession(user.uid, user.displayName)
                     }
@@ -366,7 +366,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         signedInUid = uid
 
         val role = authRepo.checkAdminRole(uid)
-        val localFavorites = cache.loadFavoriteIds()
+        val localFavorites = cache.loadFavoriteIds(uid)
         val profile = authRepo.loadUserProfile(uid).getOrNull()
         canSyncFavorites = profile != null
         val remoteFavorites = profile?.favorites.orEmpty()
@@ -374,11 +374,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             ?: fallbackName.takeIf { it.isNotBlank() }
             ?: "Resident"
 
-        val merged = (localFavorites + remoteFavorites).toSet()
-        _favorites.value = merged
-        cache.saveFavoriteIds(merged)
-        if (profile != null && merged != remoteFavorites.toSet()) {
-            authRepo.saveFavorites(uid, merged.toList())
+        // Guest favorites merge into an account only on its first sign-in on this device.
+        val guestFavorites = if (localFavorites == null) cache.loadGuestFavoriteIds() else emptySet()
+        val favorites = (localFavorites.orEmpty() + guestFavorites + remoteFavorites).toSet()
+        _favorites.value = favorites
+        if (profile != null) {
+            cache.saveFavoriteIds(uid, favorites)
+            if (favorites != remoteFavorites.toSet()) {
+                authRepo.saveFavorites(uid, favorites.toList())
+            }
         }
 
         _authState.value = AuthState.SignedIn(displayName, role)
@@ -463,7 +467,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         canSyncFavorites = false
         _deleteRequiresPassword.value = false
         _authState.value = AuthState.SignedOut
-        _favorites.value = cache.loadFavoriteIds()
+        _favorites.value = cache.loadGuestFavoriteIds()
         _authMessage.value = null
     }
 
@@ -505,11 +509,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             when (val result = authRepo.deleteAccount(password)) {
                 DeleteAccountResult.Success -> {
-                    cache.saveFavoriteIds(emptySet())
+                    signedInUid?.let { cache.clearFavoriteIds(it) }
                     signedInUid = null
                     canSyncFavorites = false
                     _deleteRequiresPassword.value = false
-                    _favorites.value = emptySet()
+                    _favorites.value = cache.loadGuestFavoriteIds()
                     _authState.value = AuthState.SignedOut
                     _authMessage.value = "Account deleted."
                 }
@@ -617,9 +621,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             _favorites.value + centerId
         }
         _favorites.value = updated
-        cache.saveFavoriteIds(updated)
 
-        val uid = signedInUid ?: return
+        val uid = signedInUid
+        if (uid == null) {
+            cache.saveGuestFavoriteIds(updated)
+            return
+        }
+        cache.saveFavoriteIds(uid, updated)
         if (!canSyncFavorites) return
         viewModelScope.launch {
             authRepo.saveFavorites(uid, updated.toList())
