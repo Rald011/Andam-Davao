@@ -23,15 +23,22 @@
             </div>
         </div>
         <ul class="nav-list">
-            <li class="nav-item active" onclick="switchTab('overview')">📊 Overview</li>
-            <li class="nav-item" onclick="switchTab('centers')">🏫 Evacuation Centers</li>
-            <li class="nav-item" onclick="switchTab('announcements')">📢 Advisories & Alerts</li>
-            <li class="nav-item" onclick="switchTab('logs')">📜 Activity Audit Logs</li>
+            <li class="nav-item active" onclick="switchTab(this, 'overview')">📊 Overview</li>
+            <li class="nav-item" onclick="switchTab(this, 'centers')">🏫 Evacuation Centers</li>
+            <li class="nav-item" onclick="switchTab(this, 'announcements')">📢 Advisories & Alerts</li>
+            <li class="nav-item" onclick="switchTab(this, 'logs')">📜 Activity Audit Logs</li>
         </ul>
     </aside>
 
     <!-- Main Content Wrapper -->
     <div class="main-wrapper">
+        <div id="configWarning" role="alert" style="display:none; background:#F57C00; color:#FFFFFF; padding:12px 32px; font-size:13px;">
+            <strong>Placeholder Firebase credentials.</strong>
+            admin-dashboard/firebase-config.js still holds placeholder values. Replace the API key, app ID and sender ID, otherwise sign in and Firestore reads will fail.
+        </div>
+        <div id="authWarning" role="alert" style="display:none; background:#D92535; color:#FFFFFF; padding:12px 32px; font-size:13px;">
+            You are signed out. Sign in with an administrator account to load and edit records.
+        </div>
         <header class="top-bar">
             <h2>Disaster Risk Reduction Admin Portal</h2>
             <div class="admin-profile">
@@ -40,29 +47,44 @@
                     <div style="font-weight: 700; font-size: 14px;" id="adminName">DRRMO Verifier</div>
                     <div style="font-size: 11px; color: var(--text-secondary);" id="adminRole">Super Administrator</div>
                 </div>
-                <button class="btn-danger" style="margin-left: 16px;" onclick="handleSignOut()">Sign Out</button>
+                <button class="btn-danger" id="signOutButton" style="margin-left: 16px;" onclick="handleSignOut()">Sign Out</button>
             </div>
         </header>
 
-        <main class="content-area">
+        <div id="signInPanel" class="panel-card" style="display:none; margin:24px 32px; max-width:420px;">
+            <h3>Administrator Sign In</h3>
+            <form id="signInForm" style="margin-top: 16px;" onsubmit="handleSignIn(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signInEmail" class="form-control" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signInPassword" class="form-control" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+        </div>
+
+        <main class="content-area" id="contentArea">
             <!-- TAB 1: OVERVIEW METRICS -->
             <section id="tab-overview">
                 <div class="metrics-grid">
                     <div class="metric-card">
                         <div class="metric-title">Total Registered Centers</div>
-                        <div class="metric-value" id="metricTotalCenters">5</div>
+                        <div class="metric-value" id="metricTotalCenters">0</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-title">Verified Active Centers</div>
-                        <div class="metric-value" style="color: var(--status-open);" id="metricVerifiedCenters">4</div>
+                        <div class="metric-value" style="color: var(--status-open);" id="metricVerifiedCenters">0</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-title">Open Centers Capacity</div>
-                        <div class="metric-value" style="color: var(--royal-blue);" id="metricOpenCapacity">2,400</div>
+                        <div class="metric-value" style="color: var(--royal-blue);" id="metricOpenCapacity">0</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-title">Published Public Alerts</div>
-                        <div class="metric-value" style="color: var(--crimson-red);" id="metricAlertsCount">3</div>
+                        <div class="metric-value" style="color: var(--crimson-red);" id="metricAlertsCount">0</div>
                     </div>
                 </div>
 
@@ -78,18 +100,7 @@
                             </tr>
                         </thead>
                         <tbody id="overviewActivityBody">
-                            <tr>
-                                <td>2026-11-19 08:30 AM</td>
-                                <td>DRRMO Inspector 1</td>
-                                <td>Updated Center Status to OPEN</td>
-                                <td>Rizal Memorial Coliseum</td>
-                            </tr>
-                            <tr>
-                                <td>2026-11-19 09:15 AM</td>
-                                <td>Barangay Response Lead</td>
-                                <td>Updated Center Status to FULL</td>
-                                <td>City High Gym</td>
-                            </tr>
+                            <!-- Populated dynamically via app.js -->
                         </tbody>
                     </table>
                 </div>
@@ -197,7 +208,7 @@
                 <div style="display: flex; gap: 12px;">
                     <div class="form-group" style="flex: 1;">
                         <label>Total Capacity (persons)</label>
-                        <input type="number" id="centerCapacity" class="form-control" required value="1000">
+                        <input type="number" id="centerCapacity" class="form-control" required value="1000" min="1">
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Current Status</label>
@@ -209,9 +220,72 @@
                         </select>
                     </div>
                 </div>
+                <div style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Latitude</label>
+                        <input type="number" id="centerLatitude" class="form-control" required step="any" placeholder="7.0655">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Longitude</label>
+                        <input type="number" id="centerLongitude" class="form-control" required step="any" placeholder="125.6089">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Verification Status</label>
+                        <select id="centerVerification" class="form-control">
+                            <option value="Verified">Verified</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Awaiting Verification">Awaiting Verification</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Contact Number</label>
+                        <input type="text" id="centerContact" class="form-control" placeholder="(082) 221-1247">
+                    </div>
+                </div>
                 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
                     <button type="button" class="btn-danger" onclick="closeCenterModal()">Cancel</button>
                     <button type="submit" class="btn-primary">Save Center Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Creating an Announcement Draft -->
+    <div class="modal-overlay" id="announcementModal" style="display: none;">
+        <div class="modal-content">
+            <h3>Create Announcement Draft</h3>
+            <form id="announcementForm" style="margin-top: 16px;" onsubmit="handleSaveAnnouncement(event)">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="announcementTitle" class="form-control" required placeholder="e.g. Flood Warning for Matina">
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Severity</label>
+                        <select id="announcementSeverity" class="form-control">
+                            <option value="Urgent">Urgent</option>
+                            <option value="Advisory">Advisory</option>
+                            <option value="Info">Info</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Issuing Agency</label>
+                        <input type="text" id="announcementAgency" class="form-control" required placeholder="Davao City DRRMO / PAGASA">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Affected Areas</label>
+                    <input type="text" id="announcementAreas" class="form-control" required placeholder="Matina, Maa, Bankerohan">
+                </div>
+                <div class="form-group">
+                    <label>Body</label>
+                    <textarea id="announcementBody" class="form-control" rows="5" required placeholder="What the public needs to know and do."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn-danger" onclick="closeAnnouncementModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Draft</button>
                 </div>
             </form>
         </div>

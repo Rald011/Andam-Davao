@@ -7,6 +7,9 @@ const firebaseConfig = {
     appId: "YOUR_APP_ID"
 };
 
+// Exposed so app.js can warn when these placeholder values are still in place.
+window.firebaseConfig = firebaseConfig;
+
 if (typeof firebase !== 'undefined') {
     firebase.initializeApp(firebaseConfig);
     window.db = firebase.firestore();
