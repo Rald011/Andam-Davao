@@ -225,10 +225,10 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    MapLegendItem(color = StatusVerifiedGreen, label = "Open Center")
-                    MapLegendItem(color = StatusCautionAmber, label = "Full Center")
-                    MapLegendItem(color = CrimsonRed, label = "Closed Center")
-                    MapLegendItem(color = Color(0xFF8E24AA), label = "Status Unknown")
+                    MapLegendItem(color = StatusColors.Open, label = "Open Center")
+                    MapLegendItem(color = StatusColors.Full, label = "Full Center")
+                    MapLegendItem(color = StatusColors.Closed, label = "Closed Center")
+                    MapLegendItem(color = StatusColors.Unknown, label = "Status Unknown")
                 }
             }
         }

@@ -223,11 +223,7 @@ fun AlertsScreen(
             }
 
             items(currentList, key = { it.id }) { alert ->
-                val severityColor = when (alert.severity.lowercase()) {
-                    "urgent" -> CrimsonRed
-                    "advisory" -> RoyalBlue
-                    else -> StatusCautionAmber
-                }
+                val severityColor = severityColorFor(alert.severity)
 
                 Card(
                     onClick = { onAnnouncementSelected(alert) },

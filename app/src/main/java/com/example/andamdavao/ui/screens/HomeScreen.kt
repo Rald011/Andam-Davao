@@ -125,6 +125,7 @@ fun HomeScreen(
         }
 
         primaryAlert?.let { alert ->
+            val alertColor = severityColorFor(alert.severity)
             item {
                 Box(modifier = Modifier.padding(16.dp)) {
                     Card(
@@ -140,7 +141,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                color = CrimsonRed,
+                                color = alertColor,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.size(44.dp)
                             ) {
@@ -157,7 +158,7 @@ fun HomeScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = alert.title,
-                                    color = CrimsonRed,
+                                    color = alertColor,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -172,14 +173,14 @@ fun HomeScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = "View Details",
-                                        color = CrimsonRed,
+                                        color = alertColor,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                         contentDescription = null,
-                                        tint = CrimsonRed,
+                                        tint = alertColor,
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.normalizePhone
 
 data class EmergencyHotline(
     val agency: String,
@@ -149,7 +150,7 @@ fun HotlinesScreen() {
                         Button(
                             onClick = {
                                 val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:${hotline.phoneNumber.replace("[^0-9]".toRegex(), "")}")
+                                    data = Uri.parse("tel:${normalizePhone(hotline.phoneNumber)}")
                                 }
                                 try {
                                     context.startActivity(intent)

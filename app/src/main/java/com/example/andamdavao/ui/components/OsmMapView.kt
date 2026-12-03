@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -17,6 +18,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.ui.screens.EmergencyFacility
+import com.example.andamdavao.ui.theme.StatusColors
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
@@ -106,7 +108,7 @@ fun OsmMapView(
                         position = GeoPoint(center.latitude, center.longitude)
                         title = center.centerName
                         snippet = "${center.barangay} \u00B7 ${center.status}"
-                        icon = dot(map, statusColor(center.status), 16)
+                        icon = dot(map, StatusColors.forStatus(center.status).toArgb(), 16)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                         setOnMarkerClickListener { _, _ ->
                             onCenterClick(center.id)
@@ -157,13 +159,6 @@ fun OsmMapView(
             map.invalidate()
         }
     )
-}
-
-private fun statusColor(status: String): Int = when (status.lowercase()) {
-    "open" -> AndroidColor.parseColor("#2E7D32")
-    "full" -> AndroidColor.parseColor("#EF6C00")
-    "closed" -> AndroidColor.parseColor("#C62828")
-    else -> AndroidColor.parseColor("#6A1B9A")
 }
 
 /** A filled circle with a white ring, drawn in code so no image assets are needed. */

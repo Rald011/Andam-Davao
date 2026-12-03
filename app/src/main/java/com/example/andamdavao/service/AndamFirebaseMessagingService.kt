@@ -16,7 +16,8 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
 
-        val status = remoteMessage.data["status"] ?: "published"
+        // The README contract requires status: published, so a missing status is not published.
+        val status = remoteMessage.data["status"].orEmpty()
         if (!status.equals("published", ignoreCase = true)) return
 
         val title = remoteMessage.notification?.title ?: remoteMessage.data["title"] ?: "Emergency Advisory"

@@ -34,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.data.model.EmergencyContact
 import com.example.andamdavao.ui.theme.*
 import com.example.andamdavao.utils.EmergencyContactValidator
+import com.example.andamdavao.utils.normalizePhone
 
 @Composable
 fun EmergencyContactsScreen(
@@ -430,7 +431,7 @@ private fun ContactEditorDialog(
 }
 
 private fun dialPhone(context: Context, phone: String) {
-    val number = phone.filter { it.isDigit() || it == '+' }
+    val number = normalizePhone(phone)
     if (number.isEmpty()) return
     try {
         context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))

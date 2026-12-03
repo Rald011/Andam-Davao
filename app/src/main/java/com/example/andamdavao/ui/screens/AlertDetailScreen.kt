@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,10 +30,12 @@ fun AlertDetailScreen(
 ) {
     val context = LocalContext.current
 
-    val severityColor = when (announcement.severity.lowercase()) {
-        "urgent" -> CrimsonRed
-        "advisory" -> RoyalBlue
-        else -> StatusCautionAmber
+    val severityColor = severityColorFor(announcement.severity)
+
+    // Server supplied links may only open https pages, never a custom scheme.
+    val sourceUri = remember(announcement.sourceUrl) {
+        val raw = announcement.sourceUrl.trim()
+        if (raw.isEmpty()) null else Uri.parse(raw).takeIf { it.scheme?.equals("https", ignoreCase = true) == true }
     }
 
     Column(
@@ -172,7 +175,7 @@ fun AlertDetailScreen(
                             lineHeight = 22.sp
                         )
 
-                        if (announcement.sourceUrl.isNotBlank()) {
+                        if (sourceUri != null) {
                             Spacer(modifier = Modifier.height(20.dp))
 
                             Button(
@@ -180,7 +183,7 @@ fun AlertDetailScreen(
                                     try {
                                         val intent = Intent(
                                             Intent.ACTION_VIEW,
-                                            Uri.parse(announcement.sourceUrl)
+                                            sourceUri
                                         )
                                         context.startActivity(intent)
                                     } catch (e: ActivityNotFoundException) {

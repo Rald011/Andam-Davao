@@ -3,7 +3,9 @@ package com.example.andamdavao.utils
 import com.example.andamdavao.data.model.DailyForecast
 import org.json.JSONObject
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 object ForecastParser {
 
@@ -40,16 +42,24 @@ object ForecastParser {
         }
     }
 
-    /** "Today" for the first day, otherwise a short weekday like "Thu". */
-    fun dayLabel(date: String, isFirst: Boolean): String {
-        if (isFirst) return "Today"
+    /** "Today" when the date matches the current local date, otherwise a short weekday. */
+    fun dayLabel(date: String, today: String = currentDate()): String {
+        val value = date.trim()
+        if (value == today) return "Today"
         return try {
-            val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)
-            if (parsed == null) date else SimpleDateFormat("EEE", Locale.US).format(parsed)
+            val format = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+            val parsed = format.parse(value) ?: return value
+            SimpleDateFormat("EEE", Locale.US).format(parsed)
         } catch (e: Exception) {
-            date
+            value
         }
     }
+
+    /** Forecast dates come from Open-Meteo in Asia/Manila, so "today" is the Manila date. */
+    private fun currentDate(): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Manila")
+        }.format(Date())
 
     fun symbolFor(code: Int): String = when (code) {
         0 -> "\u2600\uFE0F"

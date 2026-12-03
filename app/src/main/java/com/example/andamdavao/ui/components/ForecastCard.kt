@@ -63,7 +63,7 @@ fun ForecastCard(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    state.days.forEachIndexed { index, day ->
+                    state.days.forEach { day ->
                         Surface(
                             color = if (day.isAlertLevel) Color(0xFFFDE8E8) else Color(0xFFF3F6FB),
                             shape = RoundedCornerShape(12.dp)
@@ -75,7 +75,7 @@ fun ForecastCard(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = ForecastParser.dayLabel(day.date, index == 0),
+                                    text = ForecastParser.dayLabel(day.date),
                                     color = PrimaryNavy,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
