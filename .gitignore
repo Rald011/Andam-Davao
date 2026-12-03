@@ -21,3 +21,6 @@ local.properties
 
 /firebase/serviceAccount.json
 /firebase/node_modules
+
+# Local code review notes, not part of the app.
+code_review_findings.md
