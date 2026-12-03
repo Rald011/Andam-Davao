@@ -501,6 +501,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val previous = _authState.value
         _authState.value = AuthState.Working
         _authMessage.value = null
+        _accountMessage.value = null
         viewModelScope.launch {
             when (val result = authRepo.deleteAccount(password)) {
                 DeleteAccountResult.Success -> {
@@ -524,6 +525,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         AuthState.Error(result.message)
                     }
                     _authMessage.value = result.message
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = result.message
                 }
             }
         }
