@@ -1,10 +1,42 @@
 # Andam Davao
 
-Emergency information for Davao City: evacuation map, centers, alerts, hotlines, guides, weather, and notifications.
+Andam Davao is a Kotlin and Jetpack Compose Android app for Davao City emergencies: evacuation map and centers, public alerts, hotlines, preparedness guides, weather, earthquakes, and notifications.
+
+## Features
+
+- Required sign-in with email and password or Google. Account creation, password reset, sign out, and account deletion are supported.
+- Evacuation centers and public announcements are read live from Cloud Firestore.
+- Favorites are synced to the signed-in user's Firestore profile.
+- My Emergency Contacts stores each user's contacts in Firebase Realtime Database with add, edit, delete, and dial actions.
+- Public alerts are delivered through Firebase Cloud Messaging with per-category notification settings.
+- MainActivity logs its lifecycle callbacks under the `AndamLifecycle` log tag.
+
+## Firebase setup
+
+The project compiles without `google-services.json`, but Firebase features need it. Put the file at `app/google-services.json`; it is gitignored and must not be committed. Never commit service account keys.
+
+1. Enable Email/Password and Google in Firebase Authentication.
+2. Keep evacuation centers and announcements in Cloud Firestore. User profiles are stored at `users/{uid}`.
+3. Create a Realtime Database and deploy `database.rules.json`. Contacts are stored at `users/{uid}/contacts/{contactId}`.
+4. For Google sign-in, register the app's SHA-1 and SHA-256 certificate fingerprints in the Firebase project. The shared debug key is `app/debug.keystore` with alias `androiddebugkey` and password `android`, so CI-built debug APKs use the same certificate. Inspect it with:
+
+   ```sh
+   keytool -list -v -keystore app/debug.keystore -alias androiddebugkey -storepass android
+   ```
+
+The web client ID is read from the generated `default_web_client_id` string resource. Without `google-services.json`, the app still builds and reports that Google sign-in is not set up.
+
+## Build and test
+
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+CI runs the same commands and does not require `google-services.json`.
 
 ## Data stored
 
-The users/{uid} document stores only displayName, createdAt, and favorites. Favorites are evacuation center IDs. Email is stored by Firebase Authentication for sign-in. The app does not store phone number, address, or location.
+The Firestore `users/{uid}` document stores only `displayName`, `createdAt`, and `favorites`. Favorites are evacuation center IDs. Realtime Database contacts store `name`, `phone`, `relationship`, `notes`, `createdAt`, and `updatedAt`, and the rules allow only their owner to read or write them. Email is stored by Firebase Authentication for sign-in. The app does not store the user's home address or device location.
 
 To delete an account, open More, tap Delete account, and confirm. The app asks for the password again when Firebase requires a recent login.
 
