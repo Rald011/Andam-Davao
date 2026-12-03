@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -100,6 +101,10 @@ class MainActivity : ComponentActivity() {
     private fun subscribeToPublicAlerts() {
         try {
             FirebaseMessaging.getInstance().subscribeToTopic(TOPIC_PUBLIC_ALERTS)
+                .addOnFailureListener { error ->
+                    // The next launch subscribes again. Alerts still show in the app meanwhile.
+                    Log.w(TAG, "Could not subscribe to $TOPIC_PUBLIC_ALERTS", error)
+                }
         } catch (e: Exception) {
             // Firebase not initialised (missing google-services.json). The app still works.
         }
@@ -108,5 +113,6 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val KEY_SEEN_WELCOME = "seen_welcome"
         const val TOPIC_PUBLIC_ALERTS = "public_alerts"
+        const val TAG = "MainActivity"
     }
 }
