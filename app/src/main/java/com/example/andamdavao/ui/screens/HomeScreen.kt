@@ -1,5 +1,6 @@
 package com.example.andamdavao.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.PublicAnnouncement
 import com.example.andamdavao.utils.TimeUtils
 import androidx.compose.foundation.text.KeyboardActions
@@ -76,20 +79,11 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            color = PrimaryNavy,
-                            shape = CircleShape,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Shield,
-                                    contentDescription = "Logo",
-                                    tint = SurfaceWhite,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
+                        Image(
+                            painter = painterResource(R.drawable.ic_andam_logo),
+                            contentDescription = "Andam Davao logo",
+                            modifier = Modifier.size(44.dp)
+                        )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(

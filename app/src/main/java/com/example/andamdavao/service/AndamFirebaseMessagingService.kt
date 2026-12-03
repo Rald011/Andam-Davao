@@ -26,12 +26,7 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         val emergency = severity.equals("Urgent", ignoreCase = true) ||
             severity.equals("Emergency", ignoreCase = true)
 
-        // TODO: weather and evacuation pushes must include a "category" until those FCM topics exist.
-        val category = when (remoteMessage.data["category"]?.lowercase()) {
-            NotificationChannels.CATEGORY_WEATHER -> NotificationChannels.CATEGORY_WEATHER
-            NotificationChannels.CATEGORY_EVACUATION -> NotificationChannels.CATEGORY_EVACUATION
-            else -> NotificationChannels.CATEGORY_EMERGENCY
-        }
+        val category = resolveCategory(remoteMessage.data, title, body, emergency)
         val settings = LocalCache(this).loadNotificationSettings()
         val enabled = when (category) {
             NotificationChannels.CATEGORY_WEATHER -> settings.weatherWarnings
@@ -41,6 +36,38 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         if (!enabled) return
 
         showNotification(title, body, emergency, category, settings.vibration)
+    }
+
+    // Uses the "category" data value when the sender provides one. Without it, urgent alerts
+    // stay emergency and everything else is sorted by keywords, so weather and evacuation
+    // pushes still follow their own toggles.
+    private fun resolveCategory(
+        data: Map<String, String>,
+        title: String,
+        body: String,
+        emergency: Boolean
+    ): String {
+        when ((data["category"] ?: data["type"])?.trim()?.lowercase()) {
+            NotificationChannels.CATEGORY_WEATHER -> return NotificationChannels.CATEGORY_WEATHER
+            NotificationChannels.CATEGORY_EVACUATION -> return NotificationChannels.CATEGORY_EVACUATION
+            NotificationChannels.CATEGORY_EMERGENCY -> return NotificationChannels.CATEGORY_EMERGENCY
+        }
+        if (emergency) return NotificationChannels.CATEGORY_EMERGENCY
+
+        val text = "$title $body".lowercase()
+        return when {
+            EVACUATION_WORDS.any { text.contains(it) } -> NotificationChannels.CATEGORY_EVACUATION
+            WEATHER_WORDS.any { text.contains(it) } -> NotificationChannels.CATEGORY_WEATHER
+            else -> NotificationChannels.CATEGORY_EMERGENCY
+        }
+    }
+
+    private companion object {
+        val EVACUATION_WORDS = listOf("evacuat", "shelter", "relocat")
+        val WEATHER_WORDS = listOf(
+            "weather", "rain", "typhoon", "storm", "thunder", "wind",
+            "flood", "pagasa", "cyclone", "heat", "forecast"
+        )
     }
 
     override fun onNewToken(token: String) {
