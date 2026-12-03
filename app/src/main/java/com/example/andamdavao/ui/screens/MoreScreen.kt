@@ -46,16 +46,27 @@ fun MoreScreen(
     val authMessage by viewModel.authMessage.collectAsStateWithLifecycle()
     val signedIn = authState as? AuthState.SignedIn
 
-    val options = listOf(
-        MoreOption("Emergency Hotlines", Icons.Default.Phone) { onHotlinesClicked() },
-        MoreOption("Preparedness Guides", Icons.Default.VerifiedUser) { onGuidesClicked() },
-        MoreOption("Favorites", Icons.Default.Favorite) { onFavoritesClicked() },
-        MoreOption("My Emergency Contacts", Icons.Default.ContactPhone) { onEmergencyContactsClicked() },
-        MoreOption("Notification Settings", Icons.Default.Notifications) { onNotificationSettingsClicked() },
-        MoreOption("About Andam Davao", Icons.Default.Info) { onAboutClicked() },
-        MoreOption("Settings", Icons.Default.Settings) { onSettingsClicked() },
-        MoreOption("Help & Support", Icons.Default.Help) { onHelpClicked() }
-    )
+    val options = remember(
+        onHotlinesClicked,
+        onGuidesClicked,
+        onFavoritesClicked,
+        onEmergencyContactsClicked,
+        onNotificationSettingsClicked,
+        onSettingsClicked,
+        onAboutClicked,
+        onHelpClicked
+    ) {
+        listOf(
+            MoreOption("Emergency Hotlines", Icons.Default.Phone) { onHotlinesClicked() },
+            MoreOption("Preparedness Guides", Icons.Default.VerifiedUser) { onGuidesClicked() },
+            MoreOption("Favorites", Icons.Default.Favorite) { onFavoritesClicked() },
+            MoreOption("My Emergency Contacts", Icons.Default.ContactPhone) { onEmergencyContactsClicked() },
+            MoreOption("Notification Settings", Icons.Default.Notifications) { onNotificationSettingsClicked() },
+            MoreOption("About Andam Davao", Icons.Default.Info) { onAboutClicked() },
+            MoreOption("Settings", Icons.Default.Settings) { onSettingsClicked() },
+            MoreOption("Help & Support", Icons.Default.Help) { onHelpClicked() }
+        )
+    }
 
     Box(
         modifier = Modifier

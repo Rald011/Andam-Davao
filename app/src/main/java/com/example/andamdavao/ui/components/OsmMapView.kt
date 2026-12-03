@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -16,6 +17,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.ui.screens.EmergencyFacility
 import com.example.andamdavao.ui.theme.StatusColors
@@ -49,7 +51,8 @@ fun OsmMapView(
     // cache in app-private storage so no storage permission is needed.
     remember {
         Configuration.getInstance().apply {
-            userAgentValue = "AndamDavao/1.0 (+https://github.com/Rald011/Andam-Davao)"
+            userAgentValue = "${BuildConfig.APPLICATION_ID}/${BuildConfig.VERSION_NAME} " +
+                "(+https://github.com/Rald011/Andam-Davao)"
             osmdroidBasePath = context.filesDir
             osmdroidTileCache = context.cacheDir.resolve("osmdroid")
         }
@@ -78,6 +81,10 @@ fun OsmMapView(
     // Fit the first set of centers once, then leave the camera to the user.
     val hasFittedCenters = remember { mutableStateOf(false) }
 
+    // Pins are kept between recompositions and diffed by stable id, so only what changed is touched.
+    val pins = remember { MapPins() }
+    val currentOnCenterClick = rememberUpdatedState(onCenterClick)
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
@@ -98,49 +105,72 @@ fun OsmMapView(
         modifier = modifier,
         factory = { mapView },
         update = { map ->
-            // Rebuilt on every data change. The camera is not touched, so the user's pan/zoom stays.
-            map.overlays.clear()
-            map.overlays.add(CopyrightOverlay(map.context)) // "© OpenStreetMap contributors" is required
+            if (map.overlays.none { it is CopyrightOverlay }) {
+                map.overlays.add(CopyrightOverlay(map.context)) // "© OpenStreetMap contributors" is required
+            }
 
+            val centerIds = centers.mapTo(mutableSetOf()) { it.id }
+            pins.centers.keys.filterNot { it in centerIds }.forEach { id ->
+                pins.centers.remove(id)?.let { map.overlays.remove(it.marker) }
+            }
             centers.forEach { center ->
-                map.overlays.add(
-                    Marker(map).apply {
-                        position = GeoPoint(center.latitude, center.longitude)
-                        title = center.centerName
-                        snippet = "${center.barangay} \u00B7 ${center.status}"
-                        icon = dot(map, StatusColors.forStatus(center.status).toArgb(), 16)
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                val pin = pins.centers[center.id]
+                if (pin == null) {
+                    val marker = Marker(map).apply {
                         setOnMarkerClickListener { _, _ ->
-                            onCenterClick(center.id)
+                            currentOnCenterClick.value(center.id)
                             true
                         }
                     }
-                )
-            }
-
-            if (showFacilities) {
-                facilities.forEach { f ->
-                    map.overlays.add(
-                        Marker(map).apply {
-                            position = GeoPoint(f.latitude, f.longitude)
-                            title = f.name
-                            snippet = f.type
-                            icon = dot(map, AndroidColor.parseColor("#1565C0"), 12)
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        }
-                    )
+                    pins.centers[center.id] = CenterPin(marker, center)
+                    map.overlays.add(marker)
+                    applyCenter(marker, center, map)
+                } else if (pin.center != center) {
+                    applyCenter(pin.marker, center, map)
+                    pin.center = center
                 }
             }
 
+            val facilityNames = if (showFacilities) {
+                facilities.mapTo(mutableSetOf()) { it.name }
+            } else {
+                emptySet<String>()
+            }
+            pins.facilities.keys.filterNot { it in facilityNames }.forEach { name ->
+                pins.facilities.remove(name)?.let { map.overlays.remove(it) }
+            }
+            if (showFacilities) {
+                facilities.forEach { facility ->
+                    val marker = pins.facilities.getOrPut(facility.name) {
+                        Marker(map).apply {
+                            icon = dot(map, AndroidColor.parseColor("#1565C0"), 12)
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        }.also { map.overlays.add(it) }
+                    }
+                    marker.position = GeoPoint(facility.latitude, facility.longitude)
+                    marker.title = facility.name
+                    marker.snippet = facility.type
+                }
+            }
+
+            val locationPin = pins.userLocation
             userLocation?.let { (lat, lng) ->
-                map.overlays.add(
-                    Marker(map).apply {
+                if (locationPin == null) {
+                    val marker = Marker(map).apply {
                         position = GeoPoint(lat, lng)
                         title = "You are here"
                         icon = dot(map, AndroidColor.parseColor("#2196F3"), 10)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     }
-                )
+                    pins.userLocation = marker
+                    map.overlays.add(marker)
+                } else {
+                    locationPin.position = GeoPoint(lat, lng)
+                }
+            }
+            if (userLocation == null && locationPin != null) {
+                map.overlays.remove(locationPin)
+                pins.userLocation = null
             }
 
             if (!hasFittedCenters.value && centers.isNotEmpty()) {
@@ -159,6 +189,25 @@ fun OsmMapView(
             map.invalidate()
         }
     )
+}
+
+/** A marker currently on the map for a center id, plus the center data it was drawn from. */
+private class CenterPin(val marker: Marker, var center: EvacuationCenter)
+
+/** The markers currently on the map, so a recomposition can diff them instead of rebuilding. */
+private class MapPins {
+    val centers = mutableMapOf<String, CenterPin>()
+    val facilities = mutableMapOf<String, Marker>()
+    var userLocation: Marker? = null
+}
+
+/** Updates an existing center marker in place, so the pin is not recreated. */
+private fun applyCenter(marker: Marker, center: EvacuationCenter, map: MapView) {
+    marker.position = GeoPoint(center.latitude, center.longitude)
+    marker.title = center.centerName
+    marker.snippet = "${center.barangay} \u00B7 ${center.status}"
+    marker.icon = dot(map, StatusColors.forStatus(center.status).toArgb(), 16)
+    marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
 }
 
 /** A filled circle with a white ring, drawn in code so no image assets are needed. */

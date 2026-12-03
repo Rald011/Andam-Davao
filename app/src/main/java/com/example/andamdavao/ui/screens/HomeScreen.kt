@@ -52,11 +52,15 @@ fun HomeScreen(
     val weatherState by viewModel.weather.collectAsStateWithLifecycle()
     val forecastState by viewModel.forecast.collectAsStateWithLifecycle()
 
-    val activeAnnouncements = announcementsState.items.filter {
-        !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
+    val activeAnnouncements = remember(announcementsState.items) {
+        announcementsState.items.filter {
+            !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
+        }
     }
-    val primaryAlert = activeAnnouncements.firstOrNull {
-        it.severity.trim().equals("Urgent", ignoreCase = true)
+    val primaryAlert = remember(activeAnnouncements) {
+        activeAnnouncements.firstOrNull {
+            it.severity.trim().equals("Urgent", ignoreCase = true)
+        }
     }
 
     LazyColumn(

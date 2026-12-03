@@ -30,12 +30,14 @@ fun AlertsScreen(
     viewModel: AppViewModel = viewModel()
 ) {
     var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Latest", "History")
+    val tabs = remember { listOf("Latest", "History") }
 
     val state by viewModel.announcements.collectAsStateWithLifecycle()
     val quakes by viewModel.earthquakes.collectAsStateWithLifecycle()
-    val latestAlerts = state.items.filter { !it.isHistory && !TimeUtils.isExpired(it.expiresAt) }
-    val historyAlerts = state.items.filter { it.isHistory }
+    val latestAlerts = remember(state.items) {
+        state.items.filter { !it.isHistory && !TimeUtils.isExpired(it.expiresAt) }
+    }
+    val historyAlerts = remember(state.items) { state.items.filter { it.isHistory } }
 
     Column(
         modifier = Modifier
@@ -95,7 +97,9 @@ fun AlertsScreen(
             }
         }
 
-        val currentList = if (selectedTab == 0) latestAlerts else historyAlerts
+        val currentList = remember(selectedTab, latestAlerts, historyAlerts) {
+            if (selectedTab == 0) latestAlerts else historyAlerts
+        }
 
         DataStatusBanner(
             state = state,

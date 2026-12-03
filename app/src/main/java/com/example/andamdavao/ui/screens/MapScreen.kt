@@ -23,6 +23,9 @@ import com.example.andamdavao.data.model.EvacuationCenter
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
@@ -60,6 +63,18 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
 
     var hasLocationPermission by remember { mutableStateOf(LocationUtils.hasLocationPermission(context)) }
 
+    // Permission can be granted from system settings, so re-check whenever the screen resumes.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasLocationPermission = LocationUtils.hasLocationPermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -79,7 +94,11 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
         )
     }
 
-    val davaoFilteredCenters = CenterLogic.filter(centersState.items, searchQuery)
+    val davaoFilteredCenters = remember(centersState.items, searchQuery, selectedBarangay) {
+        CenterLogic.filter(centersState.items, searchQuery)
+    }
+
+    val barangayOptions = remember { listOf("All") + LocationUtils.davaoBarangays }
 
     Box(
         modifier = Modifier
@@ -161,7 +180,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(listOf("All") + LocationUtils.davaoBarangays) { bgy ->
+                            items(barangayOptions, key = { it }) { bgy ->
                                 FilterChip(
                                     selected = selectedBarangay == bgy,
                                     onClick = {

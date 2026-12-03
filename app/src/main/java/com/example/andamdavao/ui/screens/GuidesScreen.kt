@@ -29,67 +29,69 @@ data class DetailedGuide(
 fun GuidesScreen() {
     var expandedTitle by remember { mutableStateOf<String?>(null) }
 
-    val guides = listOf(
-        DetailedGuide(
-            title = "Emergency Go-Bag Checklist",
-            icon = Icons.Default.MedicalServices,
-            summary = "Pack essential items for 72 hours of self-sufficiency.",
-            bulletPoints = listOf(
-                "Drinking water (1 gallon per person per day)",
-                "Non-perishable food supply (canned goods, energy bars)",
-                "First aid kit, prescription medicines, face masks",
-                "Flashlight, extra batteries, power bank",
-                "Whistle, multi-tool knife, emergency blanket",
-                "Important documents (IDs, land titles, insurance) in waterproof bag"
-            )
-        ),
-        DetailedGuide(
-            title = "What to Do During Floods",
-            icon = Icons.Default.Water,
-            summary = "Key safety steps when floodwaters begin to rise.",
-            bulletPoints = listOf(
-                "Move to higher ground or second floor immediately if trapped",
-                "Turn off main electricity switch and LPG gas valves",
-                "Do not walk or drive through moving floodwaters",
-                "Listen to official DRRMO radio broadcasts for evacuation calls",
-                "Avoid contact with electrical wires or submerged poles"
-            )
-        ),
-        DetailedGuide(
-            title = "Earthquake Safety (Duck, Cover & Hold)",
-            icon = Icons.Default.Home,
-            summary = "Immediate actions during strong ground shaking.",
-            bulletPoints = listOf(
-                "DUCK down onto your hands and knees",
-                "COVER your head and neck under a sturdy table or desk",
-                "HOLD ON until the shaking completely stops",
-                "If outdoors, move away from buildings, streetlights, and utility wires",
-                "Check for gas leaks and structural damage before re-entering"
-            )
-        ),
-        DetailedGuide(
-            title = "Typhoon Preparedness",
-            icon = Icons.Default.Air,
-            summary = "Steps to secure your home before typhoon landfall.",
-            bulletPoints = listOf(
-                "Secure roof sheets, windows, and outdoor furniture",
-                "Clean gutters and drainage pathways around your house",
-                "Charge phones, power banks, and emergency lights",
-                "Identify your nearest verified evacuation center in Andam Davao"
-            )
-        ),
-        DetailedGuide(
-            title = "After a Disaster",
-            icon = Icons.Default.CheckCircle,
-            summary = "Post-disaster safety checks and recovery guidance.",
-            bulletPoints = listOf(
-                "Return home only when local authorities declare it safe",
-                "Inspect home foundation and electrical wiring for damage",
-                "Boil drinking water until official water safety advisories are cleared",
-                "Report missing persons or damaged public facilities to DRRMO"
+    val guides = remember {
+        listOf(
+            DetailedGuide(
+                title = "Emergency Go-Bag Checklist",
+                icon = Icons.Default.MedicalServices,
+                summary = "Pack essential items for 72 hours of self-sufficiency.",
+                bulletPoints = listOf(
+                    "Drinking water (1 gallon per person per day)",
+                    "Non-perishable food supply (canned goods, energy bars)",
+                    "First aid kit, prescription medicines, face masks",
+                    "Flashlight, extra batteries, power bank",
+                    "Whistle, multi-tool knife, emergency blanket",
+                    "Important documents (IDs, land titles, insurance) in waterproof bag"
+                )
+            ),
+            DetailedGuide(
+                title = "What to Do During Floods",
+                icon = Icons.Default.Water,
+                summary = "Key safety steps when floodwaters begin to rise.",
+                bulletPoints = listOf(
+                    "Move to higher ground or second floor immediately if trapped",
+                    "Turn off main electricity switch and LPG gas valves",
+                    "Do not walk or drive through moving floodwaters",
+                    "Listen to official DRRMO radio broadcasts for evacuation calls",
+                    "Avoid contact with electrical wires or submerged poles"
+                )
+            ),
+            DetailedGuide(
+                title = "Earthquake Safety (Duck, Cover & Hold)",
+                icon = Icons.Default.Home,
+                summary = "Immediate actions during strong ground shaking.",
+                bulletPoints = listOf(
+                    "DUCK down onto your hands and knees",
+                    "COVER your head and neck under a sturdy table or desk",
+                    "HOLD ON until the shaking completely stops",
+                    "If outdoors, move away from buildings, streetlights, and utility wires",
+                    "Check for gas leaks and structural damage before re-entering"
+                )
+            ),
+            DetailedGuide(
+                title = "Typhoon Preparedness",
+                icon = Icons.Default.Air,
+                summary = "Steps to secure your home before typhoon landfall.",
+                bulletPoints = listOf(
+                    "Secure roof sheets, windows, and outdoor furniture",
+                    "Clean gutters and drainage pathways around your house",
+                    "Charge phones, power banks, and emergency lights",
+                    "Identify your nearest verified evacuation center in Andam Davao"
+                )
+            ),
+            DetailedGuide(
+                title = "After a Disaster",
+                icon = Icons.Default.CheckCircle,
+                summary = "Post-disaster safety checks and recovery guidance.",
+                bulletPoints = listOf(
+                    "Return home only when local authorities declare it safe",
+                    "Inspect home foundation and electrical wiring for damage",
+                    "Boil drinking water until official water safety advisories are cleared",
+                    "Report missing persons or damaged public facilities to DRRMO"
+                )
             )
         )
-    )
+    }
 
     Column(
         modifier = Modifier
@@ -173,7 +175,7 @@ fun GuidesScreen() {
                 }
             }
 
-            items(guides) { guide ->
+            items(guides, key = { it.title }) { guide ->
                 val isExpanded = expandedTitle == guide.title
 
                 Card(
