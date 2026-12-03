@@ -29,7 +29,7 @@ import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 // TODO: replace with the real support address before release.
-private const val SUPPORT_EMAIL = "jeraldjamespatiag21@gmail.com"
+private const val SUPPORT_EMAIL = "andamdavao@gmail.com"
 
 private data class FaqItem(val question: String, val answer: String)
 
