@@ -2,7 +2,7 @@ package com.example.andamdavao.utils
 
 import android.Manifest
 import android.app.Activity
-import android.app.AndroidRuntimeException
+import android.util.AndroidRuntimeException
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent

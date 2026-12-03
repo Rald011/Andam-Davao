@@ -36,6 +36,8 @@ class TimeUtilsTest {
         val now = manilaMillis("2026-12-02 12:00")
         assertEquals(true, TimeUtils.isExpired("2026-12-02 11:59 AM", now))
         assertEquals(false, TimeUtils.isExpired("2026-12-02 12:01 PM", now))
+        assertEquals(false, TimeUtils.isExpired("2026-12-03 01:00 PM", now))
+        assertEquals(true, TimeUtils.isExpired("2026-12-02 12:00 AM", now))
         assertEquals(false, TimeUtils.isExpired("", now))
     }
 
@@ -44,7 +46,8 @@ class TimeUtilsTest {
         val now = manilaMillis("2026-12-02 12:00")
         assertEquals(true, TimeUtils.isExpired("not a date", now))
         assertEquals(true, TimeUtils.isExpired("2026-12-03 12:00", now))
-        assertEquals(true, TimeUtils.isExpired("2026-12-03 01:00 PM", now))
+        assertEquals(true, TimeUtils.isExpired("2026-12-03 13:00 PM", now))
+        assertEquals(true, TimeUtils.isExpired("2026-12-03 00:00 AM", now))
         assertEquals(true, TimeUtils.isExpired("2026-12-03 13:00 AM", now))
         assertEquals(true, TimeUtils.isExpired("2026-12-03 25:00 PM", now))
         assertEquals(true, TimeUtils.isExpired("2026-02-30 10:00 AM", now))

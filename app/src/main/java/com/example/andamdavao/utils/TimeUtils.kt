@@ -7,8 +7,8 @@ import java.util.TimeZone
 
 object TimeUtils {
 
-    /** Strict "yyyy-MM-dd HH:mm a" with a 24 hour clock and an explicit meridiem. */
-    private val EXPIRES_PATTERN = Regex("""(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)""")
+    /** Strict "yyyy-MM-dd hh:mm a" with a 12 hour clock and an explicit meridiem. */
+    private val EXPIRES_PATTERN = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM)""")
 
     private val MANILA = TimeZone.getTimeZone("Asia/Manila")
 
@@ -21,13 +21,9 @@ object TimeUtils {
         val value = expiresAt.trim()
         if (value.isEmpty()) return false
 
-        val match = EXPIRES_PATTERN.matchEntire(value) ?: return true
-        val hour = match.groupValues[4].toInt()
-        val meridiem = match.groupValues[6]
-        val meridiemFitsHour = if (hour < 12) meridiem == "AM" else meridiem == "PM"
-        if (!meridiemFitsHour) return true
+        if (!EXPIRES_PATTERN.matches(value)) return true
 
-        val format = SimpleDateFormat("yyyy-MM-dd HH:mm a", Locale.US).apply {
+        val format = SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US).apply {
             isLenient = false
             timeZone = MANILA
         }

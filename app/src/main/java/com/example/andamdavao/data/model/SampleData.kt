@@ -126,7 +126,7 @@ object SampleData {
             issuingAgency = "Davao Light & Power Co.",
             sourceUrl = "https://www.davaolight.com",
             publishedAt = "2026-11-18 02:00 PM",
-            expiresAt = "2026-11-19 13:00 PM"
+            expiresAt = "2026-11-19 01:00 PM"
         ),
         PublicAnnouncement(
             id = "ann_004",
