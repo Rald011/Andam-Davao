@@ -68,6 +68,7 @@ fun SignInScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+    @Suppress("LocalContextGetResourceValueCall")
     val webClientId = remember(context) {
         context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
             .takeIf { it != 0 }
