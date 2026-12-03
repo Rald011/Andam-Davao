@@ -38,12 +38,35 @@ class LocalCache(context: Context) {
     fun loadWeather(): Cached<WeatherData>? =
         load(KEY_WEATHER) { JsonCodec.weatherFromJson(it) }
 
-    fun loadFavoriteIds(): Set<String> =
-        prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().toSet()
-
-    fun saveFavoriteIds(ids: Set<String>) {
-        prefs.edit().putStringSet(KEY_FAVORITES, ids.toSet()).apply()
+    fun loadGuestFavoriteIds(): Set<String> {
+        val stored = prefs.getStringSet(KEY_GUEST_FAVORITES, null)
+        if (stored != null) return stored.toSet()
+        // One-time move of the old device-wide favorites into the guest set.
+        val legacy = prefs.getStringSet(KEY_LEGACY_FAVORITES, emptySet()).orEmpty().toSet()
+        prefs.edit()
+            .putStringSet(KEY_GUEST_FAVORITES, legacy)
+            .remove(KEY_LEGACY_FAVORITES)
+            .apply()
+        return legacy
     }
+
+    fun saveGuestFavoriteIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_GUEST_FAVORITES, ids.toSet()).apply()
+    }
+
+    /** Null when this account has never signed in on this device. */
+    fun loadFavoriteIds(uid: String): Set<String>? =
+        prefs.getStringSet(favoriteKey(uid), null)?.toSet()
+
+    fun saveFavoriteIds(uid: String, ids: Set<String>) {
+        prefs.edit().putStringSet(favoriteKey(uid), ids.toSet()).apply()
+    }
+
+    fun clearFavoriteIds(uid: String) {
+        prefs.edit().remove(favoriteKey(uid)).apply()
+    }
+
+    private fun favoriteKey(uid: String) = "favorite_ids_$uid"
 
     fun loadNotificationSettings(): NotificationSettings = NotificationSettings(
         emergencyAlerts = prefs.getBoolean(KEY_NOTIFY_EMERGENCY, true),
@@ -93,7 +116,8 @@ class LocalCache(context: Context) {
         const val KEY_CENTERS = "centers"
         const val KEY_ANNOUNCEMENTS = "announcements"
         const val KEY_WEATHER = "weather"
-        const val KEY_FAVORITES = "favorite_ids"
+        const val KEY_GUEST_FAVORITES = "guest_favorite_ids"
+        const val KEY_LEGACY_FAVORITES = "favorite_ids"
         const val KEY_NOTIFY_EMERGENCY = "notify_emergency"
         const val KEY_NOTIFY_WEATHER = "notify_weather"
         const val KEY_NOTIFY_EVACUATION = "notify_evacuation"

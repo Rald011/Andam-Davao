@@ -190,7 +190,11 @@ class AuthRepository {
                 user.reauthenticate(credential).await()
             }
 
-            val deletedProfile = deleteUserDocument(user.uid)
+            val deletedProfile = deleteUserDocument(user.uid).getOrElse {
+                return DeleteAccountResult.Failure(
+                    "Could not remove your saved account data. Try again."
+                )
+            }
             try {
                 user.delete().await()
             } catch (e: CancellationException) {
@@ -342,20 +346,19 @@ class AuthRepository {
         }
     }
 
-    private suspend fun deleteUserDocument(uid: String): Map<String, Any>? {
-        val db = firestore ?: return null
+    private suspend fun deleteUserDocument(uid: String): Result<Map<String, Any>?> {
+        val db = firestore ?: return Result.failure(Exception("Profile sync is unavailable right now."))
         return try {
             val doc = db.collection("users").document(uid)
             val snapshot = doc.get().await()
-            if (!snapshot.exists()) return null
+            if (!snapshot.exists()) return Result.success(null)
             val data = snapshot.data
             doc.delete().await()
-            data
+            Result.success(data)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // The account can still be deleted when profile sync is unavailable.
-            null
+            Result.failure(e)
         }
     }
 

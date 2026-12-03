@@ -161,6 +161,7 @@ fun SettingsScreen(
                             onClick = {
                                 viewModel.clearDeletePasswordRequirement()
                                 viewModel.clearAuthMessage()
+                                viewModel.clearAccountMessage()
                                 deletePassword = ""
                                 showDeleteConfirmation = true
                             }
@@ -183,6 +184,16 @@ fun SettingsScreen(
                                 )
                             }
                         }
+                    }
+                    if (accountMessage != null && !deleteRequiresPassword &&
+                        !showRenameDialog && !showPasswordDialog) {
+                        HorizontalDivider(color = DividerGray)
+                        Text(
+                            text = accountMessage.orEmpty(),
+                            color = if (accountMessageIsError) CrimsonRed else StatusVerifiedGreen,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        )
                     }
                 }
             }
