@@ -1,5 +1,6 @@
 package com.example.andamdavao.ui.screens
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
@@ -40,6 +42,17 @@ fun MainScreen(
     val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val announcementsState by viewModel.announcements.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
+    val favoritesMessage by viewModel.favoritesMessage.collectAsStateWithLifecycle()
+
+    // The favorites cap and sync failures are reported wherever the heart was tapped.
+    val context = LocalContext.current
+    LaunchedEffect(favoritesMessage) {
+        val message = favoritesMessage
+        if (message != null) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            viewModel.clearFavoritesMessage()
+        }
+    }
 
     val currentTab = NavTab.fromRoute(currentTabRoute)
     val selectedCenter = selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }

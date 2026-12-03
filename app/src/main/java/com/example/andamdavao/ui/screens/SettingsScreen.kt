@@ -57,6 +57,7 @@ fun SettingsScreen(
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var showClearCacheConfirmation by remember { mutableStateOf(false) }
+    var cacheCleared by remember { mutableStateOf(false) }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryNavy,
@@ -195,6 +196,14 @@ fun SettingsScreen(
                         icon = Icons.Default.DeleteSweep,
                         onClick = { showClearCacheConfirmation = true }
                     )
+                    if (cacheCleared) {
+                        Text(
+                            text = "Cached data cleared.",
+                            color = StatusVerifiedGreen,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        )
+                    }
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         color = DividerGray
@@ -476,6 +485,7 @@ fun SettingsScreen(
                     onClick = {
                         showClearCacheConfirmation = false
                         viewModel.clearCachedData()
+                        cacheCleared = true
                     },
                     colors = dialogButtonColors
                 ) {

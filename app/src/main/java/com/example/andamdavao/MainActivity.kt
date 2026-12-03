@@ -34,7 +34,6 @@ class MainActivity : ComponentActivity() {
 
         appViewModel = ViewModelProvider(this)[AppViewModel::class.java]
 
-        com.example.andamdavao.service.NotificationChannels.ensure(this)
         subscribeToPublicAlerts()
         requestNotificationPermissionIfNeeded()
 
@@ -85,8 +84,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        Log.d(TAG_LIFECYCLE, "onStart: visible, refreshing public data")
-        if (appViewModel.hasSignedInUser()) appViewModel.refresh()
+        Log.d(TAG_LIFECYCLE, "onStart: visible")
     }
 
     override fun onResume() {

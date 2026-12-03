@@ -44,6 +44,12 @@ fun EmergencyContactsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // The listeners only live while this screen is on screen.
+    DisposableEffect(viewModel) {
+        viewModel.start()
+        onDispose { viewModel.stop() }
+    }
+
     var showEditor by remember { mutableStateOf(false) }
     var editingContact by remember { mutableStateOf<EmergencyContact?>(null) }
     var pendingDelete by remember { mutableStateOf<EmergencyContact?>(null) }

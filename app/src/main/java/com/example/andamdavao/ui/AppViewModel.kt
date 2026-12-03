@@ -3,6 +3,9 @@ package com.example.andamdavao.ui
 import android.annotation.SuppressLint
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.data.local.LocalCache
@@ -32,6 +35,7 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -82,6 +86,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val accountMessageIsError: StateFlow<Boolean> = _accountMessageIsError.asStateFlow()
     private val _favorites = MutableStateFlow<Set<String>>(emptySet())
     val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+    private val _favoritesMessage = MutableStateFlow<String?>(null)
+    val favoritesMessage: StateFlow<String?> = _favoritesMessage.asStateFlow()
     private var signedInUid: String? = null
     private var authActionInProgress = false
     private var canSyncFavorites = false
@@ -109,9 +115,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         loadCachedData()
         observeCentersLive()
         observeAnnouncementsLive()
-        startWeatherLoop()
-        startEarthquakeLoop()
-        startForecastLoop()
+        startPollingLoops()
         observeAuthState()
     }
 
@@ -234,83 +238,105 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         // 3. Failed: keep whatever real data we already have.
+        val message = result.exceptionOrNull()?.message?.takeIf { it.isNotBlank() }
+            ?: "Could not reach the server."
         val current = flow.value
         flow.value = when {
             current.items.isNotEmpty() && !current.isSample ->
-                current.copy(isLoading = false, isFromCache = true, hasError = true)
+                current.copy(
+                    isLoading = false,
+                    isFromCache = true,
+                    hasError = true,
+                    errorMessage = message
+                )
             BuildConfig.DEBUG ->
-                DataState(items = sample, isLoading = false, isSample = true, hasError = true)
+                DataState(
+                    items = sample,
+                    isLoading = false,
+                    isSample = true,
+                    hasError = true,
+                    errorMessage = message
+                )
             else ->
-                DataState(isLoading = false, hasError = true)
+                DataState(isLoading = false, hasError = true, errorMessage = message)
+        }
+    }
+
+    /**
+     * Weather, earthquake, and forecast polling only runs while the app is in the
+     * foreground. The process lifecycle reaches STARTED once a screen is visible and
+     * drops below it when the app is no longer visible, which cancels the loops.
+     */
+    private fun startPollingLoops() {
+        viewModelScope.launch {
+            ProcessLifecycleOwner.get().lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { startWeatherLoop() }
+                launch { startEarthquakeLoop() }
+                launch { startForecastLoop() }
+            }
         }
     }
 
     /** 7-day forecast, refreshed every 30 minutes while the app is open. Failures keep the last forecast. */
-    private fun startForecastLoop() {
-        viewModelScope.launch {
-            while (isActive) {
-                val days = forecastRepo.fetchDavaoForecast().getOrNull()
-                if (days != null) {
-                    _forecast.value = ForecastState(
-                        days = days,
-                        isLoading = false,
-                        hasError = false,
-                        lastUpdatedMillis = System.currentTimeMillis()
-                    )
-                    delay(FORECAST_REFRESH_MS)
-                } else {
-                    _forecast.value = _forecast.value.copy(isLoading = false, hasError = true)
-                    delay(WEATHER_RETRY_MS)
-                }
+    private suspend fun startForecastLoop() {
+        while (currentCoroutineContext().isActive) {
+            val days = forecastRepo.fetchDavaoForecast().getOrNull()
+            if (days != null) {
+                _forecast.value = ForecastState(
+                    days = days,
+                    isLoading = false,
+                    hasError = false,
+                    lastUpdatedMillis = System.currentTimeMillis()
+                )
+                delay(FORECAST_REFRESH_MS)
+            } else {
+                _forecast.value = _forecast.value.copy(isLoading = false, hasError = true)
+                delay(WEATHER_RETRY_MS)
             }
         }
     }
 
     /** Checks the USGS feed every few minutes while the app is open. Failures keep the last data and flag an error. */
-    private fun startEarthquakeLoop() {
-        viewModelScope.launch {
-            while (isActive) {
-                val result = earthquakeRepo.fetchNearDavao()
-                val events = result.getOrNull()
-                if (events != null) {
-                    _earthquakes.value = EarthquakeState(
-                        events = events,
-                        isLoading = false,
-                        hasError = false,
-                        lastUpdatedMillis = System.currentTimeMillis()
-                    )
-                    delay(EARTHQUAKE_REFRESH_MS)
-                } else {
-                    _earthquakes.value = _earthquakes.value.copy(isLoading = false, hasError = true)
-                    delay(WEATHER_RETRY_MS)
-                }
+    private suspend fun startEarthquakeLoop() {
+        while (currentCoroutineContext().isActive) {
+            val result = earthquakeRepo.fetchNearDavao()
+            val events = result.getOrNull()
+            if (events != null) {
+                _earthquakes.value = EarthquakeState(
+                    events = events,
+                    isLoading = false,
+                    hasError = false,
+                    lastUpdatedMillis = System.currentTimeMillis()
+                )
+                delay(EARTHQUAKE_REFRESH_MS)
+            } else {
+                _earthquakes.value = _earthquakes.value.copy(isLoading = false, hasError = true)
+                delay(WEATHER_RETRY_MS)
             }
         }
     }
 
-    private fun startWeatherLoop() {
-        viewModelScope.launch {
-            val saved = withContext(Dispatchers.IO) { cache.loadWeather() }
-            if (saved != null && !isTooOld(saved.value.fetchedAtMillis)) {
-                _weather.value = WeatherState.Available(saved.value, isStale = true)
-            }
+    private suspend fun startWeatherLoop() {
+        val saved = withContext(Dispatchers.IO) { cache.loadWeather() }
+        if (saved != null && !isTooOld(saved.value.fetchedAtMillis)) {
+            _weather.value = WeatherState.Available(saved.value, isStale = true)
+        }
 
-            while (isActive) {
-                val fresh = weatherRepo.fetchDavaoLiveWeather()
-                if (fresh != null) {
-                    withContext(Dispatchers.IO) { cache.saveWeather(fresh) }
-                    _weather.value = WeatherState.Available(fresh, isStale = false)
-                    delay(WEATHER_REFRESH_MS)
-                } else {
-                    val current = _weather.value
-                    _weather.value =
-                        if (current is WeatherState.Available && !isTooOld(current.data.fetchedAtMillis)) {
-                            current.copy(isStale = true)
-                        } else {
-                            WeatherState.Unavailable
-                        }
-                    delay(WEATHER_RETRY_MS)
-                }
+        while (currentCoroutineContext().isActive) {
+            val fresh = weatherRepo.fetchDavaoLiveWeather()
+            if (fresh != null) {
+                withContext(Dispatchers.IO) { cache.saveWeather(fresh) }
+                _weather.value = WeatherState.Available(fresh, isStale = false)
+                delay(WEATHER_REFRESH_MS)
+            } else {
+                val current = _weather.value
+                _weather.value =
+                    if (current is WeatherState.Available && !isTooOld(current.data.fetchedAtMillis)) {
+                        current.copy(isStale = true)
+                    } else {
+                        WeatherState.Unavailable
+                    }
+                delay(WEATHER_RETRY_MS)
             }
         }
     }
@@ -376,7 +402,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
         // Guest favorites merge into an account only on its first sign-in on this device.
         val guestFavorites = if (localFavorites == null) cache.loadGuestFavoriteIds() else emptySet()
-        val favorites = (localFavorites.orEmpty() + guestFavorites + remoteFavorites).toSet()
+        val favorites = (localFavorites.orEmpty() + guestFavorites + remoteFavorites)
+            .take(MAX_FAVORITES)
+            .toSet()
         _favorites.value = favorites
         if (profile != null) {
             cache.saveFavoriteIds(uid, favorites)
@@ -619,6 +647,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearCachedData() {
         cache.clearCachedData()
+        // The saved copy is gone, so the screen must not keep showing it.
+        rawCenters.value = DataState(isLoading = false)
+        _announcements.value = DataState(isLoading = false)
     }
 
     fun clearAccountMessage() {
@@ -641,11 +672,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleFavorite(centerId: String) {
         if (centerId.isBlank()) return
-        val updated = if (centerId in _favorites.value) {
-            _favorites.value - centerId
-        } else {
-            _favorites.value + centerId
+        val current = _favorites.value
+        val removing = centerId in current
+        if (!removing && current.size >= MAX_FAVORITES) {
+            _favoritesMessage.value = "You can save up to $MAX_FAVORITES favorites."
+            return
         }
+        val updated = if (removing) current - centerId else current + centerId
         _favorites.value = updated
 
         val uid = signedInUid
@@ -656,8 +689,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         cache.saveFavoriteIds(uid, updated)
         if (!canSyncFavorites) return
         viewModelScope.launch {
-            authRepo.saveFavorites(uid, updated.toList())
+            val result = authRepo.saveFavorites(uid, updated.toList())
+            if (result.isFailure) {
+                // The server still has the old set, so put the favorite back.
+                if (_favorites.value == updated) {
+                    _favorites.value = current
+                    cache.saveFavoriteIds(uid, current)
+                }
+                _favoritesMessage.value = "Could not save favorites. Please try again."
+            }
         }
+    }
+
+    fun clearFavoritesMessage() {
+        _favoritesMessage.value = null
     }
 
     private companion object {
@@ -666,5 +711,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         const val EARTHQUAKE_REFRESH_MS = 10 * 60_000L
         const val FORECAST_REFRESH_MS = 30 * 60_000L
         const val WEATHER_MAX_STALE_MS = 3 * 60 * 60_000L
+        const val MAX_FAVORITES = 100
     }
 }

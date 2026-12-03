@@ -35,7 +35,7 @@ fun DataStatusBanner(
             "Can't reach the server. Showing saved data$ago."
         }
         state.hasError && state.isEmpty && !state.isLoading ->
-            "Couldn't load data. Check your connection and try again."
+            state.errorMessage ?: "Couldn't load data. Check your connection and try again."
         state.isEmpty && !state.isLoading && emptyText != null -> emptyText
         else -> null
     }

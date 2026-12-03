@@ -29,11 +29,19 @@ class EmergencyContactsViewModel : ViewModel() {
     val uiState: StateFlow<EmergencyContactsUiState> = _uiState.asStateFlow()
 
     private var observeJob: Job? = null
+    private var authJob: Job? = null
     private var activeUid: String? = null
     private var hasAuthEvent = false
 
     init {
-        viewModelScope.launch {
+        start()
+    }
+
+    /** Starts the auth and contact listeners. Safe to call again after stop(). */
+    fun start() {
+        if (authJob?.isActive == true) return
+        hasAuthEvent = false
+        authJob = viewModelScope.launch {
             authRepo.authState.collect { user ->
                 val uid = user?.uid
                 if (hasAuthEvent && uid == activeUid) return@collect
@@ -47,6 +55,19 @@ class EmergencyContactsViewModel : ViewModel() {
                 }
             }
         }
+    }
+
+    /** Releases the Firebase auth and Realtime Database listeners. */
+    fun stop() {
+        authJob?.cancel()
+        authJob = null
+        observeJob?.cancel()
+        observeJob = null
+    }
+
+    override fun onCleared() {
+        stop()
+        super.onCleared()
     }
 
     private fun observe(uid: String) {

@@ -10,8 +10,9 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 
 /**
- * Notification channels. Created at app start so a push that names a channel
- * (for example from the Firebase console) finds it already there.
+ * Notification channels. Created before a notification is posted and when the
+ * user opens the notification settings, so a push that names a channel finds it
+ * already there.
  *
  * Android cannot change a channel's vibration after it is created, so each
  * category has a vibrate and a no-vibration channel.
