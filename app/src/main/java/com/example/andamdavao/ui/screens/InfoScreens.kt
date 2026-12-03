@@ -154,9 +154,9 @@ fun AboutScreen(
                 )
             }
             InfoCard {
-                Text("No account required", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Sign in required", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "The map, centers, alerts, hotlines, guides, weather, and notifications work without an account. An account is optional.",
+                    "Sign in with email or Google to use Andam Davao. Your account keeps favorites and emergency contacts in sync.",
                     color = TextPrimaryNavy,
                     fontSize = 14.sp
                 )

@@ -32,10 +32,10 @@ data class MoreOption(
 
 @Composable
 fun MoreScreen(
-    onSignInClicked: () -> Unit,
     onHotlinesClicked: () -> Unit,
     onGuidesClicked: () -> Unit,
     onFavoritesClicked: () -> Unit,
+    onEmergencyContactsClicked: () -> Unit,
     onNotificationSettingsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     onAboutClicked: () -> Unit = {},
@@ -50,6 +50,7 @@ fun MoreScreen(
         MoreOption("Emergency Hotlines", Icons.Default.Phone) { onHotlinesClicked() },
         MoreOption("Preparedness Guides", Icons.Default.VerifiedUser) { onGuidesClicked() },
         MoreOption("Favorites", Icons.Default.Favorite) { onFavoritesClicked() },
+        MoreOption("My Emergency Contacts", Icons.Default.ContactPhone) { onEmergencyContactsClicked() },
         MoreOption("Notification Settings", Icons.Default.Notifications) { onNotificationSettingsClicked() },
         MoreOption("About Andam Davao", Icons.Default.Info) { onAboutClicked() },
         MoreOption("Settings", Icons.Default.Settings) { onSettingsClicked() },
@@ -83,7 +84,7 @@ fun MoreScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Person,
-                                contentDescription = if (signedIn == null) "Guest" else "Signed in",
+                                contentDescription = "Signed in",
                                 tint = PrimaryNavy,
                                 modifier = Modifier.size(40.dp)
                             )
@@ -93,13 +94,13 @@ fun MoreScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = signedIn?.displayName ?: "Guest User",
+                        text = signedIn?.displayName ?: "Resident",
                         color = PrimaryNavy,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = signedIn?.let { roleLabel(it.role) } ?: "Continue as Guest",
+                        text = signedIn?.let { roleLabel(it.role) } ?: "Resident",
                         color = TextSecondary,
                         fontSize = 13.sp
                     )
@@ -171,23 +172,7 @@ fun MoreScreen(
 
             item {
                 Spacer(modifier = Modifier.height(8.dp))
-                if (signedIn == null) {
-                    Button(
-                        onClick = onSignInClicked,
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                        shape = RoundedCornerShape(24.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    ) {
-                        Text(
-                            text = "Sign In",
-                            color = SurfaceWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                } else {
+                if (signedIn != null) {
                     OutlinedButton(
                         onClick = { viewModel.signOut() },
                         shape = RoundedCornerShape(24.dp),
@@ -200,33 +185,6 @@ fun MoreScreen(
                             color = PrimaryNavy,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-
-            item {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = IceBlue),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = "Info",
-                            tint = RoyalBlue,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "No account required to access essential emergency information.",
-                            color = PrimaryNavy,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
                         )
                     }
                 }

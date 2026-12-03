@@ -18,6 +18,7 @@ import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.ui.screens.EmergencyFacility
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
@@ -70,6 +71,9 @@ fun OsmMapView(
             mapView.controller.setCenter(GeoPoint(loc.first, loc.second))
         }
     }
+
+    // Fit the first set of centers once, then leave the camera to the user.
+    val hasFittedCenters = remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, mapView) {
@@ -134,6 +138,20 @@ fun OsmMapView(
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     }
                 )
+            }
+
+            if (!hasFittedCenters.value && centers.isNotEmpty()) {
+                hasFittedCenters.value = true
+                val points = centers.map { GeoPoint(it.latitude, it.longitude) }
+                map.post {
+                    if (points.size == 1) {
+                        map.controller.setZoom(15.0)
+                        map.controller.setCenter(points.first())
+                    } else {
+                        val padding = (48 * map.resources.displayMetrics.density).toInt()
+                        map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), false, padding)
+                    }
+                }
             }
             map.invalidate()
         }

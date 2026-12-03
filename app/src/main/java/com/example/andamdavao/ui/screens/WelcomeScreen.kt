@@ -19,7 +19,6 @@ import com.example.andamdavao.ui.theme.*
 
 @Composable
 fun WelcomeScreen(
-    onContinueAsGuest: () -> Unit,
     onSignInClicked: () -> Unit
 ) {
     Box(
@@ -66,7 +65,7 @@ fun WelcomeScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "No account required to view evacuation centers, maps, public alerts, or emergency hotlines.",
+                            text = "Sign in to use Andam Davao. Your emergency contacts stay private to your account.",
                             color = PrimaryNavy,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -75,7 +74,7 @@ fun WelcomeScreen(
                 }
 
                 Button(
-                    onClick = onContinueAsGuest,
+                    onClick = onSignInClicked,
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
@@ -94,30 +93,12 @@ fun WelcomeScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Continue as Guest",
+                            text = "Sign In",
                             color = SurfaceWhite,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedButton(
-                    onClick = onSignInClicked,
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNavy),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                ) {
-                    Text(
-                        text = "Sign In",
-                        color = PrimaryNavy,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

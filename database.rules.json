@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "contacts": {
+          "$contactId": {
+            ".validate": "newData.hasChildren(['name','phone'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "phone": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20" },
+            "relationship": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "notes": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "updatedAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "$other": { ".read": false, ".write": false }
+  }
+}

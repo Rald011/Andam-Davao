@@ -19,6 +19,7 @@ private const val SUB_DIRECTORY = "directory"
 private const val SUB_HOTLINES = "hotlines"
 private const val SUB_GUIDES = "guides"
 private const val SUB_FAVORITES = "favorites"
+private const val SUB_EMERGENCY_CONTACTS = "emergency_contacts"
 private const val SUB_NOTIFICATION_SETTINGS = "notification_settings"
 private const val SUB_SETTINGS = "settings"
 private const val SUB_PRIVACY = "privacy"
@@ -27,7 +28,6 @@ private const val SUB_HELP = "help"
 
 @Composable
 fun MainScreen(
-    onSignInClicked: () -> Unit,
     viewModel: AppViewModel = viewModel()
 ) {
     // Only ids and strings are saved, so state survives rotation and process death.
@@ -117,6 +117,10 @@ fun MainScreen(
                     )
                 }
 
+                subScreen == SUB_EMERGENCY_CONTACTS -> {
+                    EmergencyContactsScreen(onBackClicked = { subScreen = null })
+                }
+
                 subScreen == SUB_NOTIFICATION_SETTINGS -> {
                     NotificationSettingsScreen(
                         onBackClicked = { subScreen = null }
@@ -137,7 +141,6 @@ subScreen == SUB_HELP -> {
                 subScreen == SUB_SETTINGS -> {
                     SettingsScreen(
                         onBackClicked = { subScreen = null },
-                        onSignInClicked = onSignInClicked,
                         onPrivacyClicked = { subScreen = SUB_PRIVACY },
                         viewModel = viewModel
                     )
@@ -174,10 +177,10 @@ subScreen == SUB_HELP -> {
                         )
 
                         NavTab.More -> MoreScreen(
-                            onSignInClicked = onSignInClicked,
                             onHotlinesClicked = { subScreen = SUB_HOTLINES },
                             onGuidesClicked = { subScreen = SUB_GUIDES },
                             onFavoritesClicked = { subScreen = SUB_FAVORITES },
+                            onEmergencyContactsClicked = { subScreen = SUB_EMERGENCY_CONTACTS },
                             onNotificationSettingsClicked = { subScreen = SUB_NOTIFICATION_SETTINGS },
                             onSettingsClicked = { subScreen = SUB_SETTINGS },
                             onAboutClicked = { subScreen = SUB_ABOUT },

@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,11 +32,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
 import com.example.andamdavao.ui.theme.*
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 
 @Composable
 fun SignInScreen(
@@ -53,6 +63,17 @@ fun SignInScreen(
 
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     val authMessage by viewModel.authMessage.collectAsStateWithLifecycle()
+    var googleError by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val webClientId = remember(context) {
+        context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+            .takeIf { it != 0 }
+            ?.let { context.getString(it) }
+            .orEmpty()
+    }
 
     BackHandler {
         if (showPrivacy) showPrivacy = false else onBackClicked()
@@ -99,6 +120,52 @@ fun SignInScreen(
 
     val isWorking = authState is AuthState.Working
     val canSubmit = !isWorking && (!isCreateAccount || consentAccepted)
+
+    val startGoogleSignIn: () -> Unit = {
+        if (webClientId.isBlank()) {
+            googleError = "Google sign-in is not set up yet"
+        } else {
+            val activity = context as? Activity
+            if (activity == null) {
+                googleError = "Google sign-in is not set up yet"
+            } else {
+                googleError = null
+                viewModel.clearAuthError()
+                viewModel.clearAuthMessage()
+                scope.launch {
+                    try {
+                        val request = GetCredentialRequest.Builder()
+                            .addCredentialOption(
+                                GetGoogleIdOption.Builder()
+                                    .setFilterByAuthorizedAccounts(false)
+                                    .setServerClientId(webClientId)
+                                    .setAutoSelectEnabled(false)
+                                    .build()
+                            )
+                            .build()
+                        val credential = credentialManager.getCredential(activity, request).credential
+                        if (credential is CustomCredential &&
+                            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                        ) {
+                            val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                            viewModel.signInWithGoogle(googleCredential.idToken)
+                        } else {
+                            googleError = "Google sign-in did not return an ID token."
+                        }
+                    } catch (e: GetCredentialCancellationException) {
+                        // User closed the account picker. Nothing to report.
+                    } catch (e: NoCredentialException) {
+                        googleError = "No Google account is available on this device."
+                    } catch (e: GetCredentialException) {
+                        googleError = "Google sign-in failed. Please try again."
+                    } catch (e: Exception) {
+                        googleError = "Google sign-in failed. Please try again."
+                    }
+                }
+            }
+        }
+    }
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryNavy,
         unfocusedTextColor = TextPrimaryNavy,
@@ -152,7 +219,7 @@ fun SignInScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Optional. Emergency features work as a guest.",
+                        text = "Sign in to use Andam Davao.",
                         color = TextSecondary,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
@@ -347,7 +414,7 @@ fun SignInScreen(
                 }
             }
 
-            val errorMessage = (authState as? AuthState.Error)?.message
+            val errorMessage = googleError ?: (authState as? AuthState.Error)?.message
             if (errorMessage != null) {
                 Text(
                     text = errorMessage,
@@ -368,6 +435,7 @@ fun SignInScreen(
 
             Button(
                 onClick = {
+                    googleError = null
                     if (isCreateAccount) {
                         viewModel.signUp(email, password, displayName)
                     } else {
@@ -403,12 +471,22 @@ fun SignInScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "Guests can still use the map, centers, alerts, hotlines, guides, weather, and notifications.",
-                color = TextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 18.sp
-            )
+            OutlinedButton(
+                onClick = startGoogleSignIn,
+                enabled = !isWorking,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNavy),
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Text(
+                    text = "Continue with Google",
+                    color = PrimaryNavy,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

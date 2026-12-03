@@ -16,5 +16,8 @@ local.properties
 
 /app/google-services.json
 
+# The debug key is shared on purpose so Google sign-in works with CI-built APKs.
+!/app/debug.keystore
+
 /firebase/serviceAccount.json
 /firebase/node_modules
