@@ -1,6 +1,5 @@
 package com.example.andamdavao.ui.screens
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -27,6 +26,7 @@ import androidx.core.view.WindowCompat
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.findActivity
 
 // TODO: replace with the real support address before release.
 private const val SUPPORT_EMAIL = "andamdavao@gmail.com"
@@ -64,12 +64,17 @@ private val faqItems = listOf(
 private fun DarkStatusBarIcons() {
     val view = LocalView.current
     if (!view.isInEditMode) {
-        DisposableEffect(Unit) {
-            val window = (view.context as Activity).window
-            val controller = WindowCompat.getInsetsController(window, view)
-            val previous = controller.isAppearanceLightStatusBars
-            controller.isAppearanceLightStatusBars = true
-            onDispose { controller.isAppearanceLightStatusBars = previous }
+        DisposableEffect(view) {
+            val activity = view.context.findActivity()
+            if (activity == null) {
+                onDispose { }
+            } else {
+                val window = activity.window
+                val controller = WindowCompat.getInsetsController(window, view)
+                val previousLightStatusBars = controller.isAppearanceLightStatusBars
+                controller.isAppearanceLightStatusBars = true
+                onDispose { controller.isAppearanceLightStatusBars = previousLightStatusBars }
+            }
         }
     }
 }

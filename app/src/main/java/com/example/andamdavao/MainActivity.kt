@@ -41,29 +41,26 @@ class MainActivity : ComponentActivity() {
             AndamDavaoTheme {
                 // rememberSaveable so rotation does not send the user back to the splash screen.
                 var currentScreen by rememberSaveable { mutableStateOf(Screen.Splash) }
+                var splashComplete by rememberSaveable { mutableStateOf(false) }
                 val authState by appViewModel.authState.collectAsState()
 
-                LaunchedEffect(authState) {
-                    when (authState) {
-                        is AuthState.SignedIn -> currentScreen = Screen.Main
-                        AuthState.SignedOut -> if (currentScreen != Screen.Splash) {
-                            currentScreen = Screen.SignIn
+                // One transition decides the screen, so the splash callback and authState cannot race.
+                LaunchedEffect(splashComplete, authState) {
+                    if (!splashComplete) return@LaunchedEffect
+                    currentScreen = when (authState) {
+                        is AuthState.SignedIn -> Screen.Main
+                        AuthState.Working -> if (appViewModel.hasSignedInUser()) {
+                            Screen.Main
+                        } else {
+                            return@LaunchedEffect
                         }
-                        else -> Unit
+                        else -> Screen.SignIn
                     }
                 }
 
                 when (currentScreen) {
                     Screen.Splash -> {
-                        SplashScreen(
-                            onSplashComplete = {
-                                currentScreen = if (appViewModel.hasSignedInUser()) {
-                                    Screen.Main
-                                } else {
-                                    Screen.SignIn
-                                }
-                            }
-                        )
+                        SplashScreen(onSplashComplete = { splashComplete = true })
                     }
 
                     Screen.SignIn -> {

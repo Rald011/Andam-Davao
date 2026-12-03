@@ -17,7 +17,11 @@ data class EmergencyContactsUiState(
     val contacts: List<EmergencyContact> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null,
-    val isSaving: Boolean = false
+    /** Save or delete failure. Kept apart from [error] so a list reload cannot hide it. */
+    val mutationError: String? = null,
+    val isSaving: Boolean = false,
+    /** Bumped after every finished save so the screen can react to the result. */
+    val completedSaves: Int = 0
 )
 
 class EmergencyContactsViewModel : ViewModel() {
@@ -70,9 +74,14 @@ class EmergencyContactsViewModel : ViewModel() {
         super.onCleared()
     }
 
-    private fun observe(uid: String) {
+    private fun observe(uid: String, keepMutationError: Boolean = false) {
         observeJob?.cancel()
-        _uiState.value = EmergencyContactsUiState(isLoading = true)
+        _uiState.update {
+            EmergencyContactsUiState(
+                isLoading = true,
+                mutationError = if (keepMutationError) it.mutationError else null
+            )
+        }
         observeJob = viewModelScope.launch {
             contactsRepo.observeContacts(uid).collect { result ->
                 result.onSuccess { contacts ->
@@ -91,19 +100,22 @@ class EmergencyContactsViewModel : ViewModel() {
         }
     }
 
+    /** Reloads the list without dropping a save or delete failure that is still on screen. */
     fun retry() {
-        activeUid?.let(::observe)
+        val uid = activeUid ?: return
+        observe(uid, keepMutationError = true)
     }
 
     fun save(contact: EmergencyContact) {
+        if (_uiState.value.isSaving) return
         val validationError = EmergencyContactValidator.validationError(contact)
         if (validationError != null) {
-            _uiState.update { it.copy(error = validationError) }
+            _uiState.update { it.copy(mutationError = validationError) }
             return
         }
         val uid = activeUid ?: return
+        _uiState.update { it.copy(isSaving = true, mutationError = null) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true, error = null) }
             val result = if (contact.id.isBlank()) {
                 contactsRepo.add(uid, contact)
             } else {
@@ -111,23 +123,29 @@ class EmergencyContactsViewModel : ViewModel() {
             }
             result.onFailure { error ->
                 _uiState.update {
-                    it.copy(error = error.message ?: "Could not save the contact.")
+                    it.copy(mutationError = error.message ?: "Could not save the contact.")
+                }
+            }
+            _uiState.update { it.copy(isSaving = false, completedSaves = it.completedSaves + 1) }
+        }
+    }
+
+    fun delete(contactId: String) {
+        if (_uiState.value.isSaving) return
+        val uid = activeUid ?: return
+        _uiState.update { it.copy(isSaving = true, mutationError = null) }
+        viewModelScope.launch {
+            contactsRepo.delete(uid, contactId).onFailure { error ->
+                _uiState.update {
+                    it.copy(mutationError = error.message ?: "Could not delete the contact.")
                 }
             }
             _uiState.update { it.copy(isSaving = false) }
         }
     }
 
-    fun delete(contactId: String) {
-        val uid = activeUid ?: return
-        viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true, error = null) }
-            contactsRepo.delete(uid, contactId).onFailure { error ->
-                _uiState.update {
-                    it.copy(error = error.message ?: "Could not delete the contact.")
-                }
-            }
-            _uiState.update { it.copy(isSaving = false) }
-        }
+    /** Drops a stale save error before the editor is opened again. */
+    fun clearMutationError() {
+        _uiState.update { it.copy(mutationError = null) }
     }
 }

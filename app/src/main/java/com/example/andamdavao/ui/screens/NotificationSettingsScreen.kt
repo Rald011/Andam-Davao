@@ -1,6 +1,7 @@
 package com.example.andamdavao.ui.screens
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,6 +45,7 @@ fun NotificationSettingsScreen(
     val cache = remember(context) { LocalCache(context) }
     var settings by remember(cache) { mutableStateOf(cache.loadNotificationSettings()) }
     var permissionGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
+    var permissionDenials by rememberSaveable { mutableStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -57,8 +60,15 @@ fun NotificationSettingsScreen(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
         permissionGranted = hasNotificationPermission(context)
+        if (!granted) {
+            permissionDenials += 1
+            // Android stops showing the prompt after a few refusals, so send the user to Settings.
+            if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                openSystemNotificationSettings(context)
+            }
+        }
     }
 
     fun persist(updated: NotificationSettings) {
@@ -121,18 +131,34 @@ fun NotificationSettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Allow notifications so emergency alerts can reach you.",
+                                text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                                    "Allow notifications so emergency alerts can reach you. " +
+                                        "Open the system settings to turn them back on."
+                                } else {
+                                    "Allow notifications so emergency alerts can reach you."
+                                },
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             TextButton(
                                 onClick = {
-                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                                        openSystemNotificationSettings(context)
+                                    } else {
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
                                 },
                                 colors = ButtonDefaults.textButtonColors(contentColor = PrimaryNavy)
                             ) {
-                                Text("Allow notifications", fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                                        "Open notification settings"
+                                    } else {
+                                        "Allow notifications"
+                                    },
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
@@ -224,8 +250,15 @@ private fun openSystemNotificationSettings(context: Context) {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             .setData(Uri.parse("package:${context.packageName}"))
     }
-    context.startActivity(intent)
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        // No settings app on this device.
+    }
 }
+
+/** After this many refusals the system prompt stops helping, so send the user to Settings. */
+private const val DENIALS_BEFORE_SETTINGS = 2
 
 @Composable
 private fun NotificationSettingsCard(content: @Composable ColumnScope.() -> Unit) {

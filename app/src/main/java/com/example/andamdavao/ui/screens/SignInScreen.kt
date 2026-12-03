@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.findActivity
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
@@ -87,25 +88,28 @@ fun SignInScreen(
     val view = LocalView.current
     val isInEditMode = view.isInEditMode
     DisposableEffect(view) {
-        if (isInEditMode) {
+        val activity = if (isInEditMode) null else view.context.findActivity()
+        if (activity == null) {
             onDispose { }
         } else {
-            val window = (view.context as Activity).window
+            val window = activity.window
             val controller = WindowCompat.getInsetsController(window, view)
             val previousStatusBarColor = window.statusBarColor
             val previousNavigationBarColor = window.navigationBarColor
+            val previousLightStatusBars = controller.isAppearanceLightStatusBars
             val previousLightNavigationBars = controller.isAppearanceLightNavigationBars
             onDispose {
                 window.statusBarColor = previousStatusBarColor
                 window.navigationBarColor = previousNavigationBarColor
-                controller.isAppearanceLightStatusBars = false
+                controller.isAppearanceLightStatusBars = previousLightStatusBars
                 controller.isAppearanceLightNavigationBars = previousLightNavigationBars
             }
         }
     }
     SideEffect {
-        if (!isInEditMode) {
-            val window = (view.context as Activity).window
+        val activity = if (isInEditMode) null else view.context.findActivity()
+        if (activity != null) {
+            val window = activity.window
             val controller = WindowCompat.getInsetsController(window, view)
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT

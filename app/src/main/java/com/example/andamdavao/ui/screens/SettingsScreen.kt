@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,14 +51,29 @@ fun SettingsScreen(
 
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var deletePassword by remember { mutableStateOf("") }
-    var showRenameDialog by remember { mutableStateOf(false) }
-    var renameValue by remember { mutableStateOf("") }
-    var showPasswordDialog by remember { mutableStateOf(false) }
-    var currentPassword by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    var showRenameDialog by rememberSaveable { mutableStateOf(false) }
+    var renameValue by rememberSaveable { mutableStateOf("") }
+    var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
+    var currentPassword by rememberSaveable { mutableStateOf("") }
+    var newPassword by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
     var showClearCacheConfirmation by remember { mutableStateOf(false) }
     var cacheCleared by remember { mutableStateOf(false) }
+
+    // A successful rename or password change closes its dialog and leaves the message on the screen.
+    LaunchedEffect(accountMessage, accountMessageIsError) {
+        if (accountMessage.isNullOrBlank() || accountMessageIsError) return@LaunchedEffect
+        if (showRenameDialog) {
+            showRenameDialog = false
+            renameValue = ""
+        }
+        if (showPasswordDialog) {
+            showPasswordDialog = false
+            currentPassword = ""
+            newPassword = ""
+            confirmPassword = ""
+        }
+    }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryNavy,

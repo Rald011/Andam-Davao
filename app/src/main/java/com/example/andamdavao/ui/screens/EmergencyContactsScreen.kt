@@ -33,7 +33,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.data.model.EmergencyContact
 import com.example.andamdavao.ui.theme.*
-import com.example.andamdavao.utils.EmergencyContactValidator
 import com.example.andamdavao.utils.normalizePhone
 
 @Composable
@@ -53,6 +52,16 @@ fun EmergencyContactsScreen(
     var showEditor by remember { mutableStateOf(false) }
     var editingContact by remember { mutableStateOf<EmergencyContact?>(null) }
     var pendingDelete by remember { mutableStateOf<EmergencyContact?>(null) }
+
+    // The editor waits for the save to finish, so a second tap cannot add the contact twice.
+    LaunchedEffect(state.completedSaves) {
+        if (state.mutationError == null && showEditor) {
+            showEditor = false
+            editingContact = null
+        }
+    }
+
+    val visibleError = state.mutationError ?: state.error
 
     Column(
         modifier = Modifier
@@ -89,6 +98,7 @@ fun EmergencyContactsScreen(
                 IconButton(
                     onClick = {
                         editingContact = null
+                        viewModel.clearMutationError()
                         showEditor = true
                     }
                 ) {
@@ -101,9 +111,9 @@ fun EmergencyContactsScreen(
             }
         }
 
-        if (state.error != null && state.contacts.isNotEmpty()) {
+        if (visibleError != null) {
             Text(
-                text = state.error.orEmpty(),
+                text = visibleError,
                 color = CrimsonRed,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
@@ -131,14 +141,7 @@ fun EmergencyContactsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (state.error != null) {
-                            Text(
-                                text = state.error.orEmpty(),
-                                color = CrimsonRed,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
+                        if (visibleError != null) {
                             Button(
                                 onClick = viewModel::retry,
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
@@ -175,6 +178,7 @@ fun EmergencyContactsScreen(
                             contact = contact,
                             onClick = {
                                 editingContact = contact
+                                viewModel.clearMutationError()
                                 showEditor = true
                             },
                             onCall = {
@@ -191,14 +195,16 @@ fun EmergencyContactsScreen(
     if (showEditor) {
         ContactEditorDialog(
             contact = editingContact,
+            isSaving = state.isSaving,
+            error = state.mutationError,
             onDismiss = {
-                showEditor = false
-                editingContact = null
+                if (!state.isSaving) {
+                    showEditor = false
+                    editingContact = null
+                }
             },
             onSave = { contact ->
                 viewModel.save(contact)
-                showEditor = false
-                editingContact = null
             }
         )
     }
@@ -309,6 +315,8 @@ private fun EmergencyContactCard(
 @Composable
 private fun ContactEditorDialog(
     contact: EmergencyContact?,
+    isSaving: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
     onSave: (EmergencyContact) -> Unit
 ) {
@@ -316,7 +324,6 @@ private fun ContactEditorDialog(
     var phone by remember(contact) { mutableStateOf(contact?.phone.orEmpty()) }
     var relationship by remember(contact) { mutableStateOf(contact?.relationship.orEmpty()) }
     var notes by remember(contact) { mutableStateOf(contact?.notes.orEmpty()) }
-    var localError by remember(contact) { mutableStateOf<String?>(null) }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryNavy,
@@ -340,6 +347,7 @@ private fun ContactEditorDialog(
                     onValueChange = { name = it },
                     label = { Text("Name") },
                     singleLine = true,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Next
@@ -354,6 +362,7 @@ private fun ContactEditorDialog(
                     onValueChange = { phone = it },
                     label = { Text("Phone number") },
                     singleLine = true,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Phone,
                         imeAction = ImeAction.Next
@@ -368,6 +377,7 @@ private fun ContactEditorDialog(
                     onValueChange = { relationship = it },
                     label = { Text("Relationship (optional)") },
                     singleLine = true,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Next
@@ -382,6 +392,7 @@ private fun ContactEditorDialog(
                     onValueChange = { notes = it },
                     label = { Text("Notes (optional)") },
                     minLines = 2,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Done
@@ -390,10 +401,10 @@ private fun ContactEditorDialog(
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (localError != null) {
+                if (error != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = localError.orEmpty(),
+                        text = error,
                         color = CrimsonRed,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
@@ -404,29 +415,33 @@ private fun ContactEditorDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val draft = EmergencyContact(
-                        id = contact?.id.orEmpty(),
-                        name = name,
-                        phone = phone,
-                        relationship = relationship,
-                        notes = notes,
-                        createdAt = contact?.createdAt ?: 0L,
-                        updatedAt = contact?.updatedAt ?: 0L
+                    onSave(
+                        EmergencyContact(
+                            id = contact?.id.orEmpty(),
+                            name = name,
+                            phone = phone,
+                            relationship = relationship,
+                            notes = notes,
+                            createdAt = contact?.createdAt ?: 0L,
+                            updatedAt = contact?.updatedAt ?: 0L
+                        )
                     )
-                    val validationError = EmergencyContactValidator.validationError(draft)
-                    if (validationError != null) {
-                        localError = validationError
-                    } else {
-                        localError = null
-                        onSave(draft)
-                    }
-                }
+                },
+                enabled = !isSaving
             ) {
-                Text("Save", color = PrimaryNavy, fontWeight = FontWeight.Bold)
+                if (isSaving) {
+                    CircularProgressIndicator(
+                        color = PrimaryNavy,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
+                    Text("Save", color = PrimaryNavy, fontWeight = FontWeight.Bold)
+                }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !isSaving) {
                 Text("Cancel", color = PrimaryNavy)
             }
         },
