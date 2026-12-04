@@ -30,6 +30,9 @@ android {
     val releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull?.takeIf { it.isNotBlank() }
     val releaseKeyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull?.takeIf { it.isNotBlank() }
     val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull?.takeIf { it.isNotBlank() }
+    val releaseKeystoreFile = releaseStoreFile?.let { file(it) }
+    val releaseSigningAvailable = releaseKeystoreFile != null && releaseKeystoreFile.exists() &&
+        releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
     signingConfigs {
         getByName("debug") {
@@ -39,11 +42,9 @@ android {
             keyPassword = "android"
         }
         // Release signing stays optional so CI can build unsigned release APKs.
-        if (releaseStoreFile != null && releaseStorePassword != null &&
-            releaseKeyAlias != null && releaseKeyPassword != null
-        ) {
+        if (releaseSigningAvailable) {
             create("release") {
-                storeFile = file(releaseStoreFile)
+                storeFile = releaseKeystoreFile
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -52,7 +53,9 @@ android {
     }
     buildTypes {
         release {
-            signingConfigs.findByName("release")?.let { signingConfig = it }
+            if (releaseSigningAvailable) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             // R8 shrinking on. Test the release build before publishing.
             optimization {
                 enable = true
