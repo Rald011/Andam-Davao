@@ -16,9 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EvacuationCenter
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -57,7 +59,8 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
         selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
     var isLegendExpanded by remember { mutableStateOf(false) }
     var showBarangaySelector by remember { mutableStateOf(false) }
-    var selectedBarangay by rememberSaveable { mutableStateOf("All") }
+    val allBarangay = stringResource(R.string.filter_all)
+    var selectedBarangay by rememberSaveable { mutableStateOf(allBarangay) }
 
     var showEmergencyFacilities by remember { mutableStateOf(true) }
 
@@ -86,19 +89,32 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
         if (hasLocationPermission) viewModel.refreshLocation()
     }
 
-    val emergencyFacilities = remember {
-        listOf(
-            EmergencyFacility("SPMC Main Hospital", "Hospital", 7.0988, 125.6267),
-            EmergencyFacility("BFP Central Fire Station", "Fire Station", 7.0682, 125.6095),
-            EmergencyFacility("PNP Davao City Police Office", "Police Station", 7.0631, 125.6028)
+    val emergencyFacilities = listOf(
+        EmergencyFacility(
+            stringResource(R.string.map_facility_spmc_hospital),
+            stringResource(R.string.map_facility_hospital),
+            7.0988,
+            125.6267
+        ),
+        EmergencyFacility(
+            stringResource(R.string.map_facility_bfp_station),
+            stringResource(R.string.map_facility_fire_station),
+            7.0682,
+            125.6095
+        ),
+        EmergencyFacility(
+            stringResource(R.string.map_facility_pnp_station),
+            stringResource(R.string.map_facility_police_station),
+            7.0631,
+            125.6028
         )
-    }
+    )
 
     val davaoFilteredCenters = remember(centersState.items, searchQuery, selectedBarangay) {
         CenterLogic.filter(centersState.items, searchQuery)
     }
 
-    val barangayOptions = remember { listOf("All") + LocationUtils.davaoBarangays }
+    val barangayOptions = remember(allBarangay) { listOf(allBarangay) + LocationUtils.davaoBarangays }
 
     Box(
         modifier = Modifier
@@ -127,11 +143,11 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search Davao centers or barangay...", fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.map_search_placeholder), fontSize = 13.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.action_search),
                             tint = TextSecondary
                         )
                     },
@@ -156,7 +172,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     IconButton(onClick = { showBarangaySelector = !showBarangaySelector }) {
                         Icon(
                             imageVector = Icons.Default.FilterList,
-                            contentDescription = "Barangay Filter",
+                            contentDescription = stringResource(R.string.map_barangay_filter),
                             tint = PrimaryNavy
                         )
                     }
@@ -173,7 +189,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Davao City Barangay Selection",
+                            text = stringResource(R.string.map_barangay_selection_title),
                             color = PrimaryNavy,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -185,7 +201,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                     selected = selectedBarangay == bgy,
                                     onClick = {
                                         selectedBarangay = bgy
-                                        searchQuery = if (bgy == "All") "" else bgy
+                                        searchQuery = if (bgy == allBarangay) "" else bgy
                                         showBarangaySelector = false
                                     },
                                     label = { Text(bgy, fontSize = 11.sp) },
@@ -201,7 +217,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
         DataStatusBanner(
             state = centersState,
             onRetry = { viewModel.refresh() },
-            emptyText = "No verified evacuation centers available yet.",
+            emptyText = stringResource(R.string.map_empty_verified_centers),
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 80.dp, start = 16.dp, end = 16.dp)
@@ -224,7 +240,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Davao Map Legend",
+                            text = stringResource(R.string.map_legend_title),
                             color = PrimaryNavy,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -235,7 +251,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Close Legend",
+                                contentDescription = stringResource(R.string.map_legend_close),
                                 tint = TextSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -244,10 +260,10 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    MapLegendItem(color = StatusColors.Open, label = "Open Center")
-                    MapLegendItem(color = StatusColors.Full, label = "Full Center")
-                    MapLegendItem(color = StatusColors.Closed, label = "Closed Center")
-                    MapLegendItem(color = StatusColors.Unknown, label = "Status Unknown")
+                    MapLegendItem(color = StatusColors.Open, label = stringResource(R.string.map_legend_open))
+                    MapLegendItem(color = StatusColors.Full, label = stringResource(R.string.map_legend_full))
+                    MapLegendItem(color = StatusColors.Closed, label = stringResource(R.string.map_legend_closed))
+                    MapLegendItem(color = StatusColors.Unknown, label = stringResource(R.string.map_legend_unknown))
                 }
             }
         }
@@ -266,7 +282,11 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     modifier = Modifier.size(48.dp)
                 ) {
                     IconButton(onClick = { isLegendExpanded = true }) {
-                        Icon(imageVector = Icons.Default.LegendToggle, contentDescription = "Legend", tint = PrimaryNavy)
+                        Icon(
+                            imageVector = Icons.Default.LegendToggle,
+                            contentDescription = stringResource(R.string.map_legend),
+                            tint = PrimaryNavy
+                        )
                     }
                 }
             }
@@ -292,7 +312,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 }) {
                     Icon(
                         imageVector = if (hasLocationPermission) Icons.Default.MyLocation else Icons.Default.LocationOff,
-                        contentDescription = "My Location",
+                        contentDescription = stringResource(R.string.map_my_location),
                         tint = if (hasLocationPermission) RoyalBlue else TextSecondary
                     )
                 }
@@ -323,7 +343,13 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${center.barangay}, Davao City • ${center.distanceKm?.let { "$it km away" } ?: "distance unknown"}",
+                                text = stringResource(
+                                    R.string.map_center_location,
+                                    center.barangay,
+                                    center.distanceKm?.let {
+                                        stringResource(R.string.center_distance_away, it)
+                                    } ?: stringResource(R.string.center_distance_unknown)
+                                ),
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
@@ -338,9 +364,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                         Icons.Default.FavoriteBorder
                                     },
                                     contentDescription = if (center.id in favorites) {
-                                        "Remove from favorites"
+                                        stringResource(R.string.action_remove_from_favorites)
                                     } else {
-                                        "Add to favorites"
+                                        stringResource(R.string.action_add_to_favorites)
                                     },
                                     tint = if (center.id in favorites) CrimsonRed else TextSecondary
                                 )
@@ -352,7 +378,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Verified ${center.verifiedAt} by ${center.verifiedBy}",
+                        text = stringResource(R.string.center_verified_at_by, center.verifiedAt, center.verifiedBy),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
@@ -383,7 +409,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Get Directions (Exact Davao Pin)",
+                                text = stringResource(R.string.action_get_directions),
                                 color = SurfaceWhite,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold

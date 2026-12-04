@@ -13,11 +13,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.UserRole
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
@@ -46,6 +48,15 @@ fun MoreScreen(
     val authMessage by viewModel.authMessage.collectAsStateWithLifecycle()
     val signedIn = authState as? AuthState.SignedIn
 
+    val hotlinesTitle = stringResource(R.string.more_option_hotlines)
+    val guidesTitle = stringResource(R.string.more_option_guides)
+    val favoritesTitle = stringResource(R.string.more_option_favorites)
+    val contactsTitle = stringResource(R.string.more_option_contacts)
+    val notificationSettingsTitle = stringResource(R.string.more_option_notification_settings)
+    val aboutTitle = stringResource(R.string.more_option_about)
+    val settingsTitle = stringResource(R.string.more_option_settings)
+    val helpTitle = stringResource(R.string.more_option_help)
+
     val options = remember(
         onHotlinesClicked,
         onGuidesClicked,
@@ -54,17 +65,25 @@ fun MoreScreen(
         onNotificationSettingsClicked,
         onSettingsClicked,
         onAboutClicked,
-        onHelpClicked
+        onHelpClicked,
+        hotlinesTitle,
+        guidesTitle,
+        favoritesTitle,
+        contactsTitle,
+        notificationSettingsTitle,
+        aboutTitle,
+        settingsTitle,
+        helpTitle
     ) {
         listOf(
-            MoreOption("Emergency Hotlines", Icons.Default.Phone) { onHotlinesClicked() },
-            MoreOption("Preparedness Guides", Icons.Default.VerifiedUser) { onGuidesClicked() },
-            MoreOption("Favorites", Icons.Default.Favorite) { onFavoritesClicked() },
-            MoreOption("My Emergency Contacts", Icons.Default.ContactPhone) { onEmergencyContactsClicked() },
-            MoreOption("Notification Settings", Icons.Default.Notifications) { onNotificationSettingsClicked() },
-            MoreOption("About Andam Davao", Icons.Default.Info) { onAboutClicked() },
-            MoreOption("Settings", Icons.Default.Settings) { onSettingsClicked() },
-            MoreOption("Help & Support", Icons.Default.Help) { onHelpClicked() }
+            MoreOption(hotlinesTitle, Icons.Default.Phone) { onHotlinesClicked() },
+            MoreOption(guidesTitle, Icons.Default.VerifiedUser) { onGuidesClicked() },
+            MoreOption(favoritesTitle, Icons.Default.Favorite) { onFavoritesClicked() },
+            MoreOption(contactsTitle, Icons.Default.ContactPhone) { onEmergencyContactsClicked() },
+            MoreOption(notificationSettingsTitle, Icons.Default.Notifications) { onNotificationSettingsClicked() },
+            MoreOption(aboutTitle, Icons.Default.Info) { onAboutClicked() },
+            MoreOption(settingsTitle, Icons.Default.Settings) { onSettingsClicked() },
+            MoreOption(helpTitle, Icons.Default.Help) { onHelpClicked() }
         )
     }
 
@@ -96,9 +115,9 @@ fun MoreScreen(
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = if (signedIn != null) {
-                                    "Account profile for ${signedIn.displayName}"
+                                    stringResource(R.string.more_profile_description, signedIn.displayName)
                                 } else {
-                                    "Guest profile, not signed in"
+                                    stringResource(R.string.more_guest_profile_description)
                                 },
                                 tint = PrimaryNavy,
                                 modifier = Modifier.size(40.dp)
@@ -109,13 +128,13 @@ fun MoreScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = signedIn?.displayName ?: "Guest",
+                        text = signedIn?.displayName ?: stringResource(R.string.more_guest_name),
                         color = PrimaryNavy,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = signedIn?.let { roleLabel(it.role) } ?: "Signed out",
+                        text = signedIn?.let { roleLabel(it.role) } ?: stringResource(R.string.more_signed_out),
                         color = TextSecondary,
                         fontSize = 13.sp
                     )
@@ -169,7 +188,7 @@ fun MoreScreen(
 
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
-                                    contentDescription = "Open",
+                                    contentDescription = stringResource(R.string.action_open),
                                     tint = TextSecondary
                                 )
                             }
@@ -196,7 +215,7 @@ fun MoreScreen(
                             .height(48.dp)
                     ) {
                         Text(
-                            text = "Sign out",
+                            text = stringResource(R.string.action_sign_out),
                             color = PrimaryNavy,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
@@ -209,7 +228,8 @@ fun MoreScreen(
 
 }
 
+@Composable
 private fun roleLabel(role: UserRole): String = when (role) {
-    UserRole.ADMIN -> "Administrator"
-    UserRole.RESIDENT -> "Resident"
+    UserRole.ADMIN -> stringResource(R.string.more_role_admin)
+    UserRole.RESIDENT -> stringResource(R.string.more_role_resident)
 }

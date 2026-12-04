@@ -13,9 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.ui.components.EvacuationStatusBadge
 import com.example.andamdavao.ui.theme.*
@@ -51,13 +53,13 @@ fun EvacuationCenterDetailScreen(
                     IconButton(onClick = onBackClicked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = PrimaryNavy
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Center Details",
+                        text = stringResource(R.string.center_detail_title),
                         color = PrimaryNavy,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -73,9 +75,9 @@ fun EvacuationCenterDetailScreen(
                                 Icons.Default.FavoriteBorder
                             },
                             contentDescription = if (isFavorite) {
-                                "Remove from favorites"
+                                stringResource(R.string.action_remove_from_favorites)
                             } else {
-                                "Add to favorites"
+                                stringResource(R.string.action_add_to_favorites)
                             },
                             tint = if (isFavorite) CrimsonRed else TextSecondary
                         )
@@ -133,20 +135,20 @@ fun EvacuationCenterDetailScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Verified,
-                                    contentDescription = "Verified",
+                                    contentDescription = stringResource(R.string.center_verified_description),
                                     tint = StatusVerifiedGreen,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text(
-                                        text = "Verified Record • ${center.verificationStatus}",
+                                        text = stringResource(R.string.center_verified_record, center.verificationStatus),
                                         color = PrimaryNavy,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "Last checked ${center.verifiedAt} by ${center.verifiedBy}",
+                                        text = stringResource(R.string.center_last_checked, center.verifiedAt, center.verifiedBy),
                                         color = TextSecondary,
                                         fontSize = 11.sp
                                     )
@@ -166,7 +168,7 @@ fun EvacuationCenterDetailScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "Available Facilities",
+                            text = stringResource(R.string.center_facilities_title),
                             color = PrimaryNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
@@ -212,7 +214,7 @@ fun EvacuationCenterDetailScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "Capacity & Availability",
+                            text = stringResource(R.string.center_capacity_title),
                             color = PrimaryNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
@@ -229,12 +231,12 @@ fun EvacuationCenterDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Total Capacity: ${center.capacity}",
+                                text = stringResource(R.string.center_total_capacity, center.capacity),
                                 color = TextSecondary,
                                 fontSize = 13.sp
                             )
                             Text(
-                                text = "Available: ~$availableSpace",
+                                text = stringResource(R.string.center_available_space, availableSpace),
                                 color = if (availableSpace > 0) StatusVerifiedGreen else CrimsonRed,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
@@ -264,7 +266,7 @@ fun EvacuationCenterDetailScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "Contact & Navigation",
+                            text = stringResource(R.string.center_contact_navigation),
                             color = PrimaryNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
@@ -274,7 +276,7 @@ fun EvacuationCenterDetailScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Phone,
-                                contentDescription = "Phone",
+                                contentDescription = stringResource(R.string.center_phone_description),
                                 tint = PrimaryNavy,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -313,7 +315,7 @@ fun EvacuationCenterDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Get Directions (Exact Davao Pin)",
+                                    text = stringResource(R.string.action_get_directions),
                                     color = SurfaceWhite,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold

@@ -13,11 +13,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.example.andamdavao.BuildConfig
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.ui.screens.EmergencyFacility
 import com.example.andamdavao.ui.theme.StatusColors
@@ -46,6 +48,7 @@ fun OsmMapView(
     onCenterClick: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val userLocationTitle = stringResource(R.string.map_user_location_title)
 
     // Required by OpenStreetMap's tile usage policy: identify the app, and keep the tile
     // cache in app-private storage so no storage permission is needed.
@@ -158,7 +161,7 @@ fun OsmMapView(
                 if (locationPin == null) {
                     val marker = Marker(map).apply {
                         position = GeoPoint(lat, lng)
-                        title = "You are here"
+                        title = userLocationTitle
                         icon = dot(map, AndroidColor.parseColor("#2196F3"), 10)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     }
@@ -205,7 +208,7 @@ private class MapPins {
 private fun applyCenter(marker: Marker, center: EvacuationCenter, map: MapView) {
     marker.position = GeoPoint(center.latitude, center.longitude)
     marker.title = center.centerName
-    marker.snippet = "${center.barangay} \u00B7 ${center.status}"
+    marker.snippet = map.context.getString(R.string.map_center_snippet, center.barangay, center.status)
     marker.icon = dot(map, StatusColors.forStatus(center.status).toArgb(), 16)
     marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
 }

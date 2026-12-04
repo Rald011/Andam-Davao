@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,7 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
 import com.example.andamdavao.ui.theme.*
@@ -127,13 +129,19 @@ fun SignInScreen(
     val isWorking = authState is AuthState.Working
     val canSubmit = !isWorking && (!isCreateAccount || consentAccepted)
 
+    val googleNotSetUp = stringResource(R.string.sign_in_google_not_set_up)
+    val googleNoIdToken = stringResource(R.string.sign_in_google_no_id_token)
+    val googleNoAccount = stringResource(R.string.sign_in_google_no_account)
+    val googleFailed = stringResource(R.string.sign_in_google_failed)
+    val consentLabel = stringResource(R.string.sign_in_consent)
+
     val startGoogleSignIn: () -> Unit = {
         if (webClientId.isBlank()) {
-            googleError = "Google sign-in is not set up yet"
+            googleError = googleNotSetUp
         } else {
             val activity = context as? Activity
             if (activity == null) {
-                googleError = "Google sign-in is not set up yet"
+                googleError = googleNotSetUp
             } else {
                 googleError = null
                 viewModel.clearAuthError()
@@ -156,16 +164,16 @@ fun SignInScreen(
                             val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
                             viewModel.signInWithGoogle(googleCredential.idToken)
                         } else {
-                            googleError = "Google sign-in did not return an ID token."
+                            googleError = googleNoIdToken
                         }
                     } catch (e: GetCredentialCancellationException) {
                         // User closed the account picker. Nothing to report.
                     } catch (e: NoCredentialException) {
-                        googleError = "No Google account is available on this device."
+                        googleError = googleNoAccount
                     } catch (e: GetCredentialException) {
-                        googleError = "Google sign-in failed. Please try again."
+                        googleError = googleFailed
                     } catch (e: Exception) {
-                        googleError = "Google sign-in failed. Please try again."
+                        googleError = googleFailed
                     }
                 }
             }
@@ -210,14 +218,18 @@ fun SignInScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (isCreateAccount) "Create account" else "Sign in",
+                        text = if (isCreateAccount) {
+                            stringResource(R.string.action_create_account)
+                        } else {
+                            stringResource(R.string.action_sign_in)
+                        },
                         color = PrimaryNavy,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
@@ -225,7 +237,7 @@ fun SignInScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Sign in to use Andam Davao.",
+                        text = stringResource(R.string.sign_in_subtitle),
                         color = TextSecondary,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
@@ -255,7 +267,7 @@ fun SignInScreen(
                     },
                     label = {
                         Text(
-                            text = "Sign in",
+                            text = stringResource(R.string.action_sign_in),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -279,7 +291,7 @@ fun SignInScreen(
                     },
                     label = {
                         Text(
-                            text = "Create account",
+                            text = stringResource(R.string.action_create_account),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -302,7 +314,7 @@ fun SignInScreen(
                 OutlinedTextField(
                     value = displayName,
                     onValueChange = { displayName = it },
-                    label = { Text("Display name") },
+                    label = { Text(stringResource(R.string.field_display_name)) },
                     singleLine = true,
                     enabled = !isWorking,
                     keyboardOptions = KeyboardOptions(
@@ -319,7 +331,7 @@ fun SignInScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.field_email)) },
                 singleLine = true,
                 enabled = !isWorking,
                 keyboardOptions = KeyboardOptions(
@@ -336,7 +348,7 @@ fun SignInScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = { Text(stringResource(R.string.field_password)) },
                 singleLine = true,
                 enabled = !isWorking,
                 visualTransformation = if (passwordVisible) {
@@ -353,9 +365,9 @@ fun SignInScreen(
                                 Icons.Default.Visibility
                             },
                             contentDescription = if (passwordVisible) {
-                                "Hide password"
+                                stringResource(R.string.action_hide_password)
                             } else {
-                                "Show password"
+                                stringResource(R.string.action_show_password)
                             },
                             tint = TextSecondary
                         )
@@ -377,7 +389,7 @@ fun SignInScreen(
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(
-                        text = "Forgot password",
+                        text = stringResource(R.string.action_forgot_password),
                         color = RoyalBlue,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
@@ -392,7 +404,7 @@ fun SignInScreen(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "I agree to the Privacy Policy"
+                            contentDescription = consentLabel
                         }
                         .toggleable(
                             value = consentAccepted,
@@ -408,7 +420,7 @@ fun SignInScreen(
                         enabled = !isWorking
                     )
                     Text(
-                        text = "I agree to the Privacy Policy",
+                        text = consentLabel,
                         color = TextPrimaryNavy,
                         fontSize = 13.sp
                     )
@@ -418,7 +430,7 @@ fun SignInScreen(
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(
-                        text = "Read Privacy Policy",
+                        text = stringResource(R.string.action_read_privacy_policy),
                         color = RoyalBlue,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
@@ -474,7 +486,11 @@ fun SignInScreen(
                     )
                 } else {
                     Text(
-                        text = if (isCreateAccount) "Create account" else "Sign in",
+                        text = if (isCreateAccount) {
+                            stringResource(R.string.action_create_account)
+                        } else {
+                            stringResource(R.string.action_sign_in)
+                        },
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -493,7 +509,7 @@ fun SignInScreen(
                     .height(48.dp)
             ) {
                 Text(
-                    text = "Continue with Google",
+                    text = stringResource(R.string.action_continue_with_google),
                     color = PrimaryNavy,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold

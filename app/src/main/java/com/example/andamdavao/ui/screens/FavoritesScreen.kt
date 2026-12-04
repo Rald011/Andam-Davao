@@ -11,11 +11,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.theme.*
@@ -49,13 +51,13 @@ fun FavoritesScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Favorites",
+                    text = stringResource(R.string.favorites_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -71,7 +73,7 @@ fun FavoritesScreen(
             if (favoriteCenters.isEmpty()) {
                 item {
                     Text(
-                        text = "No favorites yet. Tap the heart on a center to save it here.",
+                        text = stringResource(R.string.favorites_empty),
                         color = TextSecondary,
                         fontSize = 13.sp
                     )

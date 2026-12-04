@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -37,30 +38,31 @@ private const val SUPPORT_EMAIL = "andamdavao@gmail.com"
 
 private data class FaqItem(val question: String, val answer: String)
 
-private val faqItems = listOf(
+@Composable
+private fun faqItems(): List<FaqItem> = listOf(
     FaqItem(
-        "How do I find an evacuation center?",
-        "Use the Map tab to see centers around you, or open the centers list to browse them. Tap a center to see its details."
+        stringResource(R.string.faq_question_centers),
+        stringResource(R.string.faq_answer_centers)
     ),
     FaqItem(
-        "How do I save favorites?",
-        "Tap the heart on a center card, the map card, or the detail screen. Open Favorites from More to see them. If you sign in, your favorites are kept with your account."
+        stringResource(R.string.faq_question_favorites),
+        stringResource(R.string.faq_answer_favorites)
     ),
     FaqItem(
-        "Do I need an account?",
-        "No. The map, centers, alerts, hotlines, guides, weather, and notifications all work without one."
+        stringResource(R.string.faq_question_account),
+        stringResource(R.string.faq_answer_account)
     ),
     FaqItem(
-        "How do I rename, change my password, or delete my account?",
-        "Open More, then Settings, then the Account section. You need to be signed in."
+        stringResource(R.string.faq_question_account_actions),
+        stringResource(R.string.faq_answer_account_actions)
     ),
     FaqItem(
-        "How do I choose which alerts I get?",
-        "Open More, then Notification Settings. You can turn each alert type and vibration on or off."
+        stringResource(R.string.faq_question_alerts),
+        stringResource(R.string.faq_answer_alerts)
     ),
     FaqItem(
-        "How do I report a wrong location?",
-        "Tap Contact us below and tell us the center's name and what is wrong."
+        stringResource(R.string.faq_question_wrong_location),
+        stringResource(R.string.faq_answer_wrong_location)
     )
 )
 
@@ -96,7 +98,7 @@ private fun InfoTopBar(title: String, onBackClicked: () -> Unit) {
         IconButton(onClick = onBackClicked) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.action_back),
                 tint = PrimaryNavy
             )
         }
@@ -132,7 +134,7 @@ fun AboutScreen(
             .fillMaxSize()
             .background(LightGrayBackground)
     ) {
-        InfoTopBar("About Andam Davao", onBackClicked)
+        InfoTopBar(stringResource(R.string.about_title), onBackClicked)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -144,28 +146,32 @@ fun AboutScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(R.drawable.ic_andam_logo),
-                        contentDescription = "Andam Davao logo",
+                        contentDescription = stringResource(R.string.logo_content_description),
                         modifier = Modifier.size(56.dp)
                     )
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text("Andam Davao", color = PrimaryNavy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Text("Version ${BuildConfig.VERSION_NAME}", color = TextPrimaryNavy, fontSize = 14.sp)
+                        Text(stringResource(R.string.app_name), color = PrimaryNavy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                            color = TextPrimaryNavy,
+                            fontSize = 14.sp
+                        )
                     }
                 }
             }
             InfoCard {
-                Text("About the app", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.about_section_about), color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Andam Davao helps Davao City residents find evacuation centers, view alerts, call emergency hotlines, and read preparedness guides.",
+                    stringResource(R.string.about_description),
                     color = TextPrimaryNavy,
                     fontSize = 14.sp
                 )
             }
             InfoCard {
-                Text("Sign in required", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.about_section_sign_in_required), color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Sign in with email or Google to use Andam Davao. Your account keeps favorites and emergency contacts in sync.",
+                    stringResource(R.string.about_sign_in_description),
                     color = TextPrimaryNavy,
                     fontSize = 14.sp
                 )
@@ -180,7 +186,7 @@ fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Privacy Policy",
+                        stringResource(R.string.privacy_policy),
                         modifier = Modifier.weight(1f),
                         color = PrimaryNavy,
                         fontSize = 15.sp,
@@ -196,12 +202,15 @@ fun AboutScreen(
 @Composable
 private fun FaqRow(item: FaqItem) {
     var expanded by remember { mutableStateOf(false) }
+    val stateDescriptionText = stringResource(
+        if (expanded) R.string.state_expanded else R.string.state_collapsed
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
                 contentDescription = item.question
-                stateDescription = if (expanded) "Expanded" else "Collapsed"
+                stateDescription = stateDescriptionText
             }
             .clickable(role = Role.Button) { expanded = !expanded }
             .padding(vertical = 12.dp)
@@ -232,7 +241,7 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
             .fillMaxSize()
             .background(LightGrayBackground)
     ) {
-        InfoTopBar("Help & Support", onBackClicked)
+        InfoTopBar(stringResource(R.string.help_title), onBackClicked)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -241,8 +250,8 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             InfoCard {
-                Text("Frequently asked questions", color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                faqItems.forEachIndexed { index, item ->
+                Text(stringResource(R.string.help_faq_title), color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                faqItems().forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(color = DividerGray)
                     FaqRow(item)
                 }
@@ -254,7 +263,10 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
                         .clickable {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
                                 data = Uri.parse("mailto:$SUPPORT_EMAIL")
-                                putExtra(Intent.EXTRA_SUBJECT, "Andam Davao support")
+                                putExtra(
+                                    Intent.EXTRA_SUBJECT,
+                                    context.getString(R.string.help_support_email_subject)
+                                )
                             }
                             try {
                                 context.startActivity(intent)
@@ -266,7 +278,7 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Contact us",
+                        stringResource(R.string.help_contact_us),
                         modifier = Modifier.weight(1f),
                         color = PrimaryNavy,
                         fontSize = 15.sp,

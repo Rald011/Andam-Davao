@@ -1,7 +1,9 @@
 package com.example.andamdavao.ui.screens
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EmergencyContact
 import com.example.andamdavao.data.repository.AuthRepository
 import com.example.andamdavao.data.repository.ContactRepository
@@ -24,7 +26,7 @@ data class EmergencyContactsUiState(
     val completedSaves: Int = 0
 )
 
-class EmergencyContactsViewModel : ViewModel() {
+class EmergencyContactsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val contactsRepo = ContactRepository()
     private val authRepo = AuthRepository()
@@ -92,7 +94,8 @@ class EmergencyContactsViewModel : ViewModel() {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "Could not load your emergency contacts."
+                            error = error.message
+                                ?: getApplication<Application>().getString(R.string.contacts_load_error)
                         )
                     }
                 }
@@ -123,7 +126,10 @@ class EmergencyContactsViewModel : ViewModel() {
             }
             result.onFailure { error ->
                 _uiState.update {
-                    it.copy(mutationError = error.message ?: "Could not save the contact.")
+                    it.copy(
+                        mutationError = error.message
+                            ?: getApplication<Application>().getString(R.string.contacts_save_error)
+                    )
                 }
             }
             _uiState.update { it.copy(isSaving = false, completedSaves = it.completedSaves + 1) }
@@ -137,7 +143,10 @@ class EmergencyContactsViewModel : ViewModel() {
         viewModelScope.launch {
             contactsRepo.delete(uid, contactId).onFailure { error ->
                 _uiState.update {
-                    it.copy(mutationError = error.message ?: "Could not delete the contact.")
+                    it.copy(
+                        mutationError = error.message
+                            ?: getApplication<Application>().getString(R.string.contacts_delete_error)
+                    )
                 }
             }
             _uiState.update { it.copy(isSaving = false) }

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.andamdavao.R
 import com.example.andamdavao.data.local.LocalCache
 import com.example.andamdavao.data.local.NotificationSettings
 import com.example.andamdavao.service.NotificationChannels
@@ -100,13 +102,13 @@ fun NotificationSettingsScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Notification Settings",
+                    text = stringResource(R.string.notification_settings_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -128,7 +130,7 @@ fun NotificationSettingsScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Notifications are blocked",
+                                text = stringResource(R.string.notification_blocked_title),
                                 color = PrimaryNavy,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
@@ -136,10 +138,9 @@ fun NotificationSettingsScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
-                                    "Allow notifications so emergency alerts can reach you. " +
-                                        "Open the system settings to turn them back on."
+                                    stringResource(R.string.notification_blocked_hint_settings)
                                 } else {
-                                    "Allow notifications so emergency alerts can reach you."
+                                    stringResource(R.string.notification_blocked_hint)
                                 },
                                 color = TextSecondary,
                                 fontSize = 12.sp
@@ -157,9 +158,9 @@ fun NotificationSettingsScreen(
                             ) {
                                 Text(
                                     text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
-                                        "Open notification settings"
+                                        stringResource(R.string.notification_open_settings)
                                     } else {
-                                        "Allow notifications"
+                                        stringResource(R.string.notification_allow)
                                     },
                                     fontWeight = FontWeight.Bold
                                 )
@@ -171,10 +172,10 @@ fun NotificationSettingsScreen(
 
             item {
                 NotificationSettingsCard {
-                    NotificationSectionTitle("Alerts")
+                    NotificationSectionTitle(stringResource(R.string.notification_section_alerts))
                     HorizontalDivider(color = DividerGray)
                     NotificationSwitchRow(
-                        title = "Emergency alerts",
+                        title = stringResource(R.string.notification_emergency_alerts),
                         icon = Icons.Default.Warning,
                         checked = settings.emergencyAlerts,
                         onCheckedChange = { persist(settings.copy(emergencyAlerts = it)) }
@@ -184,7 +185,7 @@ fun NotificationSettingsScreen(
                         color = DividerGray
                     )
                     NotificationSwitchRow(
-                        title = "Weather warnings",
+                        title = stringResource(R.string.notification_weather_warnings),
                         icon = Icons.Default.Cloud,
                         checked = settings.weatherWarnings,
                         onCheckedChange = { persist(settings.copy(weatherWarnings = it)) }
@@ -194,7 +195,7 @@ fun NotificationSettingsScreen(
                         color = DividerGray
                     )
                     NotificationSwitchRow(
-                        title = "Evacuation center updates",
+                        title = stringResource(R.string.notification_evacuation_updates),
                         icon = Icons.Default.LocationOn,
                         checked = settings.evacuationUpdates,
                         onCheckedChange = { persist(settings.copy(evacuationUpdates = it)) }
@@ -204,10 +205,10 @@ fun NotificationSettingsScreen(
 
             item {
                 NotificationSettingsCard {
-                    NotificationSectionTitle("Sound and vibration")
+                    NotificationSectionTitle(stringResource(R.string.notification_section_sound))
                     HorizontalDivider(color = DividerGray)
                     NotificationSwitchRow(
-                        title = "Vibration",
+                        title = stringResource(R.string.notification_vibration),
                         icon = Icons.Default.Notifications,
                         checked = settings.vibration,
                         onCheckedChange = { persist(settings.copy(vibration = it)) }
@@ -217,7 +218,7 @@ fun NotificationSettingsScreen(
 
             item {
                 NotificationSettingsCard {
-                    NotificationSectionTitle("System")
+                    NotificationSectionTitle(stringResource(R.string.notification_section_system))
                     HorizontalDivider(color = DividerGray)
                     SystemSettingsRow(
                         onClick = { openSystemNotificationSettings(context) }
@@ -227,7 +228,7 @@ fun NotificationSettingsScreen(
 
             item {
                 Text(
-                    text = "Your choices are saved on this device.",
+                    text = stringResource(R.string.notification_choices_saved),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier
@@ -352,7 +353,7 @@ private fun SystemSettingsRow(onClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.width(14.dp))
             Text(
-                text = "System notification settings",
+                text = stringResource(R.string.notification_system_settings),
                 color = TextPrimaryNavy,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium
@@ -361,7 +362,7 @@ private fun SystemSettingsRow(onClick: () -> Unit) {
 
         Icon(
             imageVector = Icons.Default.ChevronRight,
-            contentDescription = "Open",
+            contentDescription = stringResource(R.string.action_open),
             tint = TextSecondary
         )
     }

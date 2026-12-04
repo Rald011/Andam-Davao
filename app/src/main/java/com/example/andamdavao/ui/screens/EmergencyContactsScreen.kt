@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EmergencyContact
 import com.example.andamdavao.ui.theme.*
 import com.example.andamdavao.utils.normalizePhone
@@ -82,12 +84,12 @@ fun EmergencyContactsScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Text(
-                    text = "My Emergency Contacts",
+                    text = stringResource(R.string.contacts_screen_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -104,7 +106,7 @@ fun EmergencyContactsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Add contact",
+                        contentDescription = stringResource(R.string.contacts_add_contact),
                         tint = PrimaryNavy
                     )
                 }
@@ -147,7 +149,7 @@ fun EmergencyContactsScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
                                 shape = RoundedCornerShape(20.dp)
                             ) {
-                                Text("Retry", color = SurfaceWhite, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.action_retry), color = SurfaceWhite, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Icon(
@@ -158,7 +160,7 @@ fun EmergencyContactsScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "No emergency contacts yet. Add someone you can call in a crisis.",
+                                text = stringResource(R.string.contacts_empty),
                                 color = TextSecondary,
                                 fontSize = 13.sp
                             )
@@ -212,8 +214,10 @@ fun EmergencyContactsScreen(
     pendingDelete?.let { contact ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete contact?") },
-            text = { Text("Remove ${contact.name} from your emergency contacts?") },
+            title = { Text(stringResource(R.string.contacts_delete_title)) },
+            text = {
+                Text(stringResource(R.string.contacts_delete_message, contact.name))
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -221,12 +225,12 @@ fun EmergencyContactsScreen(
                         pendingDelete = null
                     }
                 ) {
-                    Text("Delete", color = CrimsonRed, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_delete), color = CrimsonRed, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text("Cancel", color = PrimaryNavy)
+                    Text(stringResource(R.string.action_cancel), color = PrimaryNavy)
                 }
             },
             containerColor = SurfaceWhite,
@@ -293,7 +297,7 @@ private fun EmergencyContactCard(
                     IconButton(onClick = onCall, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Default.Call,
-                            contentDescription = "Call ${contact.name}",
+                            contentDescription = stringResource(R.string.contacts_call_description, contact.name),
                             tint = StatusVerifiedGreen,
                             modifier = Modifier.size(20.dp)
                         )
@@ -303,7 +307,7 @@ private fun EmergencyContactCard(
                 IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete ${contact.name}",
+                        contentDescription = stringResource(R.string.contacts_delete_description, contact.name),
                         tint = CrimsonRed
                     )
                 }
@@ -339,13 +343,21 @@ private fun ContactEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (contact == null) "Add contact" else "Edit contact") },
+        title = {
+            Text(
+                if (contact == null) {
+                    stringResource(R.string.contacts_add_contact)
+                } else {
+                    stringResource(R.string.contacts_edit_contact)
+                }
+            )
+        },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.field_name)) },
                     singleLine = true,
                     enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
@@ -360,7 +372,7 @@ private fun ContactEditorDialog(
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("Phone number") },
+                    label = { Text(stringResource(R.string.field_phone_number)) },
                     singleLine = true,
                     enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
@@ -375,7 +387,7 @@ private fun ContactEditorDialog(
                 OutlinedTextField(
                     value = relationship,
                     onValueChange = { relationship = it },
-                    label = { Text("Relationship (optional)") },
+                    label = { Text(stringResource(R.string.field_relationship)) },
                     singleLine = true,
                     enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
@@ -390,7 +402,7 @@ private fun ContactEditorDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes (optional)") },
+                    label = { Text(stringResource(R.string.field_notes)) },
                     minLines = 2,
                     enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
@@ -436,13 +448,13 @@ private fun ContactEditorDialog(
                         modifier = Modifier.size(18.dp)
                     )
                 } else {
-                    Text("Save", color = PrimaryNavy, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_save), color = PrimaryNavy, fontWeight = FontWeight.Bold)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isSaving) {
-                Text("Cancel", color = PrimaryNavy)
+                Text(stringResource(R.string.action_cancel), color = PrimaryNavy)
             }
         },
         containerColor = SurfaceWhite,

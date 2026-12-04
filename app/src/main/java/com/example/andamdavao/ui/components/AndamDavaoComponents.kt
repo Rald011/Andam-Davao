@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,21 +45,21 @@ fun AndamShieldLogo(
     ) {
         Image(
             painter = painterResource(R.drawable.ic_andam_logo),
-            contentDescription = "Andam Davao logo",
+            contentDescription = stringResource(R.string.logo_content_description),
             modifier = Modifier.size(120.dp)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "ANDAM",
+            text = stringResource(R.string.brand_andam),
             color = PrimaryNavy,
             fontSize = 28.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 2.sp
         )
         Text(
-            text = "DAVAO",
+            text = stringResource(R.string.brand_davao),
             color = CrimsonRed,
             fontSize = 28.sp,
             fontWeight = FontWeight.Black,
@@ -68,7 +69,7 @@ fun AndamShieldLogo(
         if (showTagline) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Be Ready. Be Safe. Be Andam.",
+                text = stringResource(R.string.brand_tagline),
                 color = PrimaryNavy,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
@@ -138,11 +139,11 @@ fun EvacuationStatusBadge(
     }
 }
 
-sealed class NavTab(val route: String, val title: String, val icon: ImageVector, val badgeCount: Int = 0) {
-    object Home : NavTab("home", "Home", Icons.Default.Home)
-    object Map : NavTab("map", "Map", Icons.Default.LocationOn)
-    object Alerts : NavTab("alerts", "Alerts", Icons.Default.Notifications)
-    object More : NavTab("more", "More", Icons.Default.Menu)
+sealed class NavTab(val route: String, val titleRes: Int, val icon: ImageVector, val badgeCount: Int = 0) {
+    object Home : NavTab("home", R.string.nav_home, Icons.Default.Home)
+    object Map : NavTab("map", R.string.nav_map, Icons.Default.LocationOn)
+    object Alerts : NavTab("alerts", R.string.nav_alerts, Icons.Default.Notifications)
+    object More : NavTab("more", R.string.nav_more, Icons.Default.Menu)
 
     companion object {
         fun fromRoute(route: String): NavTab = when (route) {
@@ -178,10 +179,11 @@ fun AndamBottomNavigation(
             tabs.forEach { tab ->
                 val isSelected = currentRoute == tab.route
                 val badge = if (tab.route == NavTab.Alerts.route) alertBadgeCount else tab.badgeCount
+                val tabTitle = stringResource(tab.titleRes)
                 val tabDescription = if (tab.route == NavTab.Alerts.route && badge > 0) {
-                    "${tab.title}, $badge unread"
+                    stringResource(R.string.nav_alerts_unread_description, tabTitle, badge)
                 } else {
-                    tab.title
+                    tabTitle
                 }
 
                 Column(
@@ -214,7 +216,7 @@ fun AndamBottomNavigation(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (badge > 9) "9+" else badge.toString(),
+                                    text = if (badge > 9) stringResource(R.string.nav_badge_more) else badge.toString(),
                                     color = SurfaceWhite,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold
@@ -226,7 +228,7 @@ fun AndamBottomNavigation(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     Text(
-                        text = tab.title,
+                        text = tabTitle,
                         fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = if (isSelected) CrimsonRed else PrimaryNavy

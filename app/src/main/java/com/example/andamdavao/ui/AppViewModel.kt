@@ -8,6 +8,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.andamdavao.BuildConfig
+import com.example.andamdavao.R
 import com.example.andamdavao.data.local.LocalCache
 import com.example.andamdavao.data.model.DataState
 import com.example.andamdavao.data.model.EvacuationCenter
@@ -239,7 +240,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
         // 3. Failed: keep whatever real data we already have.
         val message = result.exceptionOrNull()?.message?.takeIf { it.isNotBlank() }
-            ?: "Could not reach the server."
+            ?: getApplication<Application>().getString(R.string.error_server_unreachable)
         val current = flow.value
         flow.value = when {
             current.items.isNotEmpty() && !current.isSample ->
@@ -398,7 +399,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val remoteFavorites = profile?.favorites.orEmpty()
         val displayName = profile?.displayName?.takeIf { it.isNotBlank() }
             ?: fallbackName.takeIf { it.isNotBlank() }
-            ?: "Resident"
+            ?: getApplication<Application>().getString(R.string.more_role_resident)
 
         // Guest favorites merge into an account only on its first sign-in on this device.
         val guestFavorites = if (localFavorites == null) cache.loadGuestFavoriteIds() else emptySet()
@@ -421,11 +422,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signIn(email: String, password: String) {
         if (!AuthValidation.isValidEmail(email)) {
-            _authState.value = AuthState.Error("Enter a valid email address.")
+            _authState.value = AuthState.Error(
+                getApplication<Application>().getString(R.string.error_invalid_email)
+            )
             return
         }
         if (!AuthValidation.isValidPassword(password)) {
-            _authState.value = AuthState.Error("Password must be at least 8 characters.")
+            _authState.value = AuthState.Error(
+                getApplication<Application>().getString(R.string.error_password_too_short)
+            )
             return
         }
 
@@ -440,7 +445,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     if (user != null) {
                         hydrateSession(user.uid, user.displayName.orEmpty())
                     } else {
-                        _authState.value = AuthState.Error("Could not sign in.")
+                        _authState.value = AuthState.Error(
+                            getApplication<Application>().getString(R.string.error_sign_in_failed)
+                        )
                     }
                 } else {
                     _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
@@ -463,7 +470,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     if (user != null) {
                         hydrateSession(user.uid, user.displayName.orEmpty())
                     } else {
-                        _authState.value = AuthState.Error("Could not sign in with Google.")
+                        _authState.value = AuthState.Error(
+                            getApplication<Application>().getString(R.string.error_google_sign_in_failed)
+                        )
                     }
                 } else {
                     _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
@@ -476,15 +485,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signUp(email: String, password: String, displayName: String) {
         if (!AuthValidation.isValidEmail(email)) {
-            _authState.value = AuthState.Error("Enter a valid email address.")
+            _authState.value = AuthState.Error(
+                getApplication<Application>().getString(R.string.error_invalid_email)
+            )
             return
         }
         if (!AuthValidation.isValidPassword(password)) {
-            _authState.value = AuthState.Error("Password must be at least 8 characters.")
+            _authState.value = AuthState.Error(
+                getApplication<Application>().getString(R.string.error_password_too_short)
+            )
             return
         }
         if (!AuthValidation.isValidDisplayName(displayName)) {
-            _authState.value = AuthState.Error("Enter a display name under 60 characters.")
+            _authState.value = AuthState.Error(
+                getApplication<Application>().getString(R.string.error_invalid_display_name)
+            )
             return
         }
 
@@ -504,7 +519,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             UserRole.RESIDENT
                         )
                     }
-                    _authMessage.value = "Account created. Check your email to verify it."
+                    _authMessage.value =
+                        getApplication<Application>().getString(R.string.message_account_created)
                 } else {
                     _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
                 }
@@ -527,7 +543,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun sendPasswordReset(email: String) {
         if (!AuthValidation.isValidEmail(email)) {
-            _authState.value = AuthState.Error("Enter a valid email address.")
+            _authState.value = AuthState.Error(
+                getApplication<Application>().getString(R.string.error_invalid_email)
+            )
             return
         }
 
@@ -537,7 +555,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val result = authRepo.sendPasswordReset(email)
             if (result.isSuccess) {
                 _authState.value = AuthState.SignedOut
-                _authMessage.value = "Password reset email sent. Check your inbox."
+                _authMessage.value =
+                    getApplication<Application>().getString(R.string.message_password_reset_sent)
             } else {
                 _authState.value = AuthState.Error(mapAuthError(result.exceptionOrNull()))
             }
@@ -548,7 +567,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val result = authRepo.sendEmailVerification()
             _authMessage.value = if (result.isSuccess) {
-                "Verification email sent."
+                getApplication<Application>().getString(R.string.message_verification_sent)
             } else {
                 mapAuthError(result.exceptionOrNull())
             }
@@ -569,12 +588,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     _deleteRequiresPassword.value = false
                     _favorites.value = cache.loadGuestFavoriteIds()
                     _authState.value = AuthState.SignedOut
-                    _authMessage.value = "Account deleted."
+                    _authMessage.value =
+                        getApplication<Application>().getString(R.string.message_account_deleted)
                 }
                 DeleteAccountResult.RequiresRecentLogin -> {
                     _authState.value = previous
                     _deleteRequiresPassword.value = true
-                    _authMessage.value = "Please re-enter your password to delete the account."
+                    _authMessage.value =
+                        getApplication<Application>().getString(R.string.message_delete_requires_password)
                 }
                 is DeleteAccountResult.Failure -> {
                     _authState.value = if (previous is AuthState.SignedIn) {
@@ -593,7 +614,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun updateDisplayName(displayName: String) {
         if (!AuthValidation.isValidDisplayName(displayName)) {
             _accountMessageIsError.value = true
-            _accountMessage.value = "Enter a display name under 60 characters."
+            _accountMessage.value =
+                getApplication<Application>().getString(R.string.error_invalid_display_name)
             return
         }
         _accountActionInProgress.value = true
@@ -606,7 +628,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         _authState.value = current.copy(displayName = displayName.trim())
                     }
                     _accountMessageIsError.value = false
-                    _accountMessage.value = "Display name updated."
+                    _accountMessage.value =
+                        getApplication<Application>().getString(R.string.message_display_name_updated)
                 }
                 is UpdateDisplayNameResult.Failure -> {
                     _accountMessageIsError.value = true
@@ -634,7 +657,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             when (val result = authRepo.changePassword(currentPassword, newPassword)) {
                 ChangePasswordResult.Success -> {
                     _accountMessageIsError.value = false
-                    _accountMessage.value = "Password updated."
+                    _accountMessage.value =
+                        getApplication<Application>().getString(R.string.message_password_updated)
                 }
                 is ChangePasswordResult.Failure -> {
                     _accountMessageIsError.value = true
@@ -675,7 +699,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val current = _favorites.value
         val removing = centerId in current
         if (!removing && current.size >= MAX_FAVORITES) {
-            _favoritesMessage.value = "You can save up to $MAX_FAVORITES favorites."
+            _favoritesMessage.value = getApplication<Application>()
+                .getString(R.string.message_favorites_limit, MAX_FAVORITES)
             return
         }
         val updated = if (removing) current - centerId else current + centerId
@@ -696,7 +721,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     _favorites.value = current
                     cache.saveFavoriteIds(uid, current)
                 }
-                _favoritesMessage.value = "Could not save favorites. Please try again."
+                _favoritesMessage.value = getApplication<Application>()
+                    .getString(R.string.message_favorites_save_failed)
             }
         }
     }
