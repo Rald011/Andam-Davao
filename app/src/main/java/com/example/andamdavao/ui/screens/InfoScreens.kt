@@ -236,6 +236,7 @@ private fun FaqRow(item: FaqItem) {
 fun HelpSupportScreen(onBackClicked: () -> Unit) {
     DarkStatusBarIcons()
     val context = LocalContext.current
+    val helpSupportEmailSubject = stringResource(R.string.help_support_email_subject)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -265,7 +266,7 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
                                 data = Uri.parse("mailto:$SUPPORT_EMAIL")
                                 putExtra(
                                     Intent.EXTRA_SUBJECT,
-                                    context.getString(R.string.help_support_email_subject)
+                                    helpSupportEmailSubject
                                 )
                             }
                             try {
