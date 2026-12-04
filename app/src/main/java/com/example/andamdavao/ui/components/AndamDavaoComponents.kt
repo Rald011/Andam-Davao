@@ -3,8 +3,9 @@ package com.example.andamdavao.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,6 +23,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -166,24 +170,37 @@ fun AndamBottomNavigation(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 6.dp),
+                .padding(vertical = 6.dp)
+                .selectableGroup(),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEach { tab ->
                 val isSelected = currentRoute == tab.route
                 val badge = if (tab.route == NavTab.Alerts.route) alertBadgeCount else tab.badgeCount
+                val tabDescription = if (tab.route == NavTab.Alerts.route && badge > 0) {
+                    "${tab.title}, $badge unread"
+                } else {
+                    tab.title
+                }
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .clickable { onTabSelected(tab) }
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = tabDescription
+                        }
+                        .selectable(
+                            selected = isSelected,
+                            onClick = { onTabSelected(tab) },
+                            role = Role.Tab
+                        )
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Box(contentAlignment = Alignment.TopEnd) {
                         Icon(
                             imageVector = tab.icon,
-                            contentDescription = tab.title,
+                            contentDescription = null,
                             tint = if (isSelected) CrimsonRed else PrimaryNavy,
                             modifier = Modifier.size(24.dp)
                         )

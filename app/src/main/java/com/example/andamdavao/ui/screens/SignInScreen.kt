@@ -3,9 +3,9 @@ package com.example.andamdavao.ui.screens
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -385,25 +386,31 @@ fun SignInScreen(
             }
 
             if (isCreateAccount) {
+                // One merged checkbox control, so TalkBack does not read the row, the box, and the label separately.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription = "Agree to the Privacy Policy"
-                        },
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = "I agree to the Privacy Policy"
+                        }
+                        .toggleable(
+                            value = consentAccepted,
+                            enabled = !isWorking,
+                            role = Role.Checkbox,
+                            onValueChange = { consentAccepted = it }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
                         checked = consentAccepted,
-                        onCheckedChange = { consentAccepted = it },
+                        onCheckedChange = null,
                         enabled = !isWorking
                     )
                     Text(
                         text = "I agree to the Privacy Policy",
                         color = TextPrimaryNavy,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clickable { showPrivacy = true }
+                        fontSize = 13.sp
                     )
                 }
                 TextButton(

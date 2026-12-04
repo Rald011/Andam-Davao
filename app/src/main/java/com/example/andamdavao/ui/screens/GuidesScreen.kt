@@ -229,7 +229,7 @@ fun GuidesScreen() {
 
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = "Expand",
+                                contentDescription = if (isExpanded) "Collapse" else "Expand",
                                 tint = TextSecondary
                             )
                         }

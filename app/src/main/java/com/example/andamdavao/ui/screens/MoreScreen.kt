@@ -95,7 +95,11 @@ fun MoreScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Person,
-                                contentDescription = "Signed in",
+                                contentDescription = if (signedIn != null) {
+                                    "Account profile for ${signedIn.displayName}"
+                                } else {
+                                    "Guest profile, not signed in"
+                                },
                                 tint = PrimaryNavy,
                                 modifier = Modifier.size(40.dp)
                             )
@@ -105,13 +109,13 @@ fun MoreScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = signedIn?.displayName ?: "Resident",
+                        text = signedIn?.displayName ?: "Guest",
                         color = PrimaryNavy,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = signedIn?.let { roleLabel(it.role) } ?: "Resident",
+                        text = signedIn?.let { roleLabel(it.role) } ?: "Signed out",
                         color = TextSecondary,
                         fontSize = 13.sp
                     )

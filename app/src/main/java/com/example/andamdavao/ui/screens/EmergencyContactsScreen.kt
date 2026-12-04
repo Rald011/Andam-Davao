@@ -288,9 +288,9 @@ private fun EmergencyContactCard(
                 Surface(
                     color = IceBlue,
                     shape = CircleShape,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
-                    IconButton(onClick = onCall, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onCall, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Default.Call,
                             contentDescription = "Call ${contact.name}",
@@ -300,7 +300,7 @@ private fun EmergencyContactCard(
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "Delete ${contact.name}",

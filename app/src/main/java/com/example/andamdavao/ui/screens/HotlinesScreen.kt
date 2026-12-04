@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -121,7 +123,7 @@ fun HotlinesScreen() {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Phone,
-                                        contentDescription = "Call",
+                                        contentDescription = null,
                                         tint = PrimaryNavy,
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -160,7 +162,12 @@ fun HotlinesScreen() {
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
                             shape = RoundedCornerShape(20.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = "Call ${hotline.agency}"
+                                }
                         ) {
                             Text(
                                 text = "Call",

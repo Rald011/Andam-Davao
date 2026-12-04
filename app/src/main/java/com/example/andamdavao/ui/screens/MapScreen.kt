@@ -47,7 +47,7 @@ data class EmergencyFacility(
 fun MapScreen(viewModel: AppViewModel = viewModel()) {
     val context = LocalContext.current
 
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var recenterRequest by remember { mutableStateOf(0) }
     val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
@@ -57,7 +57,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
         selectedCenterId?.let { id -> centersState.items.firstOrNull { it.id == id } }
     var isLegendExpanded by remember { mutableStateOf(false) }
     var showBarangaySelector by remember { mutableStateOf(false) }
-    var selectedBarangay by remember { mutableStateOf("All") }
+    var selectedBarangay by rememberSaveable { mutableStateOf("All") }
 
     var showEmergencyFacilities by remember { mutableStateOf(true) }
 
@@ -263,7 +263,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     color = SurfaceWhite,
                     shape = CircleShape,
                     shadowElevation = 4.dp,
-                    modifier = Modifier.size(42.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     IconButton(onClick = { isLegendExpanded = true }) {
                         Icon(imageVector = Icons.Default.LegendToggle, contentDescription = "Legend", tint = PrimaryNavy)
@@ -275,7 +275,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 color = SurfaceWhite,
                 shape = CircleShape,
                 shadowElevation = 4.dp,
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 IconButton(onClick = {
                     if (!hasLocationPermission) {

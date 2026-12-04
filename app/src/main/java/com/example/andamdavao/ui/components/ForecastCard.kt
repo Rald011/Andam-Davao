@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -81,7 +83,13 @@ fun ForecastCard(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text(text = ForecastParser.symbolFor(day.weatherCode), fontSize = 22.sp)
+                                Text(
+                                    text = ForecastParser.symbolFor(day.weatherCode),
+                                    fontSize = 22.sp,
+                                    modifier = Modifier.semantics {
+                                        contentDescription = day.condition
+                                    }
+                                )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "${day.high.roundToInt()}\u00B0",
