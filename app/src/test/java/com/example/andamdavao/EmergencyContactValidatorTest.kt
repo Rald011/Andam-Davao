@@ -56,6 +56,11 @@ class EmergencyContactValidatorTest {
                 contact(relationship = "A".repeat(40))
             )
         )
+        assertNull(
+            EmergencyContactValidator.validationError(
+                contact(relationship = "A".repeat(40) + "   ")
+            )
+        )
         assertNotNull(
             EmergencyContactValidator.validationError(
                 contact(relationship = "A".repeat(41))
@@ -67,6 +72,9 @@ class EmergencyContactValidatorTest {
     fun notes_haveATwoHundredCharacterLimit() {
         assertNull(
             EmergencyContactValidator.validationError(contact(notes = "A".repeat(200)))
+        )
+        assertNull(
+            EmergencyContactValidator.validationError(contact(notes = "A".repeat(200) + "   "))
         )
         assertNotNull(
             EmergencyContactValidator.validationError(contact(notes = "A".repeat(201)))

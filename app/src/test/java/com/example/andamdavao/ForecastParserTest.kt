@@ -6,6 +6,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 class ForecastParserTest {
 
@@ -43,9 +47,18 @@ class ForecastParserTest {
     }
 
     @Test
-    fun firstDayIsLabelledToday() {
-        assertEquals("Today", ForecastParser.dayLabel("2026-12-02", isFirst = true))
-        assertEquals("Thu", ForecastParser.dayLabel("2026-12-03", isFirst = false))
+    fun todayIsLabelledByDateNotPosition() {
+        assertEquals("Today", ForecastParser.dayLabel("2026-12-02", today = "2026-12-02"))
+        assertEquals("Thu", ForecastParser.dayLabel("2026-12-03", today = "2026-12-02"))
+        assertEquals("Wed", ForecastParser.dayLabel("2026-12-02", today = "2026-12-03"))
+    }
+
+    @Test
+    fun currentDateIsLabelledToday() {
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Manila")
+        }.format(Date())
+        assertEquals("Today", ForecastParser.dayLabel(today))
     }
 
     @Test

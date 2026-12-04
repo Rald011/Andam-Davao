@@ -9,7 +9,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
@@ -34,7 +38,6 @@ class MainActivity : ComponentActivity() {
 
         appViewModel = ViewModelProvider(this)[AppViewModel::class.java]
 
-        com.example.andamdavao.service.NotificationChannels.ensure(this)
         subscribeToPublicAlerts()
         requestNotificationPermissionIfNeeded()
 
@@ -42,29 +45,26 @@ class MainActivity : ComponentActivity() {
             AndamDavaoTheme {
                 // rememberSaveable so rotation does not send the user back to the splash screen.
                 var currentScreen by rememberSaveable { mutableStateOf(Screen.Splash) }
+                var splashComplete by rememberSaveable { mutableStateOf(false) }
                 val authState by appViewModel.authState.collectAsState()
 
-                LaunchedEffect(authState) {
-                    when (authState) {
-                        is AuthState.SignedIn -> currentScreen = Screen.Main
-                        AuthState.SignedOut -> if (currentScreen != Screen.Splash) {
-                            currentScreen = Screen.SignIn
+                // One transition decides the screen, so the splash callback and authState cannot race.
+                LaunchedEffect(splashComplete, authState) {
+                    if (!splashComplete) return@LaunchedEffect
+                    currentScreen = when (authState) {
+                        is AuthState.SignedIn -> Screen.Main
+                        AuthState.Working -> if (appViewModel.hasSignedInUser()) {
+                            Screen.Main
+                        } else {
+                            return@LaunchedEffect
                         }
-                        else -> Unit
+                        else -> Screen.SignIn
                     }
                 }
 
                 when (currentScreen) {
                     Screen.Splash -> {
-                        SplashScreen(
-                            onSplashComplete = {
-                                currentScreen = if (appViewModel.hasSignedInUser()) {
-                                    Screen.Main
-                                } else {
-                                    Screen.SignIn
-                                }
-                            }
-                        )
+                        SplashScreen(onSplashComplete = { splashComplete = true })
                     }
 
                     Screen.SignIn -> {
@@ -85,8 +85,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        Log.d(TAG_LIFECYCLE, "onStart: visible, refreshing public data")
-        if (appViewModel.hasSignedInUser()) appViewModel.refresh()
+        Log.d(TAG_LIFECYCLE, "onStart: visible")
     }
 
     override fun onResume() {

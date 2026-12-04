@@ -15,10 +15,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EvacuationCenter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,7 +39,12 @@ fun EvacuationDirectoryScreen(
 ) {
     var searchQuery by rememberSaveable { mutableStateOf(initialQuery) }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
-    val filters = listOf("All", "Open", "Full", "Closed")
+    val filters = listOf(
+        "All" to stringResource(R.string.filter_all),
+        "Open" to stringResource(R.string.filter_open),
+        "Full" to stringResource(R.string.filter_full),
+        "Closed" to stringResource(R.string.filter_closed)
+    )
 
     val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
@@ -61,13 +68,13 @@ fun EvacuationDirectoryScreen(
                     IconButton(onClick = onBackClicked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = PrimaryNavy
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Evacuation Centers",
+                        text = stringResource(R.string.directory_title),
                         color = PrimaryNavy,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
@@ -79,11 +86,11 @@ fun EvacuationDirectoryScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Filter by name, barangay, or district...", fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.directory_search_placeholder), fontSize = 13.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.action_search),
                             tint = TextSecondary
                         )
                     },
@@ -102,15 +109,15 @@ fun EvacuationDirectoryScreen(
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(filters) { filter ->
+                    items(filters) { (key, label) ->
                         FilterChip(
-                            selected = selectedFilter == filter,
-                            onClick = { selectedFilter = filter },
+                            selected = selectedFilter == key,
+                            onClick = { selectedFilter = key },
                             label = {
                                 Text(
-                                    text = filter,
+                                    text = label,
                                     fontSize = 13.sp,
-                                    fontWeight = if (selectedFilter == filter) FontWeight.Bold else FontWeight.Normal
+                                    fontWeight = if (selectedFilter == key) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
@@ -146,7 +153,7 @@ fun EvacuationDirectoryScreen(
             } else if (filteredCenters.isEmpty() && !centersState.hasError) {
                 item {
                     Text(
-                        text = "No evacuation centers match your search.",
+                        text = stringResource(R.string.directory_no_matches),
                         color = TextSecondary,
                         fontSize = 13.sp
                     )
@@ -209,9 +216,9 @@ fun CenterListItem(
                                 Icons.Default.FavoriteBorder
                             },
                             contentDescription = if (isFavorite) {
-                                "Remove from favorites"
+                                stringResource(R.string.action_remove_from_favorites)
                             } else {
-                                "Add to favorites"
+                                stringResource(R.string.action_add_to_favorites)
                             },
                             tint = if (isFavorite) CrimsonRed else TextSecondary
                         )
@@ -228,13 +235,13 @@ fun CenterListItem(
             ) {
                 Icon(
                     imageVector = Icons.Default.People,
-                    contentDescription = "Capacity",
+                    contentDescription = stringResource(R.string.center_capacity_description),
                     tint = RoyalBlue,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Capacity: ${center.capacity} persons (Occupied: ${center.currentOccupancy})",
+                    text = stringResource(R.string.center_capacity_occupancy, center.capacity, center.currentOccupancy),
                     color = TextPrimaryNavy,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
@@ -254,13 +261,13 @@ fun CenterListItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Verified,
-                        contentDescription = "Verified",
+                        contentDescription = stringResource(R.string.center_verified_description),
                         tint = StatusVerifiedGreen,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Verified ${center.verifiedAt}",
+                        text = stringResource(R.string.center_verified_at, center.verifiedAt),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         maxLines = 2,
@@ -270,7 +277,9 @@ fun CenterListItem(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = center.distanceKm?.let { "$it km away" } ?: "distance unknown",
+                        text = center.distanceKm?.let {
+                            stringResource(R.string.center_distance_away, it)
+                        } ?: stringResource(R.string.center_distance_unknown),
                         color = RoyalBlue,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,

@@ -1,6 +1,8 @@
 package com.example.andamdavao.utils
 
 import android.Manifest
+import android.app.Activity
+import android.util.AndroidRuntimeException
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -48,23 +50,31 @@ object LocationUtils {
     ) {
         val encodedLabel = Uri.encode(label)
         val geoUri = Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude($encodedLabel)")
-        val mapIntent = Intent(Intent.ACTION_VIEW, geoUri).apply {
-            setPackage("com.google.android.apps.maps")
-        }
         val webUri = Uri.parse("https://www.google.com/maps/search/?api=1&query=$latitude,$longitude")
 
         // resolveActivity() returns null on Android 11+ without a <queries> entry,
         // so just try to launch and fall back to the browser if Google Maps is missing.
         try {
-            context.startActivity(mapIntent)
+            context.startActivity(viewIntent(context, geoUri, "com.google.android.apps.maps"))
         } catch (e: ActivityNotFoundException) {
             try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
+                context.startActivity(viewIntent(context, webUri))
             } catch (e2: ActivityNotFoundException) {
                 // No app can open maps or links. Nothing else to do.
+            } catch (e2: AndroidRuntimeException) {
+                // The context cannot start an activity.
             }
+        } catch (e: AndroidRuntimeException) {
+            // The context cannot start an activity.
         }
     }
+
+    /** A non Activity context needs its own task to start an activity. */
+    private fun viewIntent(context: Context, uri: Uri, targetPackage: String? = null): Intent =
+        Intent(Intent.ACTION_VIEW, uri).apply {
+            targetPackage?.let { setPackage(it) }
+            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
 
     val davaoBarangays = listOf(
         "Poblacion 1-A", "Poblacion 2-A", "Poblacion 3-A", "Poblacion 4-A",

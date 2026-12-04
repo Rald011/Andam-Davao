@@ -12,12 +12,16 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,18 +50,24 @@ fun HomeScreen(
     onAnnouncementSelected: (PublicAnnouncement) -> Unit,
     viewModel: AppViewModel = viewModel()
 ) {
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
     val announcementsState by viewModel.announcements.collectAsStateWithLifecycle()
     val weatherState by viewModel.weather.collectAsStateWithLifecycle()
     val forecastState by viewModel.forecast.collectAsStateWithLifecycle()
 
-    val activeAnnouncements = announcementsState.items.filter {
-        !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
+    val activeAnnouncements = remember(announcementsState.items) {
+        announcementsState.items.filter {
+            !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
+        }
     }
-    val primaryAlert = activeAnnouncements.firstOrNull {
-        it.severity.trim().equals("Urgent", ignoreCase = true)
+    val primaryAlert = remember(activeAnnouncements) {
+        activeAnnouncements.firstOrNull {
+            it.severity.trim().equals("Urgent", ignoreCase = true)
+        }
     }
+
+    val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)
 
     LazyColumn(
         modifier = Modifier
@@ -81,19 +91,19 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(R.drawable.ic_andam_logo),
-                            contentDescription = "Andam Davao logo",
+                            contentDescription = stringResource(R.string.logo_content_description),
                             modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "ANDAM DAVAO",
+                                text = stringResource(R.string.brand_full_name),
                                 color = CrimsonRed,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
-                                text = "Be Ready. Be Safe. Be Andam.",
+                                text = stringResource(R.string.brand_tagline),
                                 color = TextSecondary,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium
@@ -105,7 +115,7 @@ fun HomeScreen(
                         IconButton(onClick = onNavigateToAlerts) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
-                                contentDescription = "Notifications",
+                                contentDescription = stringResource(R.string.home_notifications_description),
                                 tint = PrimaryNavy,
                                 modifier = Modifier.size(26.dp)
                             )
@@ -117,6 +127,7 @@ fun HomeScreen(
                                     .size(10.dp)
                                     .clip(CircleShape)
                                     .background(CrimsonRed)
+                                    .semantics { contentDescription = unreadAlertsDescription }
                             )
                         }
                     }
@@ -125,6 +136,7 @@ fun HomeScreen(
         }
 
         primaryAlert?.let { alert ->
+            val alertColor = severityColorFor(alert.severity)
             item {
                 Box(modifier = Modifier.padding(16.dp)) {
                     Card(
@@ -140,14 +152,14 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                color = CrimsonRed,
+                                color = alertColor,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Warning,
-                                        contentDescription = "Alert",
+                                        contentDescription = stringResource(R.string.alerts_icon_warning),
                                         tint = SurfaceWhite,
                                         modifier = Modifier.size(26.dp)
                                     )
@@ -157,7 +169,7 @@ fun HomeScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = alert.title,
-                                    color = CrimsonRed,
+                                    color = alertColor,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -171,15 +183,15 @@ fun HomeScreen(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "View Details",
-                                        color = CrimsonRed,
+                                        text = stringResource(R.string.action_view_details),
+                                        color = alertColor,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                         contentDescription = null,
-                                        tint = CrimsonRed,
+                                        tint = alertColor,
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -211,11 +223,11 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search evacuation centers...", fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.home_search_placeholder), fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.action_search),
                             tint = TextSecondary
                         )
                     },
@@ -242,13 +254,13 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     QuickActionCard(
-                        title = "Evacuation\nMap",
+                        title = stringResource(R.string.home_quick_action_map),
                         icon = Icons.Default.LocationOn,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToMap
                     )
                     QuickActionCard(
-                        title = "Evacuation\nCenters",
+                        title = stringResource(R.string.home_quick_action_centers),
                         icon = Icons.Default.Apartment,
                         modifier = Modifier.weight(1f),
                         onClick = { onNavigateToCenters("") }
@@ -262,13 +274,13 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     QuickActionCard(
-                        title = "Hotlines",
+                        title = stringResource(R.string.home_quick_action_hotlines),
                         icon = Icons.Default.Phone,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToHotlines
                     )
                     QuickActionCard(
-                        title = "Preparedness\nGuide",
+                        title = stringResource(R.string.home_quick_action_guides),
                         icon = Icons.Default.VerifiedUser,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToGuides
@@ -287,13 +299,13 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Latest Updates",
+                    text = stringResource(R.string.home_latest_updates),
                     color = PrimaryNavy,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "See All ->",
+                    text = stringResource(R.string.home_see_all),
                     color = CrimsonRed,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -307,7 +319,7 @@ fun HomeScreen(
         if (activeAnnouncements.isEmpty() && !announcementsState.isLoading) {
             item {
                 Text(
-                    text = "No active announcements right now.",
+                    text = stringResource(R.string.alerts_no_active),
                     color = TextSecondary,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -339,7 +351,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Shield,
-                                    contentDescription = "Davao",
+                                    contentDescription = stringResource(R.string.home_davao_icon_description),
                                     tint = RoyalBlue,
                                     modifier = Modifier.size(28.dp)
                                 )
@@ -355,14 +367,14 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "${announcement.issuingAgency} • ${announcement.publishedAt}",
+                                text = stringResource(R.string.alerts_meta, announcement.issuingAgency, announcement.publishedAt),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
                         Icon(
                             imageVector = Icons.Default.ChevronRight,
-                            contentDescription = "Details",
+                            contentDescription = stringResource(R.string.home_details_description),
                             tint = TextSecondary
                         )
                     }

@@ -10,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.DataState
 import com.example.andamdavao.data.model.WeatherState
 import com.example.andamdavao.ui.theme.*
@@ -28,14 +30,18 @@ fun DataStatusBanner(
 ) {
     val message: String? = when {
         state.isSample ->
-            "Sample data (debug build only). This is not real information."
+            stringResource(R.string.status_banner_sample_data)
         state.isFromCache && !state.isLoading -> {
             val ago = state.lastUpdatedMillis?.takeIf { it > 0L }
-                ?.let { " from ${TimeUtils.formatAgo(it)}" } ?: ""
-            "Can't reach the server. Showing saved data$ago."
+                ?.let { TimeUtils.formatAgo(it) }
+            if (ago != null) {
+                stringResource(R.string.status_banner_cached_time, ago)
+            } else {
+                stringResource(R.string.status_banner_cached)
+            }
         }
         state.hasError && state.isEmpty && !state.isLoading ->
-            "Couldn't load data. Check your connection and try again."
+            state.errorMessage ?: stringResource(R.string.status_banner_load_error)
         state.isEmpty && !state.isLoading && emptyText != null -> emptyText
         else -> null
     }
@@ -67,7 +73,7 @@ fun DataStatusBanner(
             )
             if (showRetry) {
                 TextButton(onClick = onRetry) {
-                    Text("Retry", color = CrimsonRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_retry), color = CrimsonRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -104,13 +110,13 @@ fun WeatherCard(
 
             when (state) {
                 WeatherState.Loading -> Text(
-                    text = "Loading weather...",
+                    text = stringResource(R.string.weather_loading),
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
 
                 WeatherState.Unavailable -> Text(
-                    text = "Weather unavailable right now.",
+                    text = stringResource(R.string.weather_unavailable),
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
@@ -119,20 +125,24 @@ fun WeatherCard(
                     val w = state.data
                     Column {
                         Text(
-                            text = "Davao City  ${w.temperature.toInt()}\u00B0C  ${w.condition}",
+                            text = stringResource(R.string.weather_summary, w.temperature.toInt(), w.condition),
                             color = if (alert) CrimsonRed else PrimaryNavy,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                         val details = buildList {
-                            add("Wind ${w.windSpeed.toInt()} km/h")
-                            w.humidity?.let { add("Humidity $it%") }
-                            w.rainProbability?.let { add("Rain chance $it%") }
+                            add(stringResource(R.string.weather_wind, w.windSpeed.toInt()))
+                            w.humidity?.let { add(stringResource(R.string.weather_humidity, it)) }
+                            w.rainProbability?.let { add(stringResource(R.string.weather_rain_chance, it)) }
                         }.joinToString("  |  ")
                         Text(text = details, color = TextPrimaryNavy, fontSize = 12.sp)
                         val ago = TimeUtils.formatAgo(w.fetchedAtMillis)
                         Text(
-                            text = if (state.isStale) "Saved $ago (can't refresh)" else "Updated $ago",
+                            text = if (state.isStale) {
+                                stringResource(R.string.weather_saved_stale, ago)
+                            } else {
+                                stringResource(R.string.weather_updated, ago)
+                            },
                             color = TextSecondary,
                             fontSize = 11.sp
                         )

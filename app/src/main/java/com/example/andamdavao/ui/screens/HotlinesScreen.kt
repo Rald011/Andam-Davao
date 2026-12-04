@@ -16,10 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.normalizePhone
 
 data class EmergencyHotline(
     val agency: String,
@@ -32,12 +37,12 @@ fun HotlinesScreen() {
 
     val hotlines = listOf(
         // TODO: verify every number below against official sources before release.
-        EmergencyHotline("National Emergency Hotline", "911"),
-        EmergencyHotline("Davao City DRRMO", "(082) 295-2387"),
-        EmergencyHotline("Philippine Red Cross", "143"),
-        EmergencyHotline("BFP Davao City", "(082) 221-0110"),
-        EmergencyHotline("PNP Davao City", "(082) 227-5777"),
-        EmergencyHotline("DOH Hotline", "(02) 8651-7800")
+        EmergencyHotline(stringResource(R.string.hotline_national_emergency), "911"),
+        EmergencyHotline(stringResource(R.string.hotline_davao_drrmo), "(082) 295-2387"),
+        EmergencyHotline(stringResource(R.string.hotline_red_cross), "143"),
+        EmergencyHotline(stringResource(R.string.hotline_bfp_davao), "(082) 221-0110"),
+        EmergencyHotline(stringResource(R.string.hotline_pnp_davao), "(082) 227-5777"),
+        EmergencyHotline(stringResource(R.string.hotline_doh), "(02) 8651-7800")
     )
 
     Column(
@@ -63,7 +68,7 @@ fun HotlinesScreen() {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Headset,
-                            contentDescription = "Hotlines",
+                            contentDescription = stringResource(R.string.hotlines_icon_description),
                             tint = SurfaceWhite,
                             modifier = Modifier.size(30.dp)
                         )
@@ -74,13 +79,13 @@ fun HotlinesScreen() {
 
                 Column {
                     Text(
-                        text = "In Case of Emergency,",
+                        text = stringResource(R.string.hotlines_header_eyebrow),
                         color = IceBlue,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Call These Numbers:",
+                        text = stringResource(R.string.hotlines_header_title),
                         color = SurfaceWhite,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
@@ -120,7 +125,7 @@ fun HotlinesScreen() {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Phone,
-                                        contentDescription = "Call",
+                                        contentDescription = null,
                                         tint = PrimaryNavy,
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -146,10 +151,15 @@ fun HotlinesScreen() {
                             }
                         }
 
+                        val callDescription = stringResource(
+                            R.string.hotlines_call_description,
+                            hotline.agency
+                        )
+
                         Button(
                             onClick = {
                                 val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:${hotline.phoneNumber.replace("[^0-9]".toRegex(), "")}")
+                                    data = Uri.parse("tel:${normalizePhone(hotline.phoneNumber)}")
                                 }
                                 try {
                                     context.startActivity(intent)
@@ -159,10 +169,15 @@ fun HotlinesScreen() {
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
                             shape = RoundedCornerShape(20.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = callDescription
+                                }
                         ) {
                             Text(
-                                text = "Call",
+                                text = stringResource(R.string.action_call),
                                 color = SurfaceWhite,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold

@@ -10,9 +10,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 @Composable
@@ -36,13 +38,13 @@ fun PrivacyScreen(onBackClicked: () -> Unit) {
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Privacy",
+                    text = stringResource(R.string.privacy_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -57,32 +59,32 @@ fun PrivacyScreen(onBackClicked: () -> Unit) {
         ) {
             item {
                 PrivacyCard(
-                    title = "Account required",
-                    body = "Sign in with email or Google to use Andam Davao. Your favorites and emergency contacts are stored with your account."
+                    title = stringResource(R.string.privacy_account_required_title),
+                    body = stringResource(R.string.privacy_account_required_body)
                 )
             }
             item {
                 PrivacyCard(
-                    title = "What we store",
-                    body = "Email address: used only to sign in and reset your password. Firebase Authentication stores it.\n\nDisplay name: shown in the More tab.\n\nFavorites: the IDs of the evacuation centers you save."
+                    title = stringResource(R.string.privacy_stored_title),
+                    body = stringResource(R.string.privacy_stored_body)
                 )
             }
             item {
                 PrivacyCard(
-                    title = "What we do not store",
-                    body = "We do not store your home address or device location."
+                    title = stringResource(R.string.privacy_not_stored_title),
+                    body = stringResource(R.string.privacy_not_stored_body)
                 )
             }
             item {
                 PrivacyCard(
-                    title = "How it is used",
-                    body = "Your account is used to sign you in and to sync your favorites and emergency contacts. Your email is used only to sign in and reset your password. Your display name, favorites, and emergency contacts are stored to sync them across your devices. They are not used for advertising or shown publicly."
+                    title = stringResource(R.string.privacy_usage_title),
+                    body = stringResource(R.string.privacy_usage_body)
                 )
             }
             item {
                 PrivacyCard(
-                    title = "Delete your account",
-                    body = "Open the More tab, tap Delete account, and confirm. You can sign out at any time without deleting the account."
+                    title = stringResource(R.string.privacy_delete_title),
+                    body = stringResource(R.string.privacy_delete_body)
                 )
             }
         }

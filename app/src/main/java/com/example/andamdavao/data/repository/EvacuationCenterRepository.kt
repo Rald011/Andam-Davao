@@ -62,25 +62,32 @@ class EvacuationCenterRepository {
     }
 
     private fun DocumentSnapshot.toCenter(): EvacuationCenter? {
-        val center = EvacuationCenter(
+        val centerName = getString("centerName")?.trim().orEmpty()
+        val address = getString("address")?.trim().orEmpty()
+        val latitude = getDouble("latitude") ?: 0.0
+        val longitude = getDouble("longitude") ?: 0.0
+        // A center with no name, no address, or no coordinates would show up as a
+        // blank card or a pin at 0,0, so the document is dropped instead.
+        if (centerName.isEmpty() || address.isEmpty() || (latitude == 0.0 && longitude == 0.0)) {
+            return null
+        }
+        return EvacuationCenter(
             id = id,
-            centerName = getString("centerName") ?: "",
-            address = getString("address") ?: "",
-            barangay = getString("barangay") ?: "",
-            district = getString("district") ?: "",
-            latitude = getDouble("latitude") ?: 0.0,
-            longitude = getDouble("longitude") ?: 0.0,
+            centerName = centerName,
+            address = address,
+            barangay = getString("barangay")?.trim().orEmpty(),
+            district = getString("district")?.trim().orEmpty(),
+            latitude = latitude,
+            longitude = longitude,
             facilities = (get("facilities") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
             capacity = getLong("capacity")?.toInt() ?: 0,
             currentOccupancy = getLong("currentOccupancy")?.toInt() ?: 0,
-            status = getString("status") ?: "Status unknown",
-            verificationStatus = getString("verificationStatus") ?: "",
-            verifiedAt = getString("verifiedAt") ?: "Recently",
-            verifiedBy = getString("verifiedBy") ?: "Official DRRMO",
-            contactNumber = getString("contactNumber") ?: ""
+            status = getString("status")?.trim()?.takeIf { it.isNotEmpty() } ?: "Status unknown",
+            verificationStatus = getString("verificationStatus")?.trim().orEmpty(),
+            verifiedAt = getString("verifiedAt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Recently",
+            verifiedBy = getString("verifiedBy")?.trim()?.takeIf { it.isNotEmpty() } ?: "Official DRRMO",
+            contactNumber = getString("contactNumber")?.trim().orEmpty()
         )
-        // A center with no name or no coordinates would show up as a pin at 0,0.
-        return center.takeIf { it.centerName.isNotBlank() && !(it.latitude == 0.0 && it.longitude == 0.0) }
     }
 
     private companion object {

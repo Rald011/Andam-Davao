@@ -13,12 +13,15 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.PublicAnnouncement
 import com.example.andamdavao.ui.theme.*
 
@@ -29,10 +32,12 @@ fun AlertDetailScreen(
 ) {
     val context = LocalContext.current
 
-    val severityColor = when (announcement.severity.lowercase()) {
-        "urgent" -> CrimsonRed
-        "advisory" -> RoyalBlue
-        else -> StatusCautionAmber
+    val severityColor = severityColorFor(announcement.severity)
+
+    // Server supplied links may only open https pages, never a custom scheme.
+    val sourceUri = remember(announcement.sourceUrl) {
+        val raw = announcement.sourceUrl.trim()
+        if (raw.isEmpty()) null else Uri.parse(raw).takeIf { it.scheme?.equals("https", ignoreCase = true) == true }
     }
 
     Column(
@@ -54,13 +59,13 @@ fun AlertDetailScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Advisory Details",
+                    text = stringResource(R.string.alert_detail_title),
                     color = PrimaryNavy,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
@@ -106,7 +111,7 @@ fun AlertDetailScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "Issued by ${announcement.issuingAgency} • ${announcement.publishedAt}",
+                            text = stringResource(R.string.alert_detail_issued_by, announcement.issuingAgency, announcement.publishedAt),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -134,7 +139,7 @@ fun AlertDetailScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Affected Areas",
+                                text = stringResource(R.string.alert_detail_affected_areas),
                                 color = TextSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium
@@ -159,7 +164,7 @@ fun AlertDetailScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "Advisory Statement",
+                            text = stringResource(R.string.alert_detail_statement),
                             color = PrimaryNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
@@ -172,7 +177,7 @@ fun AlertDetailScreen(
                             lineHeight = 22.sp
                         )
 
-                        if (announcement.sourceUrl.isNotBlank()) {
+                        if (sourceUri != null) {
                             Spacer(modifier = Modifier.height(20.dp))
 
                             Button(
@@ -180,7 +185,7 @@ fun AlertDetailScreen(
                                     try {
                                         val intent = Intent(
                                             Intent.ACTION_VIEW,
-                                            Uri.parse(announcement.sourceUrl)
+                                            sourceUri
                                         )
                                         context.startActivity(intent)
                                     } catch (e: ActivityNotFoundException) {
@@ -202,7 +207,7 @@ fun AlertDetailScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "View Official Source Web Page",
+                                        text = stringResource(R.string.alert_detail_view_source),
                                         color = SurfaceWhite,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold

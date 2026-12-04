@@ -1,6 +1,7 @@
 package com.example.andamdavao.ui.screens
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,16 +14,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.andamdavao.R
 import com.example.andamdavao.data.local.LocalCache
 import com.example.andamdavao.data.local.NotificationSettings
 import com.example.andamdavao.service.NotificationChannels
@@ -43,6 +51,7 @@ fun NotificationSettingsScreen(
     val cache = remember(context) { LocalCache(context) }
     var settings by remember(cache) { mutableStateOf(cache.loadNotificationSettings()) }
     var permissionGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
+    var permissionDenials by rememberSaveable { mutableStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -57,8 +66,15 @@ fun NotificationSettingsScreen(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
         permissionGranted = hasNotificationPermission(context)
+        if (!granted) {
+            permissionDenials += 1
+            // Android stops showing the prompt after a few refusals, so send the user to Settings.
+            if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                openSystemNotificationSettings(context)
+            }
+        }
     }
 
     fun persist(updated: NotificationSettings) {
@@ -86,13 +102,13 @@ fun NotificationSettingsScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Notification Settings",
+                    text = stringResource(R.string.notification_settings_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -114,25 +130,40 @@ fun NotificationSettingsScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Notifications are blocked",
+                                text = stringResource(R.string.notification_blocked_title),
                                 color = PrimaryNavy,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Allow notifications so emergency alerts can reach you.",
+                                text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                                    stringResource(R.string.notification_blocked_hint_settings)
+                                } else {
+                                    stringResource(R.string.notification_blocked_hint)
+                                },
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             TextButton(
                                 onClick = {
-                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                                        openSystemNotificationSettings(context)
+                                    } else {
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
                                 },
                                 colors = ButtonDefaults.textButtonColors(contentColor = PrimaryNavy)
                             ) {
-                                Text("Allow notifications", fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
+                                        stringResource(R.string.notification_open_settings)
+                                    } else {
+                                        stringResource(R.string.notification_allow)
+                                    },
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
@@ -141,10 +172,10 @@ fun NotificationSettingsScreen(
 
             item {
                 NotificationSettingsCard {
-                    NotificationSectionTitle("Alerts")
+                    NotificationSectionTitle(stringResource(R.string.notification_section_alerts))
                     HorizontalDivider(color = DividerGray)
                     NotificationSwitchRow(
-                        title = "Emergency alerts",
+                        title = stringResource(R.string.notification_emergency_alerts),
                         icon = Icons.Default.Warning,
                         checked = settings.emergencyAlerts,
                         onCheckedChange = { persist(settings.copy(emergencyAlerts = it)) }
@@ -154,7 +185,7 @@ fun NotificationSettingsScreen(
                         color = DividerGray
                     )
                     NotificationSwitchRow(
-                        title = "Weather warnings",
+                        title = stringResource(R.string.notification_weather_warnings),
                         icon = Icons.Default.Cloud,
                         checked = settings.weatherWarnings,
                         onCheckedChange = { persist(settings.copy(weatherWarnings = it)) }
@@ -164,7 +195,7 @@ fun NotificationSettingsScreen(
                         color = DividerGray
                     )
                     NotificationSwitchRow(
-                        title = "Evacuation center updates",
+                        title = stringResource(R.string.notification_evacuation_updates),
                         icon = Icons.Default.LocationOn,
                         checked = settings.evacuationUpdates,
                         onCheckedChange = { persist(settings.copy(evacuationUpdates = it)) }
@@ -174,10 +205,10 @@ fun NotificationSettingsScreen(
 
             item {
                 NotificationSettingsCard {
-                    NotificationSectionTitle("Sound and vibration")
+                    NotificationSectionTitle(stringResource(R.string.notification_section_sound))
                     HorizontalDivider(color = DividerGray)
                     NotificationSwitchRow(
-                        title = "Vibration",
+                        title = stringResource(R.string.notification_vibration),
                         icon = Icons.Default.Notifications,
                         checked = settings.vibration,
                         onCheckedChange = { persist(settings.copy(vibration = it)) }
@@ -187,7 +218,7 @@ fun NotificationSettingsScreen(
 
             item {
                 NotificationSettingsCard {
-                    NotificationSectionTitle("System")
+                    NotificationSectionTitle(stringResource(R.string.notification_section_system))
                     HorizontalDivider(color = DividerGray)
                     SystemSettingsRow(
                         onClick = { openSystemNotificationSettings(context) }
@@ -197,7 +228,7 @@ fun NotificationSettingsScreen(
 
             item {
                 Text(
-                    text = "Your choices are saved on this device.",
+                    text = stringResource(R.string.notification_choices_saved),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier
@@ -224,8 +255,15 @@ private fun openSystemNotificationSettings(context: Context) {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             .setData(Uri.parse("package:${context.packageName}"))
     }
-    context.startActivity(intent)
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        // No settings app on this device.
+    }
 }
+
+/** After this many refusals the system prompt stops helping, so send the user to Settings. */
+private const val DENIALS_BEFORE_SETTINGS = 2
 
 @Composable
 private fun NotificationSettingsCard(content: @Composable ColumnScope.() -> Unit) {
@@ -260,7 +298,14 @@ private fun NotificationSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .semantics(mergeDescendants = true) {
+                contentDescription = title
+            }
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange
+            )
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -280,7 +325,7 @@ private fun NotificationSwitchRow(
         )
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = SurfaceWhite,
                 checkedTrackColor = PrimaryNavy
@@ -308,7 +353,7 @@ private fun SystemSettingsRow(onClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.width(14.dp))
             Text(
-                text = "System notification settings",
+                text = stringResource(R.string.notification_system_settings),
                 color = TextPrimaryNavy,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium
@@ -317,7 +362,7 @@ private fun SystemSettingsRow(onClick: () -> Unit) {
 
         Icon(
             imageVector = Icons.Default.ChevronRight,
-            contentDescription = "Open",
+            contentDescription = stringResource(R.string.action_open),
             tint = TextSecondary
         )
     }

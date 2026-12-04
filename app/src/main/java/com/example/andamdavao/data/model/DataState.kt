@@ -5,6 +5,7 @@ package com.example.andamdavao.data.model
  *
  * isFromCache: the last network refresh failed and we are showing saved data.
  * isSample:    debug builds only, shows built-in sample data (never in release).
+ * errorMessage: why the last load failed, so the user sees the real reason.
  */
 data class DataState<T>(
     val items: List<T> = emptyList(),
@@ -12,7 +13,8 @@ data class DataState<T>(
     val isFromCache: Boolean = false,
     val isSample: Boolean = false,
     val lastUpdatedMillis: Long? = null,
-    val hasError: Boolean = false
+    val hasError: Boolean = false,
+    val errorMessage: String? = null
 ) {
     val isEmpty: Boolean get() = items.isEmpty()
 }

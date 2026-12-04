@@ -1,3 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Andam Davao</string>
+
+    <!-- Brand -->
+    <string name="brand_andam">ANDAM</string>
+    <string name="brand_davao">DAVAO</string>
+    <string name="brand_full_name">ANDAM DAVAO</string>
+    <string name="brand_tagline">Be Ready. Be Safe. Be Andam.</string>
+    <string name="logo_content_description">Andam Davao logo</string>
+
+    <!-- Shared actions -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_update">Update</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_call">Call</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_open">Open</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_create_account">Create account</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_forgot_password">Forgot password</string>
+    <string name="action_read_privacy_policy">Read Privacy Policy</string>
+    <string name="action_continue_with_google">Continue with Google</string>
+    <string name="action_show_password">Show password</string>
+    <string name="action_hide_password">Hide password</string>
+    <string name="action_search">Search</string>
+    <string name="action_collapse">Collapse</string>
+    <string name="action_expand">Expand</string>
+    <string name="action_add_to_favorites">Add to favorites</string>
+    <string name="action_remove_from_favorites">Remove from favorites</string>
+    <string name="action_get_directions">Get Directions (Exact Davao Pin)</string>
+    <string name="action_view_details">View Details</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_more">More</string>
+    <string name="nav_alerts_unread_description">%1$s, %2$d unread</string>
+    <string name="nav_badge_more">9+</string>
+
+    <!-- Data status banner -->
+    <string name="status_banner_sample_data">Sample data (debug build only). This is not real information.</string>
+    <string name="status_banner_cached">Can\'t reach the server. Showing saved data.</string>
+    <string name="status_banner_cached_time">Can\'t reach the server. Showing saved data from %1$s.</string>
+    <string name="status_banner_load_error">Couldn\'t load data. Check your connection and try again.</string>
+
+    <!-- Weather and forecast -->
+    <string name="weather_loading">Loading weather...</string>
+    <string name="weather_unavailable">Weather unavailable right now.</string>
+    <string name="weather_summary">Davao City  %1$d°C  %2$s</string>
+    <string name="weather_wind">Wind %1$d km/h</string>
+    <string name="weather_humidity">Humidity %1$d%%</string>
+    <string name="weather_rain_chance">Rain chance %1$d%%</string>
+    <string name="weather_saved_stale">Saved %1$s (can\'t refresh)</string>
+    <string name="weather_updated">Updated %1$s</string>
+    <string name="forecast_title">7-day forecast • Davao City</string>
+    <string name="forecast_unavailable">Forecast is unavailable right now.</string>
+    <string name="forecast_loading">Loading forecast…</string>
+    <string name="forecast_high">%1$d°</string>
+    <string name="forecast_low">%1$d°</string>
+    <string name="forecast_rain_chance">%1$d%%</string>
+    <string name="forecast_rain_chance_unknown">--</string>
+    <string name="forecast_footnote">High / low in °C, chance of rain below. Source: Open-Meteo model forecast, not an official PAGASA bulletin.</string>
+    <string name="forecast_footnote_stale">High / low in °C, chance of rain below. Source: Open-Meteo model forecast, not an official PAGASA bulletin. Could not refresh; showing the last forecast.</string>
+
+    <!-- Map -->
+    <string name="map_user_location_title">You are here</string>
+    <string name="map_center_snippet">%1$s · %2$s</string>
+    <string name="map_search_placeholder">Search Davao centers or barangay...</string>
+    <string name="map_barangay_filter">Barangay Filter</string>
+    <string name="map_barangay_selection_title">Davao City Barangay Selection</string>
+    <string name="map_legend_title">Davao Map Legend</string>
+    <string name="map_legend_close">Close Legend</string>
+    <string name="map_legend_open">Open Center</string>
+    <string name="map_legend_full">Full Center</string>
+    <string name="map_legend_closed">Closed Center</string>
+    <string name="map_legend_unknown">Status Unknown</string>
+    <string name="map_legend">Legend</string>
+    <string name="map_my_location">My Location</string>
+    <string name="map_center_location">%1$s, Davao City • %2$s</string>
+    <string name="map_empty_verified_centers">No verified evacuation centers available yet.</string>
+    <string name="map_facility_hospital">Hospital</string>
+    <string name="map_facility_fire_station">Fire Station</string>
+    <string name="map_facility_police_station">Police Station</string>
+    <string name="map_facility_spmc_hospital">SPMC Main Hospital</string>
+    <string name="map_facility_bfp_station">BFP Central Fire Station</string>
+    <string name="map_facility_pnp_station">PNP Davao City Police Office</string>
+
+    <!-- Alerts -->
+    <string name="alerts_screen_title">Emergency Alerts</string>
+    <string name="alerts_icon_description">Alerts</string>
+    <string name="alerts_tab_latest">Latest</string>
+    <string name="alerts_tab_history">History</string>
+    <string name="alerts_icon_warning">Alert</string>
+    <string name="alerts_no_active">No active announcements right now.</string>
+    <string name="alerts_no_past">No past announcements.</string>
+    <string name="alerts_official_section">Official announcements</string>
+    <string name="alerts_meta">%1$s • %2$s</string>
+
+    <!-- Earthquakes -->
+    <string name="earthquakes_section_title">Earthquakes near Davao</string>
+    <string name="earthquakes_section_subtitle">Automatic • USGS • M4.0+ within 500 km • last 24 hours</string>
+    <string name="earthquakes_unavailable">Earthquake data is unavailable right now.</string>
+    <string name="earthquakes_checking">Checking USGS…</string>
+    <string name="earthquakes_none">No M4.0+ earthquakes within 500 km in the last 24 hours.</string>
+    <string name="earthquakes_stale">Could not reach USGS. Showing the last data received.</string>
+    <string name="earthquakes_magnitude">M%1$s</string>
+    <string name="earthquakes_details">%1$s km from Davao • depth %2$d km • %3$s</string>
+    <string name="earthquakes_source_note">Source: USGS (automatic). Not an official PHIVOLCS or NDRRMC bulletin.</string>
+
+    <!-- Advisory detail -->
+    <string name="alert_detail_title">Advisory Details</string>
+    <string name="alert_detail_issued_by">Issued by %1$s • %2$s</string>
+    <string name="alert_detail_affected_areas">Affected Areas</string>
+    <string name="alert_detail_statement">Advisory Statement</string>
+    <string name="alert_detail_view_source">View Official Source Web Page</string>
+
+    <!-- Home -->
+    <string name="home_notifications_description">Notifications</string>
+    <string name="home_unread_alerts_description">Unread alerts</string>
+    <string name="home_davao_icon_description">Davao</string>
+    <string name="home_details_description">Details</string>
+    <string name="home_search_placeholder">Search evacuation centers...</string>
+    <string name="home_quick_action_map">Evacuation\nMap</string>
+    <string name="home_quick_action_centers">Evacuation\nCenters</string>
+    <string name="home_quick_action_hotlines">Hotlines</string>
+    <string name="home_quick_action_guides">Preparedness\nGuide</string>
+    <string name="home_latest_updates">Latest Updates</string>
+    <string name="home_see_all">See All -></string>
+
+    <!-- Evacuation centers -->
+    <string name="directory_title">Evacuation Centers</string>
+    <string name="directory_search_placeholder">Filter by name, barangay, or district...</string>
+    <string name="directory_no_matches">No evacuation centers match your search.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_open">Open</string>
+    <string name="filter_full">Full</string>
+    <string name="filter_closed">Closed</string>
+    <string name="center_detail_title">Center Details</string>
+    <string name="center_verified_description">Verified</string>
+    <string name="center_verified_record">Verified Record • %1$s</string>
+    <string name="center_last_checked">Last checked %1$s by %2$s</string>
+    <string name="center_facilities_title">Available Facilities</string>
+    <string name="center_contact_navigation">Contact &amp; Navigation</string>
+    <string name="center_capacity_title">Capacity &amp; Availability</string>
+    <string name="center_total_capacity">Total Capacity: %1$d</string>
+    <string name="center_available_space">Available: ~%1$d</string>
+    <string name="center_capacity_description">Capacity</string>
+    <string name="center_capacity_occupancy">Capacity: %1$d persons (Occupied: %2$d)</string>
+    <string name="center_verified_at">Verified %1$s</string>
+    <string name="center_verified_at_by">Verified %1$s by %2$s</string>
+    <string name="center_distance_away">%1$s km away</string>
+    <string name="center_distance_unknown">distance unknown</string>
+    <string name="center_phone_description">Phone</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_empty">No favorites yet. Tap the heart on a center to save it here.</string>
+
+    <!-- Hotlines -->
+    <string name="hotlines_header_eyebrow">In Case of Emergency,</string>
+    <string name="hotlines_header_title">Call These Numbers:</string>
+    <string name="hotlines_icon_description">Hotlines</string>
+    <string name="hotlines_call_description">Call %1$s</string>
+    <string name="hotline_national_emergency">National Emergency Hotline</string>
+    <string name="hotline_davao_drrmo">Davao City DRRMO</string>
+    <string name="hotline_red_cross">Philippine Red Cross</string>
+    <string name="hotline_bfp_davao">BFP Davao City</string>
+    <string name="hotline_pnp_davao">PNP Davao City</string>
+    <string name="hotline_doh">DOH Hotline</string>
+
+    <!-- Guides -->
+    <string name="guides_screen_title">Preparedness Guide</string>
+    <string name="guides_icon_description">Guides</string>
+    <string name="guides_banner_title">Be Prepared for Any Disaster</string>
+    <string name="guides_banner_subtitle">Know what to do, stay informed, and keep your family safe.</string>
+    <string name="guide_gobag_title">Emergency Go-Bag Checklist</string>
+    <string name="guide_gobag_summary">Pack essential items for 72 hours of self-sufficiency.</string>
+    <string name="guide_gobag_point_1">Drinking water (1 gallon per person per day)</string>
+    <string name="guide_gobag_point_2">Non-perishable food supply (canned goods, energy bars)</string>
+    <string name="guide_gobag_point_3">First aid kit, prescription medicines, face masks</string>
+    <string name="guide_gobag_point_4">Flashlight, extra batteries, power bank</string>
+    <string name="guide_gobag_point_5">Whistle, multi-tool knife, emergency blanket</string>
+    <string name="guide_gobag_point_6">Important documents (IDs, land titles, insurance) in waterproof bag</string>
+    <string name="guide_flood_title">What to Do During Floods</string>
+    <string name="guide_flood_summary">Key safety steps when floodwaters begin to rise.</string>
+    <string name="guide_flood_point_1">Move to higher ground or second floor immediately if trapped</string>
+    <string name="guide_flood_point_2">Turn off main electricity switch and LPG gas valves</string>
+    <string name="guide_flood_point_3">Do not walk or drive through moving floodwaters</string>
+    <string name="guide_flood_point_4">Listen to official DRRMO radio broadcasts for evacuation calls</string>
+    <string name="guide_flood_point_5">Avoid contact with electrical wires or submerged poles</string>
+    <string name="guide_earthquake_title">Earthquake Safety (Duck, Cover &amp; Hold)</string>
+    <string name="guide_earthquake_summary">Immediate actions during strong ground shaking.</string>
+    <string name="guide_earthquake_point_1">DUCK down onto your hands and knees</string>
+    <string name="guide_earthquake_point_2">COVER your head and neck under a sturdy table or desk</string>
+    <string name="guide_earthquake_point_3">HOLD ON until the shaking completely stops</string>
+    <string name="guide_earthquake_point_4">If outdoors, move away from buildings, streetlights, and utility wires</string>
+    <string name="guide_earthquake_point_5">Check for gas leaks and structural damage before re-entering</string>
+    <string name="guide_typhoon_title">Typhoon Preparedness</string>
+    <string name="guide_typhoon_summary">Steps to secure your home before typhoon landfall.</string>
+    <string name="guide_typhoon_point_1">Secure roof sheets, windows, and outdoor furniture</string>
+    <string name="guide_typhoon_point_2">Clean gutters and drainage pathways around your house</string>
+    <string name="guide_typhoon_point_3">Charge phones, power banks, and emergency lights</string>
+    <string name="guide_typhoon_point_4">Identify your nearest verified evacuation center in Andam Davao</string>
+    <string name="guide_after_disaster_title">After a Disaster</string>
+    <string name="guide_after_disaster_summary">Post-disaster safety checks and recovery guidance.</string>
+    <string name="guide_after_disaster_point_1">Return home only when local authorities declare it safe</string>
+    <string name="guide_after_disaster_point_2">Inspect home foundation and electrical wiring for damage</string>
+    <string name="guide_after_disaster_point_3">Boil drinking water until official water safety advisories are cleared</string>
+    <string name="guide_after_disaster_point_4">Report missing persons or damaged public facilities to DRRMO</string>
+
+    <!-- Emergency contacts -->
+    <string name="contacts_screen_title">My Emergency Contacts</string>
+    <string name="contacts_add_contact">Add contact</string>
+    <string name="contacts_edit_contact">Edit contact</string>
+    <string name="contacts_empty">No emergency contacts yet. Add someone you can call in a crisis.</string>
+    <string name="contacts_delete_title">Delete contact?</string>
+    <string name="contacts_delete_message">Remove %1$s from your emergency contacts?</string>
+    <string name="contacts_call_description">Call %1$s</string>
+    <string name="contacts_delete_description">Delete %1$s</string>
+    <string name="contacts_load_error">Could not load your emergency contacts.</string>
+    <string name="contacts_save_error">Could not save the contact.</string>
+    <string name="contacts_delete_error">Could not delete the contact.</string>
+
+    <!-- Form fields -->
+    <string name="field_name">Name</string>
+    <string name="field_phone_number">Phone number</string>
+    <string name="field_relationship">Relationship (optional)</string>
+    <string name="field_notes">Notes (optional)</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Password</string>
+    <string name="field_display_name">Display name</string>
+    <string name="field_current_password">Current password</string>
+    <string name="field_new_password">New password</string>
+    <string name="field_confirm_new_password">Confirm new password</string>
+
+    <!-- More -->
+    <string name="more_guest_name">Guest</string>
+    <string name="more_signed_out">Signed out</string>
+    <string name="more_profile_description">Account profile for %1$s</string>
+    <string name="more_guest_profile_description">Guest profile, not signed in</string>
+    <string name="more_role_admin">Administrator</string>
+    <string name="more_role_resident">Resident</string>
+    <string name="more_option_hotlines">Emergency Hotlines</string>
+    <string name="more_option_guides">Preparedness Guides</string>
+    <string name="more_option_favorites">Favorites</string>
+    <string name="more_option_contacts">My Emergency Contacts</string>
+    <string name="more_option_notification_settings">Notification Settings</string>
+    <string name="more_option_about">About Andam Davao</string>
+    <string name="more_option_settings">Settings</string>
+    <string name="more_option_help">Help &amp; Support</string>
+
+    <!-- Notification settings -->
+    <string name="notification_settings_title">Notification Settings</string>
+    <string name="notification_blocked_title">Notifications are blocked</string>
+    <string name="notification_blocked_hint_settings">Allow notifications so emergency alerts can reach you. Open the system settings to turn them back on.</string>
+    <string name="notification_blocked_hint">Allow notifications so emergency alerts can reach you.</string>
+    <string name="notification_open_settings">Open notification settings</string>
+    <string name="notification_allow">Allow notifications</string>
+    <string name="notification_section_alerts">Alerts</string>
+    <string name="notification_emergency_alerts">Emergency alerts</string>
+    <string name="notification_weather_warnings">Weather warnings</string>
+    <string name="notification_evacuation_updates">Evacuation center updates</string>
+    <string name="notification_section_sound">Sound and vibration</string>
+    <string name="notification_vibration">Vibration</string>
+    <string name="notification_section_system">System</string>
+    <string name="notification_system_settings">System notification settings</string>
+    <string name="notification_choices_saved">Your choices are saved on this device.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_account">Account</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_rename">Rename</string>
+    <string name="settings_change_password">Change password</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_sign_in_prompt">Sign in to manage your account.</string>
+    <string name="settings_clear_cached_data">Clear cached data</string>
+    <string name="settings_cache_cleared">Cached data cleared.</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="settings_version">Andam Davao v%1$s</string>
+    <string name="settings_delete_account_title">Delete account?</string>
+    <string name="settings_delete_account_message">This removes your account, display name, and synced favorites. This cannot be undone.</string>
+    <string name="settings_confirm_password_title">Confirm password</string>
+    <string name="settings_reenter_password">Re-enter your password to delete this account.</string>
+    <string name="settings_rename_message">Choose the name shown on your account.</string>
+    <string name="settings_clear_cache_title">Clear cached data?</string>
+    <string name="settings_clear_cache_message">This removes saved maps, announcements, and weather from this device. Your account and favorites stay.</string>
+
+    <!-- Privacy -->
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_account_required_title">Account required</string>
+    <string name="privacy_account_required_body">Sign in with email or Google to use Andam Davao. Your favorites and emergency contacts are stored with your account.</string>
+    <string name="privacy_stored_title">What we store</string>
+    <string name="privacy_stored_body">Email address: used only to sign in and reset your password. Firebase Authentication stores it.\n\nDisplay name: shown in the More tab.\n\nFavorites: the IDs of the evacuation centers you save.</string>
+    <string name="privacy_not_stored_title">What we do not store</string>
+    <string name="privacy_not_stored_body">We do not store your home address or device location.</string>
+    <string name="privacy_usage_title">How it is used</string>
+    <string name="privacy_usage_body">Your account is used to sign you in and to sync your favorites and emergency contacts. Your email is used only to sign in and reset your password. Your display name, favorites, and emergency contacts are stored to sync them across your devices. They are not used for advertising or shown publicly.</string>
+    <string name="privacy_delete_title">Delete your account</string>
+    <string name="privacy_delete_body">Open the More tab, tap Delete account, and confirm. You can sign out at any time without deleting the account.</string>
+
+    <!-- About and help -->
+    <string name="about_title">About Andam Davao</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_section_about">About the app</string>
+    <string name="about_description">Andam Davao helps Davao City residents find evacuation centers, view alerts, call emergency hotlines, and read preparedness guides.</string>
+    <string name="about_section_sign_in_required">Sign in required</string>
+    <string name="about_sign_in_description">Sign in with email or Google to use Andam Davao. Your account keeps favorites and emergency contacts in sync.</string>
+    <string name="help_title">Help &amp; Support</string>
+    <string name="help_faq_title">Frequently asked questions</string>
+    <string name="help_contact_us">Contact us</string>
+    <string name="help_support_email_subject">Andam Davao support</string>
+    <string name="faq_question_centers">How do I find an evacuation center?</string>
+    <string name="faq_answer_centers">Use the Map tab to see centers around you, or open the centers list to browse them. Tap a center to see its details.</string>
+    <string name="faq_question_favorites">How do I save favorites?</string>
+    <string name="faq_answer_favorites">Tap the heart on a center card, the map card, or the detail screen. Open Favorites from More to see them. If you sign in, your favorites are kept with your account.</string>
+    <string name="faq_question_account">Do I need an account?</string>
+    <string name="faq_answer_account">No. The map, centers, alerts, hotlines, guides, weather, and notifications all work without one.</string>
+    <string name="faq_question_account_actions">How do I rename, change my password, or delete my account?</string>
+    <string name="faq_answer_account_actions">Open More, then Settings, then the Account section. You need to be signed in.</string>
+    <string name="faq_question_alerts">How do I choose which alerts I get?</string>
+    <string name="faq_answer_alerts">Open More, then Notification Settings. You can turn each alert type and vibration on or off.</string>
+    <string name="faq_question_wrong_location">How do I report a wrong location?</string>
+    <string name="faq_answer_wrong_location">Tap Contact us below and tell us the center\'s name and what is wrong.</string>
+
+    <!-- Sign in -->
+    <string name="sign_in_subtitle">Sign in to use Andam Davao.</string>
+    <string name="sign_in_consent">I agree to the Privacy Policy</string>
+    <string name="sign_in_google_not_set_up">Google sign-in is not set up yet</string>
+    <string name="sign_in_google_no_id_token">Google sign-in did not return an ID token.</string>
+    <string name="sign_in_google_no_account">No Google account is available on this device.</string>
+    <string name="sign_in_google_failed">Google sign-in failed. Please try again.</string>
+
+    <!-- Splash -->
+    <string name="splash_preparing">Preparing for a safer Davao...</string>
+
+    <!-- Account and authentication messages -->
+    <string name="error_server_unreachable">Could not reach the server.</string>
+    <string name="error_invalid_email">Enter a valid email address.</string>
+    <string name="error_password_too_short">Password must be at least 8 characters.</string>
+    <string name="error_invalid_display_name">Enter a display name under 60 characters.</string>
+    <string name="error_sign_in_failed">Could not sign in.</string>
+    <string name="error_google_sign_in_failed">Could not sign in with Google.</string>
+    <string name="message_account_created">Account created. Check your email to verify it.</string>
+    <string name="message_password_reset_sent">Password reset email sent. Check your inbox.</string>
+    <string name="message_verification_sent">Verification email sent.</string>
+    <string name="message_account_deleted">Account deleted.</string>
+    <string name="message_delete_requires_password">Please re-enter your password to delete the account.</string>
+    <string name="message_display_name_updated">Display name updated.</string>
+    <string name="message_password_updated">Password updated.</string>
+    <string name="message_favorites_limit">You can save up to %1$d favorites.</string>
+    <string name="message_favorites_save_failed">Could not save favorites. Please try again.</string>
 </resources>

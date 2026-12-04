@@ -11,11 +11,14 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.PublicAnnouncement
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -29,13 +32,17 @@ fun AlertsScreen(
     onAnnouncementSelected: (PublicAnnouncement) -> Unit,
     viewModel: AppViewModel = viewModel()
 ) {
-    var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Latest", "History")
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
+    val latestTabTitle = stringResource(R.string.alerts_tab_latest)
+    val historyTabTitle = stringResource(R.string.alerts_tab_history)
+    val tabs = remember(latestTabTitle, historyTabTitle) { listOf(latestTabTitle, historyTabTitle) }
 
     val state by viewModel.announcements.collectAsStateWithLifecycle()
     val quakes by viewModel.earthquakes.collectAsStateWithLifecycle()
-    val latestAlerts = state.items.filter { !it.isHistory && !TimeUtils.isExpired(it.expiresAt) }
-    val historyAlerts = state.items.filter { it.isHistory }
+    val latestAlerts = remember(state.items) {
+        state.items.filter { !it.isHistory && !TimeUtils.isExpired(it.expiresAt) }
+    }
+    val historyAlerts = remember(state.items) { state.items.filter { it.isHistory } }
 
     Column(
         modifier = Modifier
@@ -51,13 +58,13 @@ fun AlertsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Campaign,
-                        contentDescription = "Alerts",
+                        contentDescription = stringResource(R.string.alerts_icon_description),
                         tint = PrimaryNavy,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Emergency Alerts",
+                        text = stringResource(R.string.alerts_screen_title),
                         color = PrimaryNavy,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
@@ -95,7 +102,9 @@ fun AlertsScreen(
             }
         }
 
-        val currentList = if (selectedTab == 0) latestAlerts else historyAlerts
+        val currentList = remember(selectedTab, latestAlerts, historyAlerts) {
+            if (selectedTab == 0) latestAlerts else historyAlerts
+        }
 
         DataStatusBanner(
             state = state,
@@ -112,13 +121,13 @@ fun AlertsScreen(
                 item(key = "quake_header") {
                     Column {
                         Text(
-                            text = "Earthquakes near Davao",
+                            text = stringResource(R.string.earthquakes_section_title),
                             color = PrimaryNavy,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Automatic \u2022 USGS \u2022 M4.0+ within 500 km \u2022 last 24 hours",
+                            text = stringResource(R.string.earthquakes_section_subtitle),
                             color = TextSecondary,
                             fontSize = 11.sp
                         )
@@ -128,9 +137,9 @@ fun AlertsScreen(
                     item(key = "quake_empty") {
                         Text(
                             text = when {
-                                quakes.hasError -> "Earthquake data is unavailable right now."
-                                quakes.isLoading -> "Checking USGS\u2026"
-                                else -> "No M4.0+ earthquakes within 500 km in the last 24 hours."
+                                quakes.hasError -> stringResource(R.string.earthquakes_unavailable)
+                                quakes.isLoading -> stringResource(R.string.earthquakes_checking)
+                                else -> stringResource(R.string.earthquakes_none)
                             },
                             color = TextSecondary,
                             fontSize = 13.sp
@@ -139,7 +148,7 @@ fun AlertsScreen(
                 } else if (quakes.hasError) {
                     item(key = "quake_stale") {
                         Text(
-                            text = "Could not reach USGS. Showing the last data received.",
+                            text = stringResource(R.string.earthquakes_stale),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -170,7 +179,10 @@ fun AlertsScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
-                                        text = "M" + String.format(java.util.Locale.US, "%.1f", quake.magnitude),
+                                        text = stringResource(
+                                            R.string.earthquakes_magnitude,
+                                            String.format(java.util.Locale.US, "%.1f", quake.magnitude)
+                                        ),
                                         color = quakeColor,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold
@@ -187,14 +199,18 @@ fun AlertsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "${quake.distanceKm} km from Davao \u2022 depth ${quake.depthKm.toInt()} km \u2022 " +
-                                        TimeUtils.formatAgo(quake.timeMillis),
+                                    text = stringResource(
+                                        R.string.earthquakes_details,
+                                        quake.distanceKm,
+                                        quake.depthKm.toInt(),
+                                        TimeUtils.formatAgo(quake.timeMillis)
+                                    ),
                                     color = TextPrimaryNavy,
                                     fontSize = 13.sp
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Source: USGS (automatic). Not an official PHIVOLCS or NDRRMC bulletin.",
+                                    text = stringResource(R.string.earthquakes_source_note),
                                     color = TextSecondary,
                                     fontSize = 11.sp
                                 )
@@ -204,7 +220,7 @@ fun AlertsScreen(
                 }
                 item(key = "announcements_header") {
                     Text(
-                        text = "Official announcements",
+                        text = stringResource(R.string.alerts_official_section),
                         color = PrimaryNavy,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -215,7 +231,11 @@ fun AlertsScreen(
             if (currentList.isEmpty() && !state.isLoading) {
                 item {
                     Text(
-                        text = if (selectedTab == 0) "No active announcements right now." else "No past announcements.",
+                        text = if (selectedTab == 0) {
+                            stringResource(R.string.alerts_no_active)
+                        } else {
+                            stringResource(R.string.alerts_no_past)
+                        },
                         color = TextSecondary,
                         fontSize = 13.sp
                     )
@@ -223,11 +243,7 @@ fun AlertsScreen(
             }
 
             items(currentList, key = { it.id }) { alert ->
-                val severityColor = when (alert.severity.lowercase()) {
-                    "urgent" -> CrimsonRed
-                    "advisory" -> RoyalBlue
-                    else -> StatusCautionAmber
-                }
+                val severityColor = severityColorFor(alert.severity)
 
                 Card(
                     onClick = { onAnnouncementSelected(alert) },
@@ -250,7 +266,7 @@ fun AlertsScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Warning,
-                                    contentDescription = "Alert",
+                                    contentDescription = stringResource(R.string.alerts_icon_warning),
                                     tint = severityColor,
                                     modifier = Modifier.size(24.dp)
                                 )
@@ -273,7 +289,7 @@ fun AlertsScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "${alert.issuingAgency} • ${alert.publishedAt}",
+                                text = stringResource(R.string.alerts_meta, alert.issuingAgency, alert.publishedAt),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )

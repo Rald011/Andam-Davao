@@ -26,11 +26,13 @@ object EmergencyContactValidator {
             return "Phone must be $MIN_PHONE_LENGTH to $MAX_PHONE_LENGTH characters using digits, +, -, spaces, or parentheses."
         }
 
-        if (contact.relationship.length > MAX_RELATIONSHIP_LENGTH) {
+        val relationship = contact.relationship.trim()
+        if (relationship.length > MAX_RELATIONSHIP_LENGTH) {
             return "Relationship must be $MAX_RELATIONSHIP_LENGTH characters or fewer."
         }
 
-        if (contact.notes.length > MAX_NOTES_LENGTH) {
+        val notes = contact.notes.trim()
+        if (notes.length > MAX_NOTES_LENGTH) {
             return "Notes must be $MAX_NOTES_LENGTH characters or fewer."
         }
 

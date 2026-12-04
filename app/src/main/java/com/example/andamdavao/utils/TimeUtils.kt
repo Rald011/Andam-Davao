@@ -1,20 +1,37 @@
 package com.example.andamdavao.utils
 
-import java.text.ParseException
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 object TimeUtils {
 
+    /** Strict "yyyy-MM-dd hh:mm a" with a 12 hour clock and an explicit meridiem. */
+    private val EXPIRES_PATTERN = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM)""")
+
+    private val MANILA = TimeZone.getTimeZone("Asia/Manila")
+
+    /**
+     * Expiry timestamps are server authored Manila local time. A timestamp that does not
+     * parse exactly counts as expired, so a malformed value cannot pin a stale advisory
+     * in the feed. A blank value means the announcement has no expiry and stays active.
+     */
     fun isExpired(expiresAt: String, nowMillis: Long = System.currentTimeMillis()): Boolean {
-        if (expiresAt.isBlank()) return false
-        return try {
-            val format = SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US)
-            val expires = format.parse(expiresAt) ?: return false
-            expires.time < nowMillis
-        } catch (e: ParseException) {
-            false
+        val value = expiresAt.trim()
+        if (value.isEmpty()) return false
+
+        if (!EXPIRES_PATTERN.matches(value)) return true
+
+        val format = SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US).apply {
+            isLenient = false
+            timeZone = MANILA
         }
+        val position = ParsePosition(0)
+        val expires = format.parse(value, position) ?: return true
+        if (position.index != value.length) return true
+
+        return expires.time < nowMillis
     }
 
     fun formatAgo(thenMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {

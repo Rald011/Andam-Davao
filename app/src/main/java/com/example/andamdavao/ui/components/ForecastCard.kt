@@ -19,10 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.ui.theme.CrimsonRed
 import com.example.andamdavao.ui.theme.PrimaryNavy
@@ -45,7 +49,7 @@ fun ForecastCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "7-day forecast \u2022 Davao City",
+                text = stringResource(R.string.forecast_title),
                 color = PrimaryNavy,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
@@ -54,7 +58,11 @@ fun ForecastCard(
 
             if (state.days.isEmpty()) {
                 Text(
-                    text = if (state.hasError) "Forecast is unavailable right now." else "Loading forecast\u2026",
+                    text = if (state.hasError) {
+                        stringResource(R.string.forecast_unavailable)
+                    } else {
+                        stringResource(R.string.forecast_loading)
+                    },
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
@@ -63,7 +71,7 @@ fun ForecastCard(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    state.days.forEachIndexed { index, day ->
+                    state.days.forEach { day ->
                         Surface(
                             color = if (day.isAlertLevel) Color(0xFFFDE8E8) else Color(0xFFF3F6FB),
                             shape = RoundedCornerShape(12.dp)
@@ -75,28 +83,35 @@ fun ForecastCard(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = ForecastParser.dayLabel(day.date, index == 0),
+                                    text = ForecastParser.dayLabel(day.date),
                                     color = PrimaryNavy,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text(text = ForecastParser.symbolFor(day.weatherCode), fontSize = 22.sp)
+                                Text(
+                                    text = ForecastParser.symbolFor(day.weatherCode),
+                                    fontSize = 22.sp,
+                                    modifier = Modifier.semantics {
+                                        contentDescription = day.condition
+                                    }
+                                )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "${day.high.roundToInt()}\u00B0",
+                                    text = stringResource(R.string.forecast_high, day.high.roundToInt()),
                                     color = TextPrimaryNavy,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "${day.low.roundToInt()}\u00B0",
+                                    text = stringResource(R.string.forecast_low, day.low.roundToInt()),
                                     color = TextSecondary,
                                     fontSize = 12.sp
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = day.rainChance?.let { "$it%" } ?: "--",
+                                    text = day.rainChance?.let { stringResource(R.string.forecast_rain_chance, it) }
+                                        ?: stringResource(R.string.forecast_rain_chance_unknown),
                                     color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else TextSecondary,
                                     fontSize = 11.sp,
                                     textAlign = TextAlign.Center
@@ -107,8 +122,11 @@ fun ForecastCard(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "High / low in \u00B0C, chance of rain below. Source: Open-Meteo model forecast, not an official PAGASA bulletin." +
-                        if (state.hasError) " Could not refresh; showing the last forecast." else "",
+                    text = if (state.hasError) {
+                        stringResource(R.string.forecast_footnote_stale)
+                    } else {
+                        stringResource(R.string.forecast_footnote)
+                    },
                     color = TextSecondary,
                     fontSize = 10.sp
                 )

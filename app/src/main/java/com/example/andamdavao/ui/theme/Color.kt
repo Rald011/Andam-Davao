@@ -17,3 +17,28 @@ val HazardLandslideOrange = Color(0xFFE65100)
 val TextPrimaryNavy = Color(0xFF102D69)
 val TextSecondary = Color(0xFF5A6981)
 val DividerGray = Color(0xFFE0E5EC)
+
+/**
+ * One table for evacuation center status colors so the map legend and the map pins
+ * always paint the same status in the same color.
+ */
+object StatusColors {
+    val Open = StatusVerifiedGreen
+    val Full = StatusCautionAmber
+    val Closed = CrimsonRed
+    val Unknown = Color(0xFF8E24AA)
+
+    fun forStatus(status: String): Color = when (status.trim().lowercase()) {
+        "open" -> Open
+        "full" -> Full
+        "closed" -> Closed
+        else -> Unknown
+    }
+}
+
+/** One severity to color rule for announcements, trimmed and case-insensitive. */
+fun severityColorFor(severity: String): Color = when (severity.trim().lowercase()) {
+    "urgent" -> CrimsonRed
+    "advisory" -> RoyalBlue
+    else -> StatusCautionAmber
+}

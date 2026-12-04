@@ -51,18 +51,26 @@ class AnnouncementRepository {
     }
 
     private fun DocumentSnapshot.toAnnouncement(): PublicAnnouncement? {
-        val item = PublicAnnouncement(
+        val title = getString("title")?.trim().orEmpty()
+        val body = getString("body")?.trim().orEmpty()
+        val affectedAreas = getString("affectedAreas")?.trim().orEmpty()
+        val issuingAgency = getString("issuingAgency")?.trim().orEmpty()
+        // A malformed document is dropped instead of showing up as a blank card.
+        if (title.isEmpty() || body.isEmpty() || affectedAreas.isEmpty() || issuingAgency.isEmpty()) {
+            return null
+        }
+        return PublicAnnouncement(
             id = id,
-            title = getString("title") ?: "",
-            body = getString("body") ?: "",
-            severity = getString("severity") ?: "Advisory",
-            affectedAreas = getString("affectedAreas") ?: "Davao City",
-            issuingAgency = getString("issuingAgency") ?: "DRRMO",
-            sourceUrl = getString("sourceUrl") ?: "https://www.davaocity.gov.ph",
-            publishedAt = getString("publishedAt") ?: "Recently",
-            expiresAt = getString("expiresAt") ?: "",
+            title = title,
+            body = body,
+            severity = getString("severity")?.trim()?.takeIf { it.isNotEmpty() } ?: "Advisory",
+            affectedAreas = affectedAreas,
+            issuingAgency = issuingAgency,
+            sourceUrl = getString("sourceUrl")?.trim()?.takeIf { it.isNotEmpty() }
+                ?: "https://www.davaocity.gov.ph",
+            publishedAt = getString("publishedAt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Recently",
+            expiresAt = getString("expiresAt")?.trim().orEmpty(),
             isHistory = getBoolean("isHistory") ?: false
         )
-        return item.takeIf { it.title.isNotBlank() }
     }
 }

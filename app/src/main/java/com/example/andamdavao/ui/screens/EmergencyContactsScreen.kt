@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -31,9 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.andamdavao.R
 import com.example.andamdavao.data.model.EmergencyContact
 import com.example.andamdavao.ui.theme.*
-import com.example.andamdavao.utils.EmergencyContactValidator
+import com.example.andamdavao.utils.normalizePhone
 
 @Composable
 fun EmergencyContactsScreen(
@@ -43,9 +45,25 @@ fun EmergencyContactsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // The listeners only live while this screen is on screen.
+    DisposableEffect(viewModel) {
+        viewModel.start()
+        onDispose { viewModel.stop() }
+    }
+
     var showEditor by remember { mutableStateOf(false) }
     var editingContact by remember { mutableStateOf<EmergencyContact?>(null) }
     var pendingDelete by remember { mutableStateOf<EmergencyContact?>(null) }
+
+    // The editor waits for the save to finish, so a second tap cannot add the contact twice.
+    LaunchedEffect(state.completedSaves) {
+        if (state.mutationError == null && showEditor) {
+            showEditor = false
+            editingContact = null
+        }
+    }
+
+    val visibleError = state.mutationError ?: state.error
 
     Column(
         modifier = Modifier
@@ -66,12 +84,12 @@ fun EmergencyContactsScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Text(
-                    text = "My Emergency Contacts",
+                    text = stringResource(R.string.contacts_screen_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -82,21 +100,22 @@ fun EmergencyContactsScreen(
                 IconButton(
                     onClick = {
                         editingContact = null
+                        viewModel.clearMutationError()
                         showEditor = true
                     }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Add contact",
+                        contentDescription = stringResource(R.string.contacts_add_contact),
                         tint = PrimaryNavy
                     )
                 }
             }
         }
 
-        if (state.error != null && state.contacts.isNotEmpty()) {
+        if (visibleError != null) {
             Text(
-                text = state.error.orEmpty(),
+                text = visibleError,
                 color = CrimsonRed,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
@@ -124,20 +143,13 @@ fun EmergencyContactsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (state.error != null) {
-                            Text(
-                                text = state.error.orEmpty(),
-                                color = CrimsonRed,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
+                        if (visibleError != null) {
                             Button(
                                 onClick = viewModel::retry,
                                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
                                 shape = RoundedCornerShape(20.dp)
                             ) {
-                                Text("Retry", color = SurfaceWhite, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.action_retry), color = SurfaceWhite, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Icon(
@@ -148,7 +160,7 @@ fun EmergencyContactsScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "No emergency contacts yet. Add someone you can call in a crisis.",
+                                text = stringResource(R.string.contacts_empty),
                                 color = TextSecondary,
                                 fontSize = 13.sp
                             )
@@ -168,6 +180,7 @@ fun EmergencyContactsScreen(
                             contact = contact,
                             onClick = {
                                 editingContact = contact
+                                viewModel.clearMutationError()
                                 showEditor = true
                             },
                             onCall = {
@@ -184,14 +197,16 @@ fun EmergencyContactsScreen(
     if (showEditor) {
         ContactEditorDialog(
             contact = editingContact,
+            isSaving = state.isSaving,
+            error = state.mutationError,
             onDismiss = {
-                showEditor = false
-                editingContact = null
+                if (!state.isSaving) {
+                    showEditor = false
+                    editingContact = null
+                }
             },
             onSave = { contact ->
                 viewModel.save(contact)
-                showEditor = false
-                editingContact = null
             }
         )
     }
@@ -199,8 +214,10 @@ fun EmergencyContactsScreen(
     pendingDelete?.let { contact ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete contact?") },
-            text = { Text("Remove ${contact.name} from your emergency contacts?") },
+            title = { Text(stringResource(R.string.contacts_delete_title)) },
+            text = {
+                Text(stringResource(R.string.contacts_delete_message, contact.name))
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -208,12 +225,12 @@ fun EmergencyContactsScreen(
                         pendingDelete = null
                     }
                 ) {
-                    Text("Delete", color = CrimsonRed, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_delete), color = CrimsonRed, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text("Cancel", color = PrimaryNavy)
+                    Text(stringResource(R.string.action_cancel), color = PrimaryNavy)
                 }
             },
             containerColor = SurfaceWhite,
@@ -275,22 +292,22 @@ private fun EmergencyContactCard(
                 Surface(
                     color = IceBlue,
                     shape = CircleShape,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
-                    IconButton(onClick = onCall, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onCall, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Default.Call,
-                            contentDescription = "Call ${contact.name}",
+                            contentDescription = stringResource(R.string.contacts_call_description, contact.name),
                             tint = StatusVerifiedGreen,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete ${contact.name}",
+                        contentDescription = stringResource(R.string.contacts_delete_description, contact.name),
                         tint = CrimsonRed
                     )
                 }
@@ -302,6 +319,8 @@ private fun EmergencyContactCard(
 @Composable
 private fun ContactEditorDialog(
     contact: EmergencyContact?,
+    isSaving: Boolean,
+    error: String?,
     onDismiss: () -> Unit,
     onSave: (EmergencyContact) -> Unit
 ) {
@@ -309,7 +328,6 @@ private fun ContactEditorDialog(
     var phone by remember(contact) { mutableStateOf(contact?.phone.orEmpty()) }
     var relationship by remember(contact) { mutableStateOf(contact?.relationship.orEmpty()) }
     var notes by remember(contact) { mutableStateOf(contact?.notes.orEmpty()) }
-    var localError by remember(contact) { mutableStateOf<String?>(null) }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryNavy,
@@ -325,14 +343,23 @@ private fun ContactEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (contact == null) "Add contact" else "Edit contact") },
+        title = {
+            Text(
+                if (contact == null) {
+                    stringResource(R.string.contacts_add_contact)
+                } else {
+                    stringResource(R.string.contacts_edit_contact)
+                }
+            )
+        },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.field_name)) },
                     singleLine = true,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Next
@@ -345,8 +372,9 @@ private fun ContactEditorDialog(
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("Phone number") },
+                    label = { Text(stringResource(R.string.field_phone_number)) },
                     singleLine = true,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Phone,
                         imeAction = ImeAction.Next
@@ -359,8 +387,9 @@ private fun ContactEditorDialog(
                 OutlinedTextField(
                     value = relationship,
                     onValueChange = { relationship = it },
-                    label = { Text("Relationship (optional)") },
+                    label = { Text(stringResource(R.string.field_relationship)) },
                     singleLine = true,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Next
@@ -373,8 +402,9 @@ private fun ContactEditorDialog(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("Notes (optional)") },
+                    label = { Text(stringResource(R.string.field_notes)) },
                     minLines = 2,
+                    enabled = !isSaving,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Done
@@ -383,10 +413,10 @@ private fun ContactEditorDialog(
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (localError != null) {
+                if (error != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = localError.orEmpty(),
+                        text = error,
                         color = CrimsonRed,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
@@ -397,30 +427,34 @@ private fun ContactEditorDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val draft = EmergencyContact(
-                        id = contact?.id.orEmpty(),
-                        name = name,
-                        phone = phone,
-                        relationship = relationship,
-                        notes = notes,
-                        createdAt = contact?.createdAt ?: 0L,
-                        updatedAt = contact?.updatedAt ?: 0L
+                    onSave(
+                        EmergencyContact(
+                            id = contact?.id.orEmpty(),
+                            name = name,
+                            phone = phone,
+                            relationship = relationship,
+                            notes = notes,
+                            createdAt = contact?.createdAt ?: 0L,
+                            updatedAt = contact?.updatedAt ?: 0L
+                        )
                     )
-                    val validationError = EmergencyContactValidator.validationError(draft)
-                    if (validationError != null) {
-                        localError = validationError
-                    } else {
-                        localError = null
-                        onSave(draft)
-                    }
-                }
+                },
+                enabled = !isSaving
             ) {
-                Text("Save", color = PrimaryNavy, fontWeight = FontWeight.Bold)
+                if (isSaving) {
+                    CircularProgressIndicator(
+                        color = PrimaryNavy,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
+                    Text(stringResource(R.string.action_save), color = PrimaryNavy, fontWeight = FontWeight.Bold)
+                }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel", color = PrimaryNavy)
+            TextButton(onClick = onDismiss, enabled = !isSaving) {
+                Text(stringResource(R.string.action_cancel), color = PrimaryNavy)
             }
         },
         containerColor = SurfaceWhite,
@@ -430,7 +464,7 @@ private fun ContactEditorDialog(
 }
 
 private fun dialPhone(context: Context, phone: String) {
-    val number = phone.filter { it.isDigit() || it == '+' }
+    val number = normalizePhone(phone)
     if (number.isEmpty()) return
     try {
         context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))

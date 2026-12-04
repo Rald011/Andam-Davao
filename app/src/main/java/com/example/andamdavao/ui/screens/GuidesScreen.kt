@@ -13,9 +13,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 data class DetailedGuide(
@@ -31,62 +33,62 @@ fun GuidesScreen() {
 
     val guides = listOf(
         DetailedGuide(
-            title = "Emergency Go-Bag Checklist",
+            title = stringResource(R.string.guide_gobag_title),
             icon = Icons.Default.MedicalServices,
-            summary = "Pack essential items for 72 hours of self-sufficiency.",
+            summary = stringResource(R.string.guide_gobag_summary),
             bulletPoints = listOf(
-                "Drinking water (1 gallon per person per day)",
-                "Non-perishable food supply (canned goods, energy bars)",
-                "First aid kit, prescription medicines, face masks",
-                "Flashlight, extra batteries, power bank",
-                "Whistle, multi-tool knife, emergency blanket",
-                "Important documents (IDs, land titles, insurance) in waterproof bag"
+                stringResource(R.string.guide_gobag_point_1),
+                stringResource(R.string.guide_gobag_point_2),
+                stringResource(R.string.guide_gobag_point_3),
+                stringResource(R.string.guide_gobag_point_4),
+                stringResource(R.string.guide_gobag_point_5),
+                stringResource(R.string.guide_gobag_point_6)
             )
         ),
         DetailedGuide(
-            title = "What to Do During Floods",
+            title = stringResource(R.string.guide_flood_title),
             icon = Icons.Default.Water,
-            summary = "Key safety steps when floodwaters begin to rise.",
+            summary = stringResource(R.string.guide_flood_summary),
             bulletPoints = listOf(
-                "Move to higher ground or second floor immediately if trapped",
-                "Turn off main electricity switch and LPG gas valves",
-                "Do not walk or drive through moving floodwaters",
-                "Listen to official DRRMO radio broadcasts for evacuation calls",
-                "Avoid contact with electrical wires or submerged poles"
+                stringResource(R.string.guide_flood_point_1),
+                stringResource(R.string.guide_flood_point_2),
+                stringResource(R.string.guide_flood_point_3),
+                stringResource(R.string.guide_flood_point_4),
+                stringResource(R.string.guide_flood_point_5)
             )
         ),
         DetailedGuide(
-            title = "Earthquake Safety (Duck, Cover & Hold)",
+            title = stringResource(R.string.guide_earthquake_title),
             icon = Icons.Default.Home,
-            summary = "Immediate actions during strong ground shaking.",
+            summary = stringResource(R.string.guide_earthquake_summary),
             bulletPoints = listOf(
-                "DUCK down onto your hands and knees",
-                "COVER your head and neck under a sturdy table or desk",
-                "HOLD ON until the shaking completely stops",
-                "If outdoors, move away from buildings, streetlights, and utility wires",
-                "Check for gas leaks and structural damage before re-entering"
+                stringResource(R.string.guide_earthquake_point_1),
+                stringResource(R.string.guide_earthquake_point_2),
+                stringResource(R.string.guide_earthquake_point_3),
+                stringResource(R.string.guide_earthquake_point_4),
+                stringResource(R.string.guide_earthquake_point_5)
             )
         ),
         DetailedGuide(
-            title = "Typhoon Preparedness",
+            title = stringResource(R.string.guide_typhoon_title),
             icon = Icons.Default.Air,
-            summary = "Steps to secure your home before typhoon landfall.",
+            summary = stringResource(R.string.guide_typhoon_summary),
             bulletPoints = listOf(
-                "Secure roof sheets, windows, and outdoor furniture",
-                "Clean gutters and drainage pathways around your house",
-                "Charge phones, power banks, and emergency lights",
-                "Identify your nearest verified evacuation center in Andam Davao"
+                stringResource(R.string.guide_typhoon_point_1),
+                stringResource(R.string.guide_typhoon_point_2),
+                stringResource(R.string.guide_typhoon_point_3),
+                stringResource(R.string.guide_typhoon_point_4)
             )
         ),
         DetailedGuide(
-            title = "After a Disaster",
+            title = stringResource(R.string.guide_after_disaster_title),
             icon = Icons.Default.CheckCircle,
-            summary = "Post-disaster safety checks and recovery guidance.",
+            summary = stringResource(R.string.guide_after_disaster_summary),
             bulletPoints = listOf(
-                "Return home only when local authorities declare it safe",
-                "Inspect home foundation and electrical wiring for damage",
-                "Boil drinking water until official water safety advisories are cleared",
-                "Report missing persons or damaged public facilities to DRRMO"
+                stringResource(R.string.guide_after_disaster_point_1),
+                stringResource(R.string.guide_after_disaster_point_2),
+                stringResource(R.string.guide_after_disaster_point_3),
+                stringResource(R.string.guide_after_disaster_point_4)
             )
         )
     )
@@ -109,13 +111,13 @@ fun GuidesScreen() {
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                    contentDescription = "Guides",
+                    contentDescription = stringResource(R.string.guides_icon_description),
                     tint = PrimaryNavy,
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Preparedness Guide",
+                    text = stringResource(R.string.guides_screen_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -142,14 +144,14 @@ fun GuidesScreen() {
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Be Prepared for Any Disaster",
+                                text = stringResource(R.string.guides_banner_title),
                                 color = SurfaceWhite,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Know what to do, stay informed, and keep your family safe.",
+                                text = stringResource(R.string.guides_banner_subtitle),
                                 color = IceBlue,
                                 fontSize = 13.sp
                             )
@@ -173,7 +175,7 @@ fun GuidesScreen() {
                 }
             }
 
-            items(guides) { guide ->
+            items(guides, key = { it.title }) { guide ->
                 val isExpanded = expandedTitle == guide.title
 
                 Card(
@@ -227,7 +229,11 @@ fun GuidesScreen() {
 
                             Icon(
                                 imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = "Expand",
+                                contentDescription = if (isExpanded) {
+                                    stringResource(R.string.action_collapse)
+                                } else {
+                                    stringResource(R.string.action_expand)
+                                },
                                 tint = TextSecondary
                             )
                         }

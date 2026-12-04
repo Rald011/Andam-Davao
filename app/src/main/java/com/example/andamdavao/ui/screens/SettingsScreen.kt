@@ -14,10 +14,12 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.BuildConfig
+import com.example.andamdavao.R
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
 import com.example.andamdavao.ui.theme.*
@@ -50,13 +53,29 @@ fun SettingsScreen(
 
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var deletePassword by remember { mutableStateOf("") }
-    var showRenameDialog by remember { mutableStateOf(false) }
-    var renameValue by remember { mutableStateOf("") }
-    var showPasswordDialog by remember { mutableStateOf(false) }
-    var currentPassword by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+    var showRenameDialog by rememberSaveable { mutableStateOf(false) }
+    var renameValue by rememberSaveable { mutableStateOf("") }
+    var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
+    var currentPassword by rememberSaveable { mutableStateOf("") }
+    var newPassword by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
     var showClearCacheConfirmation by remember { mutableStateOf(false) }
+    var cacheCleared by remember { mutableStateOf(false) }
+
+    // A successful rename or password change closes its dialog and leaves the message on the screen.
+    LaunchedEffect(accountMessage, accountMessageIsError) {
+        if (accountMessage.isNullOrBlank() || accountMessageIsError) return@LaunchedEffect
+        if (showRenameDialog) {
+            showRenameDialog = false
+            renameValue = ""
+        }
+        if (showPasswordDialog) {
+            showPasswordDialog = false
+            currentPassword = ""
+            newPassword = ""
+            confirmPassword = ""
+        }
+    }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryNavy,
@@ -100,13 +119,13 @@ fun SettingsScreen(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = PrimaryNavy
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Settings",
+                    text = stringResource(R.string.settings_title),
                     color = PrimaryNavy,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -121,11 +140,11 @@ fun SettingsScreen(
         ) {
             item {
                 SettingsCard {
-                    SettingsSectionTitle("Account")
+                    SettingsSectionTitle(stringResource(R.string.settings_section_account))
                     HorizontalDivider(color = DividerGray)
                     if (signedIn != null) {
                         SettingsRow(
-                            title = "Rename",
+                            title = stringResource(R.string.settings_rename),
                             icon = Icons.Default.Edit,
                             onClick = {
                                 renameValue = signedIn.displayName
@@ -138,7 +157,7 @@ fun SettingsScreen(
                             color = DividerGray
                         )
                         SettingsRow(
-                            title = "Change password",
+                            title = stringResource(R.string.settings_change_password),
                             icon = Icons.Default.Lock,
                             onClick = {
                                 currentPassword = ""
@@ -153,7 +172,7 @@ fun SettingsScreen(
                             color = DividerGray
                         )
                         SettingsRow(
-                            title = "Delete account",
+                            title = stringResource(R.string.settings_delete_account),
                             icon = Icons.Default.Delete,
                             tint = CrimsonRed,
                             textColor = CrimsonRed,
@@ -167,7 +186,7 @@ fun SettingsScreen(
                         )
                     } else {
                         Text(
-                            text = "Sign in to manage your account.",
+                            text = stringResource(R.string.settings_sign_in_prompt),
                             color = TextSecondary,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(16.dp)
@@ -188,19 +207,27 @@ fun SettingsScreen(
 
             item {
                 SettingsCard {
-                    SettingsSectionTitle("Data")
+                    SettingsSectionTitle(stringResource(R.string.settings_section_data))
                     HorizontalDivider(color = DividerGray)
                     SettingsRow(
-                        title = "Clear cached data",
+                        title = stringResource(R.string.settings_clear_cached_data),
                         icon = Icons.Default.DeleteSweep,
                         onClick = { showClearCacheConfirmation = true }
                     )
+                    if (cacheCleared) {
+                        Text(
+                            text = stringResource(R.string.settings_cache_cleared),
+                            color = StatusVerifiedGreen,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        )
+                    }
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         color = DividerGray
                     )
                     SettingsRow(
-                        title = "Privacy Policy",
+                        title = stringResource(R.string.privacy_policy),
                         icon = Icons.Default.PrivacyTip,
                         onClick = onPrivacyClicked
                     )
@@ -209,7 +236,7 @@ fun SettingsScreen(
 
             item {
                 Text(
-                    text = "Andam Davao v${BuildConfig.VERSION_NAME}",
+                    text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     textAlign = TextAlign.Center,
@@ -224,9 +251,9 @@ fun SettingsScreen(
     if (showDeleteConfirmation) {
         AndamAlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete account?") },
+            title = { Text(stringResource(R.string.settings_delete_account_title)) },
             text = {
-                Text("This removes your account, display name, and synced favorites. This cannot be undone.")
+                Text(stringResource(R.string.settings_delete_account_message))
             },
             confirmButton = {
                 TextButton(
@@ -236,7 +263,7 @@ fun SettingsScreen(
                     },
                     colors = dialogButtonColors
                 ) {
-                    Text("Delete", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_delete), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -244,7 +271,7 @@ fun SettingsScreen(
                     onClick = { showDeleteConfirmation = false },
                     colors = dialogButtonColors
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -256,10 +283,10 @@ fun SettingsScreen(
                 viewModel.clearDeletePasswordRequirement()
                 deletePassword = ""
             },
-            title = { Text("Confirm password") },
+            title = { Text(stringResource(R.string.settings_confirm_password_title)) },
             text = {
                 Column {
-                    Text("Re-enter your password to delete this account.")
+                    Text(stringResource(R.string.settings_reenter_password))
                     if (authMessage != null) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -272,7 +299,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = deletePassword,
                         onValueChange = { deletePassword = it },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.field_password)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         colors = fieldColors,
@@ -289,7 +316,7 @@ fun SettingsScreen(
                     enabled = deletePassword.isNotEmpty(),
                     colors = dialogButtonColors
                 ) {
-                    Text("Delete account", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.settings_delete_account), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -300,7 +327,7 @@ fun SettingsScreen(
                     },
                     colors = dialogButtonColors
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -315,15 +342,15 @@ fun SettingsScreen(
                     viewModel.clearAccountMessage()
                 }
             },
-            title = { Text("Rename") },
+            title = { Text(stringResource(R.string.settings_rename)) },
             text = {
                 Column {
-                    Text("Choose the name shown on your account.")
+                    Text(stringResource(R.string.settings_rename_message))
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = renameValue,
                         onValueChange = { renameValue = it },
-                        label = { Text("Display name") },
+                        label = { Text(stringResource(R.string.field_display_name)) },
                         singleLine = true,
                         enabled = !accountActionInProgress,
                         keyboardOptions = KeyboardOptions(
@@ -357,7 +384,7 @@ fun SettingsScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     } else {
-                        Text("Save", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
                     }
                 }
             },
@@ -371,7 +398,7 @@ fun SettingsScreen(
                     enabled = !accountActionInProgress,
                     colors = dialogButtonColors
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -388,13 +415,13 @@ fun SettingsScreen(
                     viewModel.clearAccountMessage()
                 }
             },
-            title = { Text("Change password") },
+            title = { Text(stringResource(R.string.settings_change_password)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     AccountPasswordField(
                         value = currentPassword,
                         onValueChange = { currentPassword = it },
-                        label = "Current password",
+                        label = stringResource(R.string.field_current_password),
                         enabled = !accountActionInProgress,
                         colors = fieldColors
                     )
@@ -402,7 +429,7 @@ fun SettingsScreen(
                     AccountPasswordField(
                         value = newPassword,
                         onValueChange = { newPassword = it },
-                        label = "New password",
+                        label = stringResource(R.string.field_new_password),
                         enabled = !accountActionInProgress,
                         colors = fieldColors
                     )
@@ -410,7 +437,7 @@ fun SettingsScreen(
                     AccountPasswordField(
                         value = confirmPassword,
                         onValueChange = { confirmPassword = it },
-                        label = "Confirm new password",
+                        label = stringResource(R.string.field_confirm_new_password),
                         enabled = !accountActionInProgress,
                         colors = fieldColors
                     )
@@ -442,7 +469,7 @@ fun SettingsScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     } else {
-                        Text("Update", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.action_update), fontWeight = FontWeight.Bold)
                     }
                 }
             },
@@ -458,7 +485,7 @@ fun SettingsScreen(
                     enabled = !accountActionInProgress,
                     colors = dialogButtonColors
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -467,19 +494,20 @@ fun SettingsScreen(
     if (showClearCacheConfirmation) {
         AndamAlertDialog(
             onDismissRequest = { showClearCacheConfirmation = false },
-            title = { Text("Clear cached data?") },
+            title = { Text(stringResource(R.string.settings_clear_cache_title)) },
             text = {
-                Text("This removes saved maps, announcements, and weather from this device. Your account and favorites stay.")
+                Text(stringResource(R.string.settings_clear_cache_message))
             },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showClearCacheConfirmation = false
                         viewModel.clearCachedData()
+                        cacheCleared = true
                     },
                     colors = dialogButtonColors
                 ) {
-                    Text("Clear", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_clear), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -487,7 +515,7 @@ fun SettingsScreen(
                     onClick = { showClearCacheConfirmation = false },
                     colors = dialogButtonColors
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -571,7 +599,7 @@ private fun SettingsRow(
 
         Icon(
             imageVector = Icons.Default.ChevronRight,
-            contentDescription = "Open",
+            contentDescription = stringResource(R.string.action_open),
             tint = TextSecondary
         )
     }
@@ -606,7 +634,11 @@ private fun AccountPasswordField(
                     } else {
                         Icons.Default.Visibility
                     },
-                    contentDescription = if (visible) "Hide password" else "Show password",
+                    contentDescription = if (visible) {
+                        stringResource(R.string.action_hide_password)
+                    } else {
+                        stringResource(R.string.action_show_password)
+                    },
                     tint = TextSecondary
                 )
             }
