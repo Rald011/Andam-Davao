@@ -1,12 +1,7 @@
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+.idea/
 .DS_Store
 /build
 /captures
@@ -15,6 +10,8 @@
 local.properties
 
 /app/google-services.json
+
+/node_modules
 
 # The debug key is shared on purpose so Google sign-in works with CI-built APKs.
 !/app/debug.keystore

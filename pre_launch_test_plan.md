@@ -9,13 +9,13 @@ Statuses below are honest as of the last code change. Update a row to PASS only 
 
 | # | Test Area | Required Behavior | Verification Method | Status |
 |---|---|---|---|---|
-| **1** | **Guest Access** | Guests can view all centers, map, advisories, hotlines, and guides without signing up. | Open app fresh -> Tap "Continue as Guest" -> Navigate all screens. | NOT YET TESTED |
-| **2** | **Location Permission** | Location is optional. Denying permission enables manual Barangay selection. | Deny location prompt -> Select Barangay manually from dropdown. | NOT YET TESTED |
+| **1** | **Sign-In Access** | Sign-in with email and password or Google is required before the app opens. | Open app fresh -> Sign in with email or Google -> Navigate all screens. Sign out -> sign-in screen returns. | IMPLEMENTED, needs device test |
+| **2** | **Location Permission** | Location is optional and requested only from the map's location button. Denying it keeps the map usable with the Barangay filter. | Tap the location button -> Deny permission -> Browse map and select a Barangay filter. | IMPLEMENTED, needs device test |
 | **3** | **Status Accuracy** | Center availability shows explicit verified status (`Open`, `Full`, `Closed`, `Status unknown`). | Verify status badges and checking authority timestamp. | NOT YET TESTED |
 | **4** | **Hotline Verification** | All hotlines match current official contact numbers for Davao City. | DRRMO `(082) 241-1000`, Red Cross `(082) 226-4521`, BFP `(082) 224-4206`, PNP `(082) 222-3296`, DOH `1555`. | NOT VERIFIED (confirm with DRRMO) |
 | **5** | **Hazard Overlays** | Overlays identify authoritative sources (MGB XI / PAGASA Davao River Basin). | Toggle layer checkboxes -> Inspect attribution labels. | REMOVED (no verified hazard data source yet) |
 | **6** | **Firestore Security** | Guests & regular users cannot write or edit official records. | Enforced in `firestore.rules` (`isAdmin()` rule checks). | RULES DRAFTED, test with Firebase Emulator |
-| **7** | **Draft Advisories** | Unapproved draft advisories are hidden from the public Android app. | Drafts have `status: 'draft'`, excluded from public query & FCM notifications. | NOT IMPLEMENTED (needs Firebase and admin portal) |
+| **7** | **Draft Advisories** | Only announcements with `status: 'published'` are shown in the app. Drafts are excluded from the public query and FCM notifications. | Publish one advisory and leave another as draft in the admin dashboard -> Confirm the app and FCM payload show only the published one. | IMPLEMENTED, needs device test |
 | **8** | **Admin Audit Log** | All administrator actions record UID, action, collection, and timestamp. | Test status change in Web Admin Portal -> Check Audit Log table. | NOT IMPLEMENTED (admin dashboard is a mockup) |
 | **9** | **Offline Fallback** | App provides cached verified data when network connection is lost. | Turn off Wi-Fi/Data -> App renders local fallback dataset cleanly. | IMPLEMENTED, needs device test |
 | **10** | **Pilot Deployment** | Supervised pilot review with local disaster management offices before public release. | Conduct pilot testing with Davao City DRRMO representatives. | PENDING |
