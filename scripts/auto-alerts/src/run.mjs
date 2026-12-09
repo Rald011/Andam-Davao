@@ -3,11 +3,10 @@ import { parseGdacs } from "./parse.mjs";
 import { isRelevant } from "./filter.mjs";
 import { manilaStamp, toAnnouncement } from "./map.mjs";
 import { validateAnnouncement } from "./validate.mjs";
-import { connectFirestore, writeAnnouncement } from "./write.mjs";
+import { connectFirestore, writeAnnouncement, SELFTEST_DOC_ID } from "./write.mjs";
 
 const FEED_URL = "https://www.gdacs.org/xml/gdacs_cap.xml";
 const MODES = ["off", "draft", "publish"];
-const SELFTEST_DOC_ID = "gdacs-TEST-selftest";
 const SELFTEST_EXPIRY_MS = 60 * 60 * 1000;
 
 function selfTestAnnouncement(now) {
@@ -70,8 +69,9 @@ export async function run({
   const { db, serverTimestamp } = await connect(env);
   let written = 0;
   let skipped = 0;
+  const writeOptions = { serverTimestamp, env };
   for (const announcement of announcements) {
-    const result = await writeAnnouncement(db, announcement, mode, { serverTimestamp });
+    const result = await writeAnnouncement(db, announcement, mode, writeOptions);
     if (result.written) written += 1;
     else skipped += 1;
   }
@@ -83,7 +83,7 @@ export async function run({
     } catch (error) {
       throw new Error(`${announcement.docId}: ${error.message}`);
     }
-    const result = await writeAnnouncement(db, announcement, mode, { serverTimestamp });
+    const result = await writeAnnouncement(db, announcement, mode, writeOptions);
     if (result.written) written += 1;
     else skipped += 1;
   }

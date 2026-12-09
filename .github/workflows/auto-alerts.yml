@@ -37,4 +37,5 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           AUTO_ALERTS_MODE: ${{ vars.AUTO_ALERTS_MODE || 'off' }}
+          AUTO_ALERTS_PUSH_TOPIC: ${{ vars.AUTO_ALERTS_PUSH_TOPIC }}
         run: node src/run.mjs

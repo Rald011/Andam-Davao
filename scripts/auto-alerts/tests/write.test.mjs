@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ADMIN_ID,
   ADMIN_NAME,
+  SELFTEST_DOC_ID,
   planWrite,
   writeAnnouncement,
 } from "../src/write.mjs";
@@ -269,4 +270,127 @@ test("an unsupported mode is refused", () => {
 test("write output contains no em dash", () => {
   const plan = planWrite(null, announcement(), "publish", OPTIONS);
   assert.ok(!JSON.stringify(plan).includes("\u2014"));
+});
+
+const PUSH_ENV = { AUTO_ALERTS_PUSH_TOPIC: "alerts" };
+
+function fakeMessaging(sent = []) {
+  return {
+    sent,
+    async send(message) {
+      sent.push(structuredClone(message));
+    },
+  };
+}
+
+test("a new publish sends one data-only high priority push", async () => {
+  const db = fakeDb();
+  const sent = [];
+  const doc = announcement();
+
+  await writeAnnouncement(db, doc, "publish", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging: fakeMessaging(sent),
+    log: () => {},
+  });
+
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0], {
+    topic: "alerts",
+    data: {
+      status: "published",
+      announcementId: doc.docId,
+      title: doc.title,
+      body: doc.body,
+      severity: doc.severity,
+    },
+    android: { priority: "high" },
+  });
+});
+
+test("a draft does not push", async () => {
+  const db = fakeDb();
+  const sent = [];
+  const doc = announcement({ status: "draft" });
+
+  await writeAnnouncement(db, doc, "draft", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging: fakeMessaging(sent),
+    log: () => {},
+  });
+
+  assert.equal(sent.length, 0);
+});
+
+test("an already published document does not push", async () => {
+  const db = fakeDb();
+  const sent = [];
+  const doc = announcement({ body: "Fresh body" });
+  db.docs.set(doc.docId, seedDoc());
+
+  await writeAnnouncement(db, doc, "publish", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging: fakeMessaging(sent),
+    log: () => {},
+  });
+
+  assert.equal(sent.length, 0);
+});
+
+test("an unset topic skips the push and logs it", async () => {
+  const db = fakeDb();
+  const sent = [];
+  const lines = [];
+
+  await writeAnnouncement(db, announcement(), "publish", {
+    ...OPTIONS,
+    env: {},
+    messaging: fakeMessaging(sent),
+    log: (line) => lines.push(line),
+  });
+
+  assert.equal(sent.length, 0);
+  assert.deepEqual(lines, ["push: skipped (no topic)"]);
+});
+
+test("the self-test document does not push", async () => {
+  const db = fakeDb();
+  const sent = [];
+  const doc = announcement({ docId: SELFTEST_DOC_ID });
+
+  await writeAnnouncement(db, doc, "publish", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging: fakeMessaging(sent),
+    log: () => {},
+  });
+
+  assert.equal(sent.length, 0);
+});
+
+test("a thrown send error is logged and does not undo the write", async () => {
+  const db = fakeDb();
+  const lines = [];
+  const doc = announcement();
+  const messaging = {
+    async send() {
+      throw new Error("messaging unavailable");
+    },
+  };
+
+  const result = await writeAnnouncement(db, doc, "publish", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging,
+    log: (line) => lines.push(line),
+  });
+
+  assert.equal(result.written, true);
+  assert.equal(db.docs.get(doc.docId).status, "published");
+  assert.equal(db.logs.length, 1);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /push failed: topic=alerts doc=gdacs-EQ-9101/);
 });
