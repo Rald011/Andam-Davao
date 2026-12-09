@@ -47,6 +47,7 @@ export function toAnnouncement(alert, { now, mode } = {}) {
     expiresAt: manilaStamp(new Date(start.getTime() + EXPIRY_MS)),
     sourceUrl: reportUrl.startsWith("https://") ? reportUrl : "",
     status: mode === "publish" ? "published" : "draft",
+    msgType: String(alert.msgType || "").trim(),
     docId: `gdacs-${alert.eventType}-${alert.eventId}`,
   };
 }
