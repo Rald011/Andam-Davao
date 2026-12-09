@@ -1,9 +1,11 @@
 import { validateAnnouncement } from "./validate.mjs";
+import { pushPublished } from "./push.mjs";
 
 export const ANNOUNCEMENTS_COLLECTION = "announcements";
 export const ACTIVITY_LOGS_COLLECTION = "activity_logs";
 export const ADMIN_ID = "gdacs-auto-alerts";
 export const ADMIN_NAME = "GDACS auto-alerts";
+export const SELFTEST_DOC_ID = "gdacs-TEST-selftest";
 
 const CONTENT_FIELDS = [
   "title",
@@ -116,6 +118,15 @@ export async function writeAnnouncement(db, announcement, mode, options = {}) {
     details: plan.details,
     timestamp,
   });
+
+  if (
+    mode === "publish" &&
+    plan.action === "PUBLISH_ANNOUNCEMENT" &&
+    announcement.docId !== SELFTEST_DOC_ID
+  ) {
+    await pushPublished(announcement.docId, plan.data, options);
+  }
+
   return { written: true, skipped: false, action: plan.action };
 }
 
