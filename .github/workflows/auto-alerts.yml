@@ -1,9 +1,6 @@
 name: Auto alerts
 
 on:
-  push:
-    branches: [ feat/auto-alerts ]
-    paths: [ .github/workflows/auto-alerts.yml, scripts/auto-alerts/** ]
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
@@ -40,5 +37,4 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           AUTO_ALERTS_MODE: ${{ vars.AUTO_ALERTS_MODE || 'off' }}
-          AUTO_ALERTS_SELFTEST: "1" # temporary, remove before PR
         run: node src/run.mjs
