@@ -12,6 +12,8 @@ let announcements = [];
 let auditLogs = [];
 let currentAdmin = null;
 let editingAnnouncementId = null;
+let announcementSaveInFlight = false;
+let announcementRowActionInFlight = false;
 
 document.addEventListener("DOMContentLoaded", () => {
     showConfigWarning();
@@ -356,9 +358,17 @@ function closeCenterModal() {
     document.getElementById("centerModal").style.display = "none";
 }
 
+function setAnnouncementError(message) {
+    const error = document.getElementById("announcementFormError");
+    if (!error) return;
+    error.textContent = message;
+    error.style.display = message ? "block" : "none";
+}
+
 function openAnnouncementModal(announcement) {
     const form = document.getElementById("announcementForm");
     form.reset();
+    setAnnouncementError("");
     editingAnnouncementId = announcement ? announcement.id : null;
     document.getElementById("announcementModalTitle").textContent = announcement ? "Edit Advisory" : "Publish Advisory";
     document.getElementById("announcementAgency").value = announcement ? (announcement.issuingAgency || "NDRRMC") : "NDRRMC";
@@ -443,82 +453,104 @@ async function handleSaveCenter(e) {
 
 async function handleSaveAnnouncement(e) {
     e.preventDefault();
-    const status = e.submitter && e.submitter.value === "published" ? "published" : "draft";
-    const editingId = editingAnnouncementId;
-    const existing = editingId ? announcements.find(a => a.id === editingId) : null;
-    const wasPublished = Boolean(existing && existing.status === "published");
-    const title = document.getElementById("announcementTitle").value.trim();
-    const body = document.getElementById("announcementBody").value.trim();
-    const issuingAgency = document.getElementById("announcementAgency").value.trim();
-    const severity = document.getElementById("announcementSeverity").value;
-    const expiresInput = document.getElementById("announcementExpiresAt").value;
-    const sourceUrl = document.getElementById("announcementSourceUrl").value.trim();
+    if (announcementSaveInFlight) return;
+    announcementSaveInFlight = true;
 
-    if (!title || !body || !issuingAgency || !severity) {
-        alert("Fill in the title, body, issuing agency and severity.");
-        return;
-    }
-    const affectedAreas = areasText(document.getElementById("announcementAreas").value);
-    if (!affectedAreas) {
-        alert("Enter at least one affected area.");
-        return;
-    }
-    if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) {
-        alert("The source URL must start with http:// or https://.");
-        return;
-    }
-    if (status === "published") {
-        if (!expiresInput) {
-            alert("Set an expiry date and time before publishing.");
-            return;
-        }
-        if (!isFutureManila(expiresInput)) {
-            alert("The expiry date and time must be in the future.");
-            return;
-        }
-    }
+    const form = document.getElementById("announcementForm");
+    const formButtons = form.querySelectorAll("button");
+    const pressedButton = e.submitter;
+    const pressedLabel = pressedButton ? pressedButton.textContent : "";
+    formButtons.forEach(button => { button.disabled = true; });
+    if (pressedButton) pressedButton.textContent = "Saving...";
+    setAnnouncementError("");
 
-    const payload = {
-        title: title,
-        body: body,
-        severity: severity,
-        issuingAgency: issuingAgency,
-        affectedAreas: affectedAreas,
-        // The app only shows an advisory whose expiresAt parses as Manila wall time.
-        expiresAt: expiresInput ? toManilaStamp(expiresInput) : "",
-        sourceUrl: sourceUrl,
-        status: status
-    };
-    // Editing a published advisory keeps its original publish time.
-    if (status === "published" && !wasPublished) {
-        payload.publishedAt = firebase.firestore.FieldValue.serverTimestamp();
-    }
-
-    const announcementsRef = window.db.collection(ANNOUNCEMENTS_COLLECTION);
     try {
-        if (editingId) {
-            await announcementsRef.doc(editingId).update(payload);
-        } else {
-            await announcementsRef.add(payload);
+        if (!navigator.onLine) {
+            setAnnouncementError("You are offline. Reconnect and try again.");
+            return;
         }
-    } catch (err) {
-        alert(`Could not save the advisory: ${errorMessage(err)}`);
-        return;
+
+        const status = e.submitter && e.submitter.value === "published" ? "published" : "draft";
+        const editingId = editingAnnouncementId;
+        const existing = editingId ? announcements.find(a => a.id === editingId) : null;
+        const wasPublished = Boolean(existing && existing.status === "published");
+        const title = document.getElementById("announcementTitle").value.trim();
+        const body = document.getElementById("announcementBody").value.trim();
+        const issuingAgency = document.getElementById("announcementAgency").value.trim();
+        const severity = document.getElementById("announcementSeverity").value;
+        const expiresInput = document.getElementById("announcementExpiresAt").value;
+        const sourceUrl = document.getElementById("announcementSourceUrl").value.trim();
+
+        if (!title || !body || !issuingAgency || !severity) {
+            alert("Fill in the title, body, issuing agency and severity.");
+            return;
+        }
+        const affectedAreas = areasText(document.getElementById("announcementAreas").value);
+        if (!affectedAreas) {
+            alert("Enter at least one affected area.");
+            return;
+        }
+        if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) {
+            alert("The source URL must start with http:// or https://.");
+            return;
+        }
+        if (status === "published") {
+            if (!expiresInput) {
+                alert("Set an expiry date and time before publishing.");
+                return;
+            }
+            if (!isFutureManila(expiresInput)) {
+                alert("The expiry date and time must be in the future.");
+                return;
+            }
+        }
+
+        const payload = {
+            title: title,
+            body: body,
+            severity: severity,
+            issuingAgency: issuingAgency,
+            affectedAreas: affectedAreas,
+            // The app only shows an advisory whose expiresAt parses as Manila wall time.
+            expiresAt: expiresInput ? toManilaStamp(expiresInput) : "",
+            sourceUrl: sourceUrl,
+            status: status
+        };
+        // Editing a published advisory keeps its original publish time.
+        if (status === "published" && !wasPublished) {
+            payload.publishedAt = firebase.firestore.FieldValue.serverTimestamp();
+        }
+
+        const announcementsRef = window.db.collection(ANNOUNCEMENTS_COLLECTION);
+        try {
+            if (editingId) {
+                await announcementsRef.doc(editingId).update(payload);
+            } else {
+                await announcementsRef.add(payload);
+            }
+        } catch (err) {
+            alert(`Could not save the advisory: ${errorMessage(err)}`);
+            return;
+        }
+
+        const action = status === "published"
+            ? "PUBLISH_ANNOUNCEMENT"
+            : (editingId ? "UPDATE_ANNOUNCEMENT" : "CREATE_ANNOUNCEMENT");
+        const details = `${status === "published" ? "Published advisory" : "Saved advisory draft"}: ${title}`;
+        const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, action, details);
+
+        document.getElementById("announcementForm").reset();
+        closeAnnouncementModal();
+        await refreshAnnouncements();
+        await refreshAuditLogs();
+        alert(logged
+            ? `Advisory "${title}" saved.`
+            : `Advisory "${title}" saved, but the audit log entry failed.`);
+    } finally {
+        announcementSaveInFlight = false;
+        formButtons.forEach(button => { button.disabled = false; });
+        if (pressedButton) pressedButton.textContent = pressedLabel;
     }
-
-    const action = status === "published"
-        ? "PUBLISH_ANNOUNCEMENT"
-        : (editingId ? "UPDATE_ANNOUNCEMENT" : "CREATE_ANNOUNCEMENT");
-    const details = `${status === "published" ? "Published advisory" : "Saved advisory draft"}: ${title}`;
-    const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, action, details);
-
-    document.getElementById("announcementForm").reset();
-    closeAnnouncementModal();
-    await refreshAnnouncements();
-    await refreshAuditLogs();
-    alert(logged
-        ? `Advisory "${title}" saved.`
-        : `Advisory "${title}" saved, but the audit log entry failed.`);
 }
 
 async function updateCenterStatus(centerId, newStatus) {
@@ -547,52 +579,74 @@ async function updateCenterStatus(centerId, newStatus) {
 }
 
 async function publishAnnouncement(announcementId) {
-    const announcement = announcements.find(a => a.id === announcementId);
-    const label = announcement ? announcement.title : announcementId;
-
-    if (!announcement || !isFutureManila(dateTimeLocalValue(announcement.expiresAt))) {
-        alert(`Set a future expiry date and time for "${label}" with Edit before publishing.`);
+    if (announcementRowActionInFlight) return;
+    if (!navigator.onLine) {
+        alert("You are offline. Reconnect and try again.");
         return;
     }
+    announcementRowActionInFlight = true;
 
     try {
-        await window.db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcementId).update({
-            status: "published",
-            publishedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-    } catch (err) {
-        alert(`Could not publish "${label}": ${errorMessage(err)}`);
-        return;
-    }
+        const announcement = announcements.find(a => a.id === announcementId);
+        const label = announcement ? announcement.title : announcementId;
 
-    const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, "PUBLISH_ANNOUNCEMENT", `Published advisory: ${label}`);
-    await refreshAnnouncements();
-    await refreshAuditLogs();
-    alert(logged
-        ? `Advisory "${label}" is now published and available to public users.`
-        : `Advisory "${label}" is now published, but the audit log entry failed.`);
+        if (!announcement || !isFutureManila(dateTimeLocalValue(announcement.expiresAt))) {
+            alert(`Set a future expiry date and time for "${label}" with Edit before publishing.`);
+            return;
+        }
+
+        try {
+            await window.db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcementId).update({
+                status: "published",
+                publishedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        } catch (err) {
+            alert(`Could not publish "${label}": ${errorMessage(err)}`);
+            return;
+        }
+
+        const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, "PUBLISH_ANNOUNCEMENT", `Published advisory: ${label}`);
+        await refreshAnnouncements();
+        await refreshAuditLogs();
+        alert(logged
+            ? `Advisory "${label}" is now published and available to public users.`
+            : `Advisory "${label}" is now published, but the audit log entry failed.`);
+    } finally {
+        announcementRowActionInFlight = false;
+    }
 }
 
 async function unpublishAnnouncement(announcementId) {
-    const announcement = announcements.find(a => a.id === announcementId);
-    const label = announcement ? announcement.title : announcementId;
-    if (!confirm(`Unpublish "${label}"? It will no longer appear in the app.`)) return;
-
-    try {
-        await window.db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcementId).update({
-            status: "draft"
-        });
-    } catch (err) {
-        alert(`Could not unpublish "${label}": ${errorMessage(err)}`);
+    if (announcementRowActionInFlight) return;
+    if (!navigator.onLine) {
+        alert("You are offline. Reconnect and try again.");
         return;
     }
+    announcementRowActionInFlight = true;
 
-    const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, "UNPUBLISH_ANNOUNCEMENT", `Unpublished advisory: ${label}`);
-    await refreshAnnouncements();
-    await refreshAuditLogs();
-    alert(logged
-        ? `Advisory "${label}" moved back to draft.`
-        : `Advisory "${label}" moved back to draft, but the audit log entry failed.`);
+    try {
+        const announcement = announcements.find(a => a.id === announcementId);
+        const label = announcement ? announcement.title : announcementId;
+        if (!confirm(`Unpublish "${label}"? It will no longer appear in the app.`)) return;
+
+        try {
+            await window.db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcementId).update({
+                status: "draft"
+            });
+        } catch (err) {
+            alert(`Could not unpublish "${label}": ${errorMessage(err)}`);
+            return;
+        }
+
+        const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, "UNPUBLISH_ANNOUNCEMENT", `Unpublished advisory: ${label}`);
+        await refreshAnnouncements();
+        await refreshAuditLogs();
+        alert(logged
+            ? `Advisory "${label}" moved back to draft.`
+            : `Advisory "${label}" moved back to draft, but the audit log entry failed.`);
+    } finally {
+        announcementRowActionInFlight = false;
+    }
 }
 
 async function writeAuditLog(collectionName, action, details) {
