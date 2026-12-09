@@ -62,9 +62,9 @@ fun HomeScreen(
         }
     }
     val primaryAlert = remember(activeAnnouncements) {
-        activeAnnouncements.firstOrNull {
-            it.severity.trim().equals("Urgent", ignoreCase = true)
-        }
+        activeAnnouncements
+            .filter { it.severity.trim().equals("Urgent", ignoreCase = true) }
+            .maxByOrNull { it.publishedAt }
     }
 
     val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)

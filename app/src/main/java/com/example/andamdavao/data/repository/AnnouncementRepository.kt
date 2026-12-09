@@ -15,7 +15,9 @@ class AnnouncementRepository {
     private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
     private fun publishedQuery(): Query =
-        firestore.collection("announcements").whereEqualTo("status", "published")
+        firestore.collection("announcements")
+            .whereEqualTo("status", "published")
+            .orderBy("publishedAt", Query.Direction.DESCENDING)
 
     suspend fun fetchPublicAnnouncements(): Result<List<PublicAnnouncement>> {
         return try {
