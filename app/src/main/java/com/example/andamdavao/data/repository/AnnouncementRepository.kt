@@ -1,6 +1,7 @@
 package com.example.andamdavao.data.repository
 
 import com.example.andamdavao.data.model.PublicAnnouncement
+import com.example.andamdavao.utils.TimeUtils
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -70,9 +71,16 @@ class AnnouncementRepository {
             issuingAgency = issuingAgency,
             sourceUrl = getString("sourceUrl")?.trim()?.takeIf { it.isNotEmpty() }
                 ?: "https://www.davaocity.gov.ph",
-            publishedAt = getString("publishedAt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Recently",
+            publishedAt = publishedAtLabel(),
             expiresAt = getString("expiresAt")?.trim().orEmpty(),
             isHistory = getBoolean("isHistory") ?: false
         )
+    }
+
+    /** New documents store a server Timestamp; older documents still hold a display string. */
+    private fun DocumentSnapshot.publishedAtLabel(): String {
+        val stamp = getTimestamp("publishedAt")
+        if (stamp != null) return TimeUtils.formatManilaDate(stamp.toDate())
+        return getString("publishedAt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Recently"
     }
 }

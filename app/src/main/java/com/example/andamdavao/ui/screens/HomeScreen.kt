@@ -61,10 +61,9 @@ fun HomeScreen(
             !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
         }
     }
+    // The feed is ordered newest first, so the first urgent alert is the latest one.
     val primaryAlert = remember(activeAnnouncements) {
-        activeAnnouncements
-            .filter { it.severity.trim().equals("Urgent", ignoreCase = true) }
-            .maxByOrNull { it.publishedAt }
+        activeAnnouncements.firstOrNull { it.severity.trim().equals("Urgent", ignoreCase = true) }
     }
 
     val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)

@@ -38,7 +38,7 @@ Each document in the `announcements` collection must have these non-empty string
 
 `expiresAt` must use the `yyyy-MM-dd hh:mm a` format in Manila time, for example `2026-12-31 11:59 PM`. A blank `expiresAt` means the alert never expires. Documents missing a required field are dropped from the feed.
 
-The feed is ordered newest first by `publishedAt`, so documents without that field do not appear in the ordered query.
+The feed is ordered newest first by `publishedAt`, so documents without that field do not appear in the ordered query. Documents published by the admin dashboard store it as a Firestore Timestamp; older string values are still read and shown as written.
 
 ## Build and test
 
