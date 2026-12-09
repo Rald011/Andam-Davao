@@ -60,7 +60,7 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         return when {
             EVACUATION_WORDS.any { text.contains(it) } -> NotificationChannels.CATEGORY_EVACUATION
             WEATHER_WORDS.any { text.contains(it) } -> NotificationChannels.CATEGORY_WEATHER
-            else -> NotificationChannels.CATEGORY_EMERGENCY
+            else -> NotificationChannels.CATEGORY_WEATHER
         }
     }
 
