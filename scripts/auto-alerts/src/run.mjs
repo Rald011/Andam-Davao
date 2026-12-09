@@ -4,6 +4,7 @@ import { isRelevant } from "./filter.mjs";
 import { manilaStamp, toAnnouncement } from "./map.mjs";
 import { validateAnnouncement } from "./validate.mjs";
 import { connectFirestore, writeAnnouncement, SELFTEST_DOC_ID } from "./write.mjs";
+import { pushDashboardAnnouncements } from "./dashboard.mjs";
 
 const FEED_URL = "https://www.gdacs.org/xml/gdacs_cap.xml";
 const MODES = ["off", "draft", "publish"];
@@ -46,6 +47,8 @@ export async function run({
   fetchImpl = fetch,
   now = new Date(),
   connect = connectFirestore,
+  messaging,
+  log = console.log,
 } = {}) {
   const mode = readMode(env.AUTO_ALERTS_MODE);
   if (mode === "off") {
@@ -69,7 +72,7 @@ export async function run({
   const { db, serverTimestamp } = await connect(env);
   let written = 0;
   let skipped = 0;
-  const writeOptions = { serverTimestamp, env };
+  const writeOptions = { serverTimestamp, env, messaging, log };
   for (const announcement of announcements) {
     const result = await writeAnnouncement(db, announcement, mode, writeOptions);
     if (result.written) written += 1;
@@ -88,7 +91,22 @@ export async function run({
     else skipped += 1;
   }
 
-  return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped };
+  // Announcements published from the dashboard are pushed after the GDACS work.
+  // A failure here is logged and never fails the run.
+  let dashboard = { checked: 0, pushed: 0, failed: 0 };
+  try {
+    dashboard = await pushDashboardAnnouncements(db, {
+      env,
+      now,
+      messaging,
+      log,
+      serverTimestamp,
+    });
+  } catch (error) {
+    log(`dashboard-push failed: ${error.message}`);
+  }
+
+  return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped, dashboard };
 }
 
 async function main() {
