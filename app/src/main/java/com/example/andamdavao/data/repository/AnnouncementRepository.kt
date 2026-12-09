@@ -2,6 +2,7 @@ package com.example.andamdavao.data.repository
 
 import com.example.andamdavao.data.model.PublicAnnouncement
 import com.example.andamdavao.utils.TimeUtils
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -78,9 +79,9 @@ class AnnouncementRepository {
     }
 
     /** New documents store a server Timestamp; older documents still hold a display string. */
-    private fun DocumentSnapshot.publishedAtLabel(): String {
-        val stamp = getTimestamp("publishedAt")
-        if (stamp != null) return TimeUtils.formatManilaDate(stamp.toDate())
-        return getString("publishedAt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Recently"
+    private fun DocumentSnapshot.publishedAtLabel(): String = when (val value = get("publishedAt")) {
+        is Timestamp -> TimeUtils.formatManilaDate(value.toDate())
+        is String -> value.trim().takeIf { it.isNotEmpty() } ?: "Recently"
+        else -> "Recently"
     }
 }
