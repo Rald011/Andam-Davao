@@ -1,0 +1,17 @@
+name: feed-probe
+on:
+  push:
+    branches: [feat/auto-alerts]
+    paths: [.github/workflows/feed-probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: PAGASA
+        run: |
+          curl -sS -m 30 -A "andam-davao-alerts/0.1" -o pagasa.xml -w "pagasa %{http_code}\n" https://publicalert.pagasa.dost.gov.ph/feeds/ || echo "pagasa failed"
+          head -c 1500 pagasa.xml || true
+      - name: GDACS
+        run: |
+          curl -sS -m 30 -A "andam-davao-alerts/0.1" -o gdacs.xml -w "gdacs %{http_code}\n" https://www.gdacs.org/xml/gdacs_cap.xml || echo "gdacs failed"
+          head -c 600 gdacs.xml || true
