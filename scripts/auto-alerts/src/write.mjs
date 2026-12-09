@@ -1,0 +1,153 @@
+import { validateAnnouncement } from "./validate.mjs";
+
+export const ANNOUNCEMENTS_COLLECTION = "announcements";
+export const ACTIVITY_LOGS_COLLECTION = "activity_logs";
+export const ADMIN_ID = "gdacs-auto-alerts";
+export const ADMIN_NAME = "GDACS auto-alerts";
+
+const CONTENT_FIELDS = [
+  "title",
+  "body",
+  "severity",
+  "issuingAgency",
+  "affectedAreas",
+  "expiresAt",
+  "sourceUrl",
+];
+
+export function isCancel(announcement) {
+  return String(announcement.msgType || "").trim().toLowerCase() === "cancel";
+}
+
+function content(announcement) {
+  const data = {};
+  for (const field of CONTENT_FIELDS) data[field] = announcement[field];
+  return data;
+}
+
+function unchanged(existing, data) {
+  if (!existing) return false;
+  const sameContent = CONTENT_FIELDS.every(
+    (field) => (existing[field] ?? "") === (data[field] ?? ""),
+  );
+  return (
+    sameContent &&
+    existing.status === data.status &&
+    Boolean(existing.isHistory) === Boolean(data.isHistory)
+  );
+}
+
+/** Pure write decision, so tests never need Firebase. */
+export function planWrite(existing, announcement, mode, { serverTimestamp } = {}) {
+  if (mode !== "draft" && mode !== "publish") {
+    throw new Error(`Unsupported auto-alerts mode: ${mode}`);
+  }
+  validateAnnouncement(announcement);
+
+  if (isCancel(announcement)) {
+    if (!existing) {
+      return {
+        skipped: true,
+        reason: "cancel without an existing document",
+        id: announcement.docId,
+      };
+    }
+    const data = {
+      ...content(announcement),
+      status: existing.status === "published" ? "published" : "draft",
+      isHistory: true,
+    };
+    return {
+      skipped: unchanged(existing, data),
+      id: announcement.docId,
+      data,
+      action: "CANCEL_ANNOUNCEMENT",
+      details: `Cancelled advisory: ${announcement.title}`,
+    };
+  }
+
+  const alreadyPublished = Boolean(existing && existing.status === "published");
+  const status = alreadyPublished || mode === "publish" ? "published" : "draft";
+  const data = { ...content(announcement), status };
+
+  if (status === "published" && !alreadyPublished) {
+    if (typeof serverTimestamp !== "function") {
+      throw new Error("serverTimestamp is required to publish an announcement");
+    }
+    data.publishedAt = serverTimestamp();
+  }
+  if (existing && existing.isHistory) data.isHistory = true;
+
+  const action =
+    status === "published"
+      ? alreadyPublished
+        ? "UPDATE_ANNOUNCEMENT"
+        : "PUBLISH_ANNOUNCEMENT"
+      : existing
+        ? "UPDATE_ANNOUNCEMENT"
+        : "CREATE_ANNOUNCEMENT";
+  const details =
+    status === "published"
+      ? `Published advisory: ${announcement.title}`
+      : `Saved advisory draft: ${announcement.title}`;
+
+  return { skipped: unchanged(existing, data), id: announcement.docId, data, action, details };
+}
+
+export async function writeAnnouncement(db, announcement, mode, options = {}) {
+  if (typeof announcement.docId !== "string" || announcement.docId.trim() === "") {
+    throw new Error("announcement.docId is required");
+  }
+
+  const ref = db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcement.docId);
+  const snapshot = await ref.get();
+  const existing = snapshot && snapshot.exists ? snapshot.data() : null;
+  const plan = planWrite(existing, announcement, mode, options);
+
+  if (plan.skipped) return { written: false, skipped: true, action: null };
+
+  await ref.set(plan.data, { merge: true });
+  const timestamp = options.now ? options.now() : new Date().toISOString();
+  await db.collection(ACTIVITY_LOGS_COLLECTION).add({
+    action: plan.action,
+    admin: ADMIN_ID,
+    adminName: ADMIN_NAME,
+    collection: ANNOUNCEMENTS_COLLECTION,
+    details: plan.details,
+    timestamp,
+  });
+  return { written: true, skipped: false, action: plan.action };
+}
+
+/** Loads the Admin SDK only at runtime; the raw key never leaves this function. */
+export async function connectFirestore(env = process.env) {
+  const raw = env.FIREBASE_SERVICE_ACCOUNT;
+  if (typeof raw !== "string" || raw.trim() === "") {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is not set");
+  }
+
+  let credentials;
+  try {
+    credentials = JSON.parse(raw);
+  } catch {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is not valid JSON");
+  }
+  if (
+    !credentials ||
+    typeof credentials !== "object" ||
+    !credentials.project_id ||
+    !credentials.client_email ||
+    !credentials.private_key
+  ) {
+    throw new Error(
+      "FIREBASE_SERVICE_ACCOUNT is missing project_id, client_email or private_key",
+    );
+  }
+
+  const { default: admin } = await import("firebase-admin");
+  const app = admin.initializeApp({ credential: admin.credential.cert(credentials) });
+  return {
+    db: app.firestore(),
+    serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
