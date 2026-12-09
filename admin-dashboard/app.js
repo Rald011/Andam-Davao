@@ -445,6 +445,8 @@ async function handleSaveAnnouncement(e) {
     e.preventDefault();
     const status = e.submitter && e.submitter.value === "published" ? "published" : "draft";
     const editingId = editingAnnouncementId;
+    const existing = editingId ? announcements.find(a => a.id === editingId) : null;
+    const wasPublished = Boolean(existing && existing.status === "published");
     const title = document.getElementById("announcementTitle").value.trim();
     const body = document.getElementById("announcementBody").value.trim();
     const issuingAgency = document.getElementById("announcementAgency").value.trim();
@@ -487,7 +489,8 @@ async function handleSaveAnnouncement(e) {
         sourceUrl: sourceUrl,
         status: status
     };
-    if (status === "published") {
+    // Editing a published advisory keeps its original publish time.
+    if (status === "published" && !wasPublished) {
         payload.publishedAt = firebase.firestore.FieldValue.serverTimestamp();
     }
 
