@@ -3,7 +3,7 @@ name: Auto alerts
 on:
   push:
     branches: [ feat/auto-alerts ]
-    paths: [ .github/workflows/auto-alerts.yml ]
+    paths: [ .github/workflows/auto-alerts.yml, scripts/auto-alerts/** ]
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
