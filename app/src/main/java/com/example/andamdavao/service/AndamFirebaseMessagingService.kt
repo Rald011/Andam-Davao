@@ -24,6 +24,7 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         val body = remoteMessage.notification?.body ?: remoteMessage.data["body"]
             ?: "A new public safety alert has been issued for Davao City."
         val severity = remoteMessage.data["severity"].orEmpty()
+        val announcementId = remoteMessage.data["announcementId"].orEmpty().trim()
         val emergency = severity.equals("Urgent", ignoreCase = true) ||
             severity.equals("Emergency", ignoreCase = true)
 
@@ -36,7 +37,7 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         }
         if (!enabled) return
 
-        showNotification(title, body, emergency, category, settings.vibration)
+        showNotification(title, body, emergency, category, settings.vibration, announcementId)
     }
 
     // Uses the "category" data value when the sender provides one. Without it, urgent alerts
@@ -80,7 +81,8 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
         message: String,
         emergency: Boolean,
         category: String,
-        vibrate: Boolean
+        vibrate: Boolean,
+        announcementId: String
     ) {
         NotificationChannels.ensure(this)
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -88,9 +90,15 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
 
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            if (announcementId.isNotEmpty()) {
+                putExtra(MainActivity.EXTRA_ANNOUNCEMENT_ID, announcementId)
+            }
         }
+        // A distinct request code per notification keeps each PendingIntent's extra intact.
+        val notificationId = System.currentTimeMillis().toInt()
         val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, notificationId, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val builder = NotificationCompat.Builder(this, channelId)
@@ -114,6 +122,6 @@ class AndamFirebaseMessagingService : FirebaseMessagingService() {
             builder.setVibrate(NotificationChannels.patternFor(category))
         }
 
-        manager.notify(System.currentTimeMillis().toInt(), builder.build())
+        manager.notify(notificationId, builder.build())
     }
 }

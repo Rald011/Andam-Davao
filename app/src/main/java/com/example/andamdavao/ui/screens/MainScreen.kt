@@ -30,7 +30,9 @@ private const val SUB_HELP = "help"
 
 @Composable
 fun MainScreen(
-    viewModel: AppViewModel = viewModel()
+    viewModel: AppViewModel = viewModel(),
+    announcementId: String? = null,
+    onAnnouncementOpened: () -> Unit = {}
 ) {
     // Only ids and strings are saved, so state survives rotation and process death.
     var currentTabRoute by rememberSaveable { mutableStateOf(NavTab.Home.route) }
@@ -43,6 +45,16 @@ fun MainScreen(
     val announcementsState by viewModel.announcements.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val favoritesMessage by viewModel.favoritesMessage.collectAsStateWithLifecycle()
+
+    // A push notification may arrive before the alert list has loaded, so wait for the id.
+    LaunchedEffect(announcementId, announcementsState.items) {
+        val id = announcementId ?: return@LaunchedEffect
+        if (announcementsState.items.none { it.id == id }) return@LaunchedEffect
+        currentTabRoute = NavTab.Alerts.route
+        selectedAnnouncementId = id
+        subScreen = null
+        onAnnouncementOpened()
+    }
 
     // The favorites cap and sync failures are reported wherever the heart was tapped.
     val context = LocalContext.current

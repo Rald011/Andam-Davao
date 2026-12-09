@@ -47,6 +47,7 @@ Send public alerts as data-only Firebase Cloud Messaging messages. Each message 
 - `status`: `published`. Any other value is ignored.
 - `category`: `emergency`, `weather`, or `evacuation`. Selects the matching alert toggle and notification channel.
 - `severity`: `Urgent`, `Emergency`, or another value. Urgent and Emergency use the loud channel.
+- `announcementId`: the Firestore document ID of the published announcement. Tapping the notification opens its detail screen.
 
 Do not add a `notification` payload. Android displays those automatically while the app is in the background, which skips the status check and the per-category settings.
 
