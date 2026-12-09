@@ -5,7 +5,7 @@ function pad(value) {
   return String(value).padStart(2, "0");
 }
 
-function manilaStamp(date) {
+export function manilaStamp(date) {
   const wall = new Date(date.getTime() + MANILA_OFFSET_MS);
   const year = wall.getUTCFullYear();
   const month = pad(wall.getUTCMonth() + 1);

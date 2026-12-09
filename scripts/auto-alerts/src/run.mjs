@@ -1,12 +1,28 @@
 import { pathToFileURL } from "node:url";
 import { parseGdacs } from "./parse.mjs";
 import { isRelevant } from "./filter.mjs";
-import { toAnnouncement } from "./map.mjs";
+import { manilaStamp, toAnnouncement } from "./map.mjs";
 import { validateAnnouncement } from "./validate.mjs";
 import { connectFirestore, writeAnnouncement } from "./write.mjs";
 
 const FEED_URL = "https://www.gdacs.org/xml/gdacs_cap.xml";
 const MODES = ["off", "draft", "publish"];
+const SELFTEST_DOC_ID = "gdacs-TEST-selftest";
+const SELFTEST_EXPIRY_MS = 60 * 60 * 1000;
+
+function selfTestAnnouncement(now) {
+  return {
+    docId: SELFTEST_DOC_ID,
+    title: "SYNTHETIC TEST, ignore",
+    body: "Synthetic self-test from the auto-alerts job. Not a real alert.",
+    severity: "Advisory",
+    affectedAreas: "Philippines",
+    issuingAgency: "GDACS",
+    status: "draft",
+    expiresAt: manilaStamp(new Date(now.getTime() + SELFTEST_EXPIRY_MS)),
+    sourceUrl: "",
+  };
+}
 
 export function readMode(value) {
   const mode = String(value ?? "off").trim().toLowerCase();
@@ -26,7 +42,12 @@ async function fetchFeed(fetchImpl) {
   return response.text();
 }
 
-export async function run({ env = process.env, fetchImpl = fetch, now = new Date() } = {}) {
+export async function run({
+  env = process.env,
+  fetchImpl = fetch,
+  now = new Date(),
+  connect = connectFirestore,
+} = {}) {
   const mode = readMode(env.AUTO_ALERTS_MODE);
   if (mode === "off") {
     return { mode, fetched: 0, relevant: 0, written: 0, skipped: 0 };
@@ -46,10 +67,22 @@ export async function run({ env = process.env, fetchImpl = fetch, now = new Date
     }
   }
 
-  const { db, serverTimestamp } = await connectFirestore(env);
+  const { db, serverTimestamp } = await connect(env);
   let written = 0;
   let skipped = 0;
   for (const announcement of announcements) {
+    const result = await writeAnnouncement(db, announcement, mode, { serverTimestamp });
+    if (result.written) written += 1;
+    else skipped += 1;
+  }
+
+  if (mode === "draft" && env.AUTO_ALERTS_SELFTEST === "1") {
+    const announcement = selfTestAnnouncement(now);
+    try {
+      validateAnnouncement(announcement);
+    } catch (error) {
+      throw new Error(`${announcement.docId}: ${error.message}`);
+    }
     const result = await writeAnnouncement(db, announcement, mode, { serverTimestamp });
     if (result.written) written += 1;
     else skipped += 1;
