@@ -144,10 +144,11 @@ export async function connectFirestore(env = process.env) {
     );
   }
 
-  const { default: admin } = await import("firebase-admin");
-  const app = admin.initializeApp({ credential: admin.credential.cert(credentials) });
+  const { initializeApp, cert } = await import("firebase-admin/app");
+  const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
+  const app = initializeApp({ credential: cert(credentials) });
   return {
-    db: app.firestore(),
-    serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    db: getFirestore(app),
+    serverTimestamp: () => FieldValue.serverTimestamp(),
   };
 }
