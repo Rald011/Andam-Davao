@@ -309,6 +309,20 @@ test("a new publish sends one data-only high priority push", async () => {
   });
 });
 
+test("a new publish stamps pushedAt after the push", async () => {
+  const db = fakeDb();
+  const doc = announcement();
+
+  await writeAnnouncement(db, doc, "publish", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging: fakeMessaging(),
+    log: () => {},
+  });
+
+  assert.equal(db.docs.get(doc.docId).pushedAt, "server-timestamp");
+});
+
 test("a draft does not push", async () => {
   const db = fakeDb();
   const sent = [];
@@ -390,6 +404,7 @@ test("a thrown send error is logged and does not undo the write", async () => {
 
   assert.equal(result.written, true);
   assert.equal(db.docs.get(doc.docId).status, "published");
+  assert.equal(db.docs.get(doc.docId).pushedAt, undefined);
   assert.equal(db.logs.length, 1);
   assert.equal(lines.length, 1);
   assert.match(lines[0], /push failed: topic=alerts doc=gdacs-EQ-9101/);

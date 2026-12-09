@@ -124,7 +124,11 @@ export async function writeAnnouncement(db, announcement, mode, options = {}) {
     plan.action === "PUBLISH_ANNOUNCEMENT" &&
     announcement.docId !== SELFTEST_DOC_ID
   ) {
-    await pushPublished(announcement.docId, plan.data, options);
+    const pushed = await pushPublished(announcement.docId, plan.data, options);
+    // Stamped only on a successful send, so the dashboard step cannot push it twice.
+    if (pushed) {
+      await ref.set({ pushedAt: options.serverTimestamp() }, { merge: true });
+    }
   }
 
   return { written: true, skipped: false, action: plan.action };
