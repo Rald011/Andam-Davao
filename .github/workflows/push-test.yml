@@ -1,0 +1,41 @@
+name: Push test
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: FCM topic to send the test notification to
+        required: false
+        default: public_alerts
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-test
+  cancel-in-progress: false
+
+jobs:
+  push-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts/auto-alerts
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/auto-alerts/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Send push test
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PUSH_TEST_TOPIC: ${{ inputs.topic }}
+        run: node src/push-test.mjs
