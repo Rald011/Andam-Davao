@@ -26,6 +26,20 @@ The project compiles without `google-services.json`, but Firebase features need 
 
 The web client ID is read from the generated `default_web_client_id` string resource. Without `google-services.json`, the app still builds and reports that Google sign-in is not set up.
 
+### Announcement documents
+
+Each document in the `announcements` collection must have these non-empty string fields:
+
+- `title`
+- `body`
+- `affectedAreas`
+- `issuingAgency`
+- `status`: exactly `published`. Drafts and any other value are hidden from the app.
+
+`expiresAt` must use the `yyyy-MM-dd hh:mm a` format in Manila time, for example `2026-12-31 11:59 PM`. A blank `expiresAt` means the alert never expires. Documents missing a required field are dropped from the feed.
+
+The feed is ordered newest first by `publishedAt`, so documents without that field do not appear in the ordered query.
+
 ## Build and test
 
 ```sh
