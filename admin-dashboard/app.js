@@ -11,9 +11,11 @@ let centers = [];
 let announcements = [];
 let auditLogs = [];
 let currentAdmin = null;
+let editingAnnouncementId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     showConfigWarning();
+    checkAnnouncementHelpers();
 
     if (!window.db || !window.auth) {
         setBanner("configWarning", "Firebase did not initialize. Check admin-dashboard/firebase-config.js and reload this page.");
@@ -123,7 +125,7 @@ async function refreshAnnouncements() {
             const aPublished = a.status === "published";
             const bPublished = b.status === "published";
             if (aPublished !== bPublished) return aPublished ? -1 : 1;
-            return (b.publishedAt || "").localeCompare(a.publishedAt || "");
+            return publishedAtMillis(b.publishedAt) - publishedAtMillis(a.publishedAt);
         });
         renderAnnouncementsTable();
         renderMetrics();
@@ -229,7 +231,7 @@ function renderAnnouncementsTable() {
         appendStrongCell(tr, announcement.title);
         appendCell(tr, announcement.severity);
         appendCell(tr, announcement.issuingAgency);
-        appendCell(tr, announcement.affectedAreas);
+        appendCell(tr, areasText(announcement.affectedAreas));
         appendBadgeCell(tr, String(announcement.status || "draft").toUpperCase(), announcement.status === "published" ? "badge-open" : "badge-full");
         tr.appendChild(announcementActionCell(announcement));
         tbody.appendChild(tr);
@@ -239,23 +241,24 @@ function renderAnnouncementsTable() {
 function announcementActionCell(announcement) {
     const cell = document.createElement("td");
     if (announcement.status === "draft") {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn-primary";
-        button.style.padding = "4px 10px";
-        button.style.fontSize = "12px";
-        button.textContent = "Publish Advisory";
-        button.addEventListener("click", () => publishAnnouncement(announcement.id));
-        cell.appendChild(button);
+        cell.appendChild(smallButton("Publish Advisory", "btn-primary", () => publishAnnouncement(announcement.id)));
     } else {
-        const label = document.createElement("span");
-        label.style.fontSize = "12px";
-        label.style.color = "var(--status-open)";
-        label.style.fontWeight = "bold";
-        label.textContent = "Published";
-        cell.appendChild(label);
+        cell.appendChild(smallButton("Unpublish", "btn-danger", () => unpublishAnnouncement(announcement.id)));
     }
+    cell.appendChild(smallButton("Edit", "btn-primary", () => openAnnouncementModal(announcement)));
     return cell;
+}
+
+function smallButton(label, className, onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.style.padding = "4px 10px";
+    button.style.fontSize = "12px";
+    button.style.marginRight = "6px";
+    button.textContent = label;
+    button.addEventListener("click", onClick);
+    return button;
 }
 
 function renderAuditLogsTable() {
@@ -353,11 +356,27 @@ function closeCenterModal() {
     document.getElementById("centerModal").style.display = "none";
 }
 
-function openAnnouncementModal() {
+function openAnnouncementModal(announcement) {
+    const form = document.getElementById("announcementForm");
+    form.reset();
+    editingAnnouncementId = announcement ? announcement.id : null;
+    document.getElementById("announcementModalTitle").textContent = announcement ? "Edit Advisory" : "Publish Advisory";
+    document.getElementById("announcementAgency").value = announcement ? (announcement.issuingAgency || "NDRRMC") : "NDRRMC";
+    document.getElementById("announcementExpiresAt").value = announcement ? dateTimeLocalValue(announcement.expiresAt) : "";
+    if (announcement) {
+        document.getElementById("announcementTitle").value = announcement.title || "";
+        document.getElementById("announcementBody").value = announcement.body || "";
+        document.getElementById("announcementAreas").value = areasText(announcement.affectedAreas);
+        document.getElementById("announcementSourceUrl").value = announcement.sourceUrl || "";
+        const severity = String(announcement.severity || "");
+        document.getElementById("announcementSeverity").value =
+            ["Advisory", "Urgent", "Emergency"].includes(severity) ? severity : "Advisory";
+    }
     document.getElementById("announcementModal").style.display = "flex";
 }
 
 function closeAnnouncementModal() {
+    editingAnnouncementId = null;
     document.getElementById("announcementModal").style.display = "none";
 }
 
@@ -424,15 +443,37 @@ async function handleSaveCenter(e) {
 
 async function handleSaveAnnouncement(e) {
     e.preventDefault();
+    const status = e.submitter && e.submitter.value === "published" ? "published" : "draft";
+    const editingId = editingAnnouncementId;
     const title = document.getElementById("announcementTitle").value.trim();
-    const severity = document.getElementById("announcementSeverity").value;
-    const issuingAgency = document.getElementById("announcementAgency").value.trim();
-    const affectedAreas = document.getElementById("announcementAreas").value.trim();
     const body = document.getElementById("announcementBody").value.trim();
+    const issuingAgency = document.getElementById("announcementAgency").value.trim();
+    const severity = document.getElementById("announcementSeverity").value;
+    const expiresInput = document.getElementById("announcementExpiresAt").value;
+    const sourceUrl = document.getElementById("announcementSourceUrl").value.trim();
 
-    if (!title || !body || !issuingAgency || !affectedAreas) {
-        alert("Fill in the title, agency, affected areas and body.");
+    if (!title || !body || !issuingAgency || !severity) {
+        alert("Fill in the title, body, issuing agency and severity.");
         return;
+    }
+    const affectedAreas = areasText(document.getElementById("announcementAreas").value);
+    if (!affectedAreas) {
+        alert("Enter at least one affected area.");
+        return;
+    }
+    if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) {
+        alert("The source URL must start with http:// or https://.");
+        return;
+    }
+    if (status === "published") {
+        if (!expiresInput) {
+            alert("Set an expiry date and time before publishing.");
+            return;
+        }
+        if (!isFutureManila(expiresInput)) {
+            alert("The expiry date and time must be in the future.");
+            return;
+        }
     }
 
     const payload = {
@@ -441,24 +482,40 @@ async function handleSaveAnnouncement(e) {
         severity: severity,
         issuingAgency: issuingAgency,
         affectedAreas: affectedAreas,
-        status: "draft"
+        // The app only shows an advisory whose expiresAt parses as Manila wall time.
+        expiresAt: expiresInput ? toManilaStamp(expiresInput) : "",
+        sourceUrl: sourceUrl,
+        status: status
     };
+    if (status === "published") {
+        payload.publishedAt = firebase.firestore.FieldValue.serverTimestamp();
+    }
 
+    const announcementsRef = window.db.collection(ANNOUNCEMENTS_COLLECTION);
     try {
-        await window.db.collection(ANNOUNCEMENTS_COLLECTION).add(payload);
+        if (editingId) {
+            await announcementsRef.doc(editingId).update(payload);
+        } else {
+            await announcementsRef.add(payload);
+        }
     } catch (err) {
-        alert(`Could not save the announcement: ${errorMessage(err)}`);
+        alert(`Could not save the advisory: ${errorMessage(err)}`);
         return;
     }
 
-    const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, "CREATE_ANNOUNCEMENT", `Created advisory draft: ${title}`);
+    const action = status === "published"
+        ? "PUBLISH_ANNOUNCEMENT"
+        : (editingId ? "UPDATE_ANNOUNCEMENT" : "CREATE_ANNOUNCEMENT");
+    const details = `${status === "published" ? "Published advisory" : "Saved advisory draft"}: ${title}`;
+    const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, action, details);
+
     document.getElementById("announcementForm").reset();
     closeAnnouncementModal();
     await refreshAnnouncements();
     await refreshAuditLogs();
     alert(logged
-        ? `Advisory draft "${title}" saved.`
-        : `Advisory draft "${title}" saved, but the audit log entry failed.`);
+        ? `Advisory "${title}" saved.`
+        : `Advisory "${title}" saved, but the audit log entry failed.`);
 }
 
 async function updateCenterStatus(centerId, newStatus) {
@@ -490,10 +547,15 @@ async function publishAnnouncement(announcementId) {
     const announcement = announcements.find(a => a.id === announcementId);
     const label = announcement ? announcement.title : announcementId;
 
+    if (!announcement || !isFutureManila(dateTimeLocalValue(announcement.expiresAt))) {
+        alert(`Set a future expiry date and time for "${label}" with Edit before publishing.`);
+        return;
+    }
+
     try {
         await window.db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcementId).update({
             status: "published",
-            publishedAt: nowStamp()
+            publishedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
     } catch (err) {
         alert(`Could not publish "${label}": ${errorMessage(err)}`);
@@ -506,6 +568,28 @@ async function publishAnnouncement(announcementId) {
     alert(logged
         ? `Advisory "${label}" is now published and available to public users.`
         : `Advisory "${label}" is now published, but the audit log entry failed.`);
+}
+
+async function unpublishAnnouncement(announcementId) {
+    const announcement = announcements.find(a => a.id === announcementId);
+    const label = announcement ? announcement.title : announcementId;
+    if (!confirm(`Unpublish "${label}"? It will no longer appear in the app.`)) return;
+
+    try {
+        await window.db.collection(ANNOUNCEMENTS_COLLECTION).doc(announcementId).update({
+            status: "draft"
+        });
+    } catch (err) {
+        alert(`Could not unpublish "${label}": ${errorMessage(err)}`);
+        return;
+    }
+
+    const logged = await writeAuditLog(ANNOUNCEMENTS_COLLECTION, "UNPUBLISH_ANNOUNCEMENT", `Unpublished advisory: ${label}`);
+    await refreshAnnouncements();
+    await refreshAuditLogs();
+    alert(logged
+        ? `Advisory "${label}" moved back to draft.`
+        : `Advisory "${label}" moved back to draft, but the audit log entry failed.`);
 }
 
 async function writeAuditLog(collectionName, action, details) {
@@ -558,6 +642,73 @@ function adminLabel() {
 
 function nowStamp() {
     return new Date().toISOString();
+}
+
+/* ---------- announcement date helpers ---------- */
+
+/** Comma-separated text in, normalized comma-separated string out. */
+function areasText(value) {
+    if (Array.isArray(value)) return value.join(", ");
+    return String(value === null || value === undefined ? "" : value)
+        .split(",")
+        .map(area => area.trim())
+        .filter(Boolean)
+        .join(", ");
+}
+
+/** datetime-local holds Manila wall time, the stored format is yyyy-MM-dd hh:mm a. */
+function toManilaStamp(localValue) {
+    const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(localValue || "");
+    if (!match) return "";
+    const hour = Number(match[2]);
+    const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+    return `${match[1]} ${String(hour12).padStart(2, "0")}:${match[3]} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** Reverse of toManilaStamp, for filling an edit form. */
+function dateTimeLocalValue(stamp) {
+    const match = /^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) (AM|PM)$/.exec(String(stamp || "").trim());
+    if (!match) return "";
+    let hour = Number(match[2]) % 12;
+    if (match[4] === "PM") hour += 12;
+    return `${match[1]}T${String(hour).padStart(2, "0")}:${match[3]}`;
+}
+
+/** Current Manila wall time as yyyy-MM-ddThh:mm, comparable with a datetime-local value. */
+function nowManilaLocal() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date());
+    const part = type => parts.find(entry => entry.type === type).value;
+    return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
+}
+
+function isFutureManila(localValue) {
+    return Boolean(localValue) && localValue > nowManilaLocal();
+}
+
+/** Firestore Timestamp, ISO string or Manila display string to epoch millis. */
+function publishedAtMillis(value) {
+    if (!value) return 0;
+    if (typeof value.toMillis === "function") return value.toMillis();
+    if (typeof value.seconds === "number") return value.seconds * 1000;
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+/** Assert based self-check for the conversion helpers, visible in the console only. */
+function checkAnnouncementHelpers() {
+    console.assert(toManilaStamp("2026-12-31T23:59") === "2026-12-31 11:59 PM", "Manila expiry format");
+    console.assert(toManilaStamp("2026-01-01T00:05") === "2026-01-01 12:05 AM", "Manila midnight format");
+    console.assert(dateTimeLocalValue("2026-12-31 11:59 PM") === "2026-12-31T23:59", "Manila expiry round trip");
+    console.assert(isFutureManila("2999-01-01T00:00") === true, "future expiry check");
+    console.assert(isFutureManila("2000-01-01T00:00") === false, "past expiry check");
 }
 
 function errorMessage(err) {
