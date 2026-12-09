@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 val PrimaryNavy = Color(0xFF102D69)
 val CrimsonRed = Color(0xFFD92535)
+val EmergencyRed = Color(0xFFC62828)
 val SurfaceWhite = Color(0xFFFFFFFF)
 val RoyalBlue = Color(0xFF2469C8)
 val IceBlue = Color(0xFFEAF1FC)
@@ -39,6 +40,7 @@ object StatusColors {
 /** One severity to color rule for announcements, trimmed and case-insensitive. */
 fun severityColorFor(severity: String): Color = when (severity.trim().lowercase()) {
     "urgent" -> CrimsonRed
+    "emergency" -> EmergencyRed
     "advisory" -> RoyalBlue
     else -> StatusCautionAmber
 }
