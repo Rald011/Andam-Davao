@@ -1,6 +1,7 @@
 package com.example.andamdavao
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -30,6 +31,7 @@ enum class Screen { Splash, Main, SignIn }
 class MainActivity : ComponentActivity() {
 
     private lateinit var appViewModel: AppViewModel
+    private var announcementToOpen by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         appViewModel = ViewModelProvider(this)[AppViewModel::class.java]
+        announcementToOpen = intent.getStringExtra(EXTRA_ANNOUNCEMENT_ID)
 
         subscribeToPublicAlerts()
         requestNotificationPermissionIfNeeded()
@@ -76,11 +79,24 @@ class MainActivity : ComponentActivity() {
                     }
 
                     Screen.Main -> {
-                        MainScreen(viewModel = appViewModel)
+                        MainScreen(
+                            viewModel = appViewModel,
+                            announcementId = announcementToOpen,
+                            onAnnouncementOpened = {
+                                announcementToOpen = null
+                                intent.removeExtra(EXTRA_ANNOUNCEMENT_ID)
+                            }
+                        )
                     }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        announcementToOpen = intent.getStringExtra(EXTRA_ANNOUNCEMENT_ID)
     }
 
     override fun onStart() {
@@ -137,7 +153,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private companion object {
+    companion object {
+        const val EXTRA_ANNOUNCEMENT_ID = "com.example.andamdavao.extra.ANNOUNCEMENT_ID"
         const val TOPIC_PUBLIC_ALERTS = "public_alerts"
         const val TAG = "MainActivity"
         const val TAG_LIFECYCLE = "AndamLifecycle"

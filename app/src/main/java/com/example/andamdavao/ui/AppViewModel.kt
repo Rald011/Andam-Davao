@@ -2,6 +2,9 @@ package com.example.andamdavao.ui
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -123,10 +126,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Show saved data immediately. The live listeners replace it with server data. */
     private fun loadCachedData() {
         viewModelScope.launch {
-            loadCacheInto(rawCenters) { cache.loadCenters() }
+            val hasCache = loadCacheInto(rawCenters) { cache.loadCenters() }
+            showOfflineIfNeeded(
+                flow = rawCenters,
+                hasCache = hasCache,
+                saveCache = { cache.saveCenters(it) },
+                sample = SampleData.sampleCenters
+            )
         }
         viewModelScope.launch {
-            loadCacheInto(_announcements) { cache.loadAnnouncements() }
+            val hasCache = loadCacheInto(_announcements) { cache.loadAnnouncements() }
+            showOfflineIfNeeded(
+                flow = _announcements,
+                hasCache = hasCache,
+                saveCache = { cache.saveAnnouncements(it) },
+                sample = SampleData.sampleAnnouncements
+            )
         }
     }
 
@@ -201,7 +216,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun <T> loadCacheInto(
         flow: MutableStateFlow<DataState<T>>,
         loadCache: () -> LocalCache.Cached<List<T>>?
-    ) {
+    ): Boolean {
         if (flow.value.items.isEmpty()) {
             val cached = withContext(Dispatchers.IO) { loadCache() }
             if (cached != null) {
@@ -211,8 +226,39 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     isFromCache = true,
                     lastUpdatedMillis = cached.savedAtMillis
                 )
+                return true
             }
         }
+        return false
+    }
+
+    /**
+     * A fresh install with no network never gets a listener result, so the screen would
+     * stay on "loading" forever. Show the offline banner (and the debug sample fallback)
+     * instead. A live result may already have cleared isLoading, in which case do nothing.
+     */
+    private suspend fun <T> showOfflineIfNeeded(
+        flow: MutableStateFlow<DataState<T>>,
+        hasCache: Boolean,
+        saveCache: (List<T>) -> Unit,
+        sample: List<T>
+    ) {
+        if (!flow.value.isLoading || hasNetwork()) return
+        val message = getApplication<Application>().getString(R.string.status_banner_load_error)
+        if (hasCache) {
+            flow.update { it.copy(isLoading = false, hasError = true, errorMessage = message) }
+        } else {
+            applyResult(flow, Result.failure(Exception(message)), saveCache, sample)
+        }
+    }
+
+    private fun hasNetwork(): Boolean {
+        val manager = getApplication<Application>()
+            .getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val network = manager.activeNetwork ?: return false
+        val capabilities = manager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     private suspend fun <T> applyResult(

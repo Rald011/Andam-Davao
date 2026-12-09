@@ -26,6 +26,20 @@ The project compiles without `google-services.json`, but Firebase features need 
 
 The web client ID is read from the generated `default_web_client_id` string resource. Without `google-services.json`, the app still builds and reports that Google sign-in is not set up.
 
+### Announcement documents
+
+Each document in the `announcements` collection must have these non-empty string fields:
+
+- `title`
+- `body`
+- `affectedAreas`
+- `issuingAgency`
+- `status`: exactly `published`. Drafts and any other value are hidden from the app.
+
+`expiresAt` must use the `yyyy-MM-dd hh:mm a` format in Manila time, for example `2026-12-31 11:59 PM`. A blank `expiresAt` means the alert never expires. Documents missing a required field are dropped from the feed.
+
+The feed is ordered newest first by `publishedAt`, so documents without that field do not appear in the ordered query. Documents published by the admin dashboard store it as a Firestore Timestamp; older string values are still read and shown as written.
+
 ## Build and test
 
 ```sh
@@ -47,6 +61,7 @@ Send public alerts as data-only Firebase Cloud Messaging messages. Each message 
 - `status`: `published`. Any other value is ignored.
 - `category`: `emergency`, `weather`, or `evacuation`. Selects the matching alert toggle and notification channel.
 - `severity`: `Urgent`, `Emergency`, or another value. Urgent and Emergency use the loud channel.
+- `announcementId`: the Firestore document ID of the published announcement. Tapping the notification opens its detail screen.
 
 Do not add a `notification` payload. Android displays those automatically while the app is in the background, which skips the status check and the per-category settings.
 

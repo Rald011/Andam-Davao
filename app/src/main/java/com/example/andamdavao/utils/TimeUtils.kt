@@ -2,6 +2,7 @@ package com.example.andamdavao.utils
 
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -33,6 +34,12 @@ object TimeUtils {
 
         return expires.time < nowMillis
     }
+
+    /** Formats a server timestamp in the Manila wall clock format the feed already displays. */
+    fun formatManilaDate(date: Date): String =
+        SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US).apply {
+            timeZone = MANILA
+        }.format(date)
 
     fun formatAgo(thenMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {
         val minutes = (nowMillis - thenMillis).coerceAtLeast(0L) / 60_000L

@@ -1,0 +1,108 @@
+import { pathToFileURL } from "node:url";
+import { parseGdacs } from "./parse.mjs";
+import { isRelevant } from "./filter.mjs";
+import { manilaStamp, toAnnouncement } from "./map.mjs";
+import { validateAnnouncement } from "./validate.mjs";
+import { connectFirestore, writeAnnouncement } from "./write.mjs";
+
+const FEED_URL = "https://www.gdacs.org/xml/gdacs_cap.xml";
+const MODES = ["off", "draft", "publish"];
+const SELFTEST_DOC_ID = "gdacs-TEST-selftest";
+const SELFTEST_EXPIRY_MS = 60 * 60 * 1000;
+
+function selfTestAnnouncement(now) {
+  return {
+    docId: SELFTEST_DOC_ID,
+    title: "SYNTHETIC TEST, ignore",
+    body: "Synthetic self-test from the auto-alerts job. Not a real alert.",
+    severity: "Advisory",
+    affectedAreas: "Philippines",
+    issuingAgency: "GDACS",
+    status: "draft",
+    expiresAt: manilaStamp(new Date(now.getTime() + SELFTEST_EXPIRY_MS)),
+    sourceUrl: "",
+  };
+}
+
+export function readMode(value) {
+  const mode = String(value ?? "off").trim().toLowerCase();
+  if (!MODES.includes(mode)) {
+    throw new Error(`AUTO_ALERTS_MODE must be off, draft or publish, got "${mode}"`);
+  }
+  return mode;
+}
+
+async function fetchFeed(fetchImpl) {
+  const response = await fetchImpl(FEED_URL, {
+    headers: { "user-agent": "andam-davao-alerts/0.1" },
+  });
+  if (!response.ok) {
+    throw new Error(`GDACS fetch failed: HTTP ${response.status}`);
+  }
+  return response.text();
+}
+
+export async function run({
+  env = process.env,
+  fetchImpl = fetch,
+  now = new Date(),
+  connect = connectFirestore,
+} = {}) {
+  const mode = readMode(env.AUTO_ALERTS_MODE);
+  if (mode === "off") {
+    return { mode, fetched: 0, relevant: 0, written: 0, skipped: 0 };
+  }
+
+  const xml = await fetchFeed(fetchImpl);
+  const alerts = parseGdacs(xml);
+  const relevant = alerts.filter((alert) => isRelevant(alert).relevant);
+
+  // Validate the whole batch before any write, so a bad document writes nothing.
+  const announcements = relevant.map((alert) => toAnnouncement(alert, { now, mode }));
+  for (const announcement of announcements) {
+    try {
+      validateAnnouncement(announcement);
+    } catch (error) {
+      throw new Error(`${announcement.docId}: ${error.message}`);
+    }
+  }
+
+  const { db, serverTimestamp } = await connect(env);
+  let written = 0;
+  let skipped = 0;
+  for (const announcement of announcements) {
+    const result = await writeAnnouncement(db, announcement, mode, { serverTimestamp });
+    if (result.written) written += 1;
+    else skipped += 1;
+  }
+
+  if (mode === "draft" && env.AUTO_ALERTS_SELFTEST === "1") {
+    const announcement = selfTestAnnouncement(now);
+    try {
+      validateAnnouncement(announcement);
+    } catch (error) {
+      throw new Error(`${announcement.docId}: ${error.message}`);
+    }
+    const result = await writeAnnouncement(db, announcement, mode, { serverTimestamp });
+    if (result.written) written += 1;
+    else skipped += 1;
+  }
+
+  return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped };
+}
+
+async function main() {
+  try {
+    const result = await run();
+    console.log(
+      `auto-alerts: mode=${result.mode} fetched=${result.fetched} relevant=${result.relevant} written=${result.written} skipped=${result.skipped}`,
+    );
+  } catch (error) {
+    console.error(`auto-alerts failed: ${error.message}`);
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

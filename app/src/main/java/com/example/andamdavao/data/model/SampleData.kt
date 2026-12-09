@@ -104,7 +104,7 @@ object SampleData {
             issuingAgency = "Davao City DRRMO / PAGASA",
             sourceUrl = "https://www.davaocity.gov.ph",
             publishedAt = "2026-11-19 08:00 AM",
-            expiresAt = "2026-11-20 08:00 AM"
+            expiresAt = "2026-12-31 11:59 PM"
         ),
         PublicAnnouncement(
             id = "ann_002",
@@ -115,7 +115,7 @@ object SampleData {
             issuingAgency = "PAGASA / Office of Civil Defense Region XI",
             sourceUrl = "https://pagasa.dost.gov.ph",
             publishedAt = "2026-11-18 06:30 PM",
-            expiresAt = "2026-11-21 12:00 PM"
+            expiresAt = "2026-12-31 11:59 PM"
         ),
         PublicAnnouncement(
             id = "ann_003",
@@ -126,7 +126,7 @@ object SampleData {
             issuingAgency = "Davao Light & Power Co.",
             sourceUrl = "https://www.davaolight.com",
             publishedAt = "2026-11-18 02:00 PM",
-            expiresAt = "2026-11-19 01:00 PM"
+            expiresAt = "2026-12-31 11:59 PM"
         ),
         PublicAnnouncement(
             id = "ann_004",

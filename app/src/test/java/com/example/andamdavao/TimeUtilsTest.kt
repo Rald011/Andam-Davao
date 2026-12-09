@@ -4,6 +4,7 @@ import com.example.andamdavao.utils.TimeUtils
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -52,6 +53,18 @@ class TimeUtilsTest {
         assertEquals(true, TimeUtils.isExpired("2026-12-03 25:00 PM", now))
         assertEquals(true, TimeUtils.isExpired("2026-02-30 10:00 AM", now))
         assertEquals(true, TimeUtils.isExpired("2026-12-03 12:01 PM junk", now))
+    }
+
+    @Test
+    fun formatsManilaTimestampsForDisplay() {
+        assertEquals(
+            "2026-12-31 11:59 PM",
+            TimeUtils.formatManilaDate(Date(manilaMillis("2026-12-31 23:59")))
+        )
+        assertEquals(
+            "2026-12-31 12:05 AM",
+            TimeUtils.formatManilaDate(Date(manilaMillis("2026-12-31 00:05")))
+        )
     }
 
     @Test
