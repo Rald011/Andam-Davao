@@ -1,0 +1,67 @@
+name: Demo alert
+
+on:
+  workflow_dispatch:
+    inputs:
+      severity:
+        description: Severity for the demo announcement
+        required: true
+        type: choice
+        default: Urgent
+        options:
+          - Urgent
+          - Emergency
+          - Advisory
+      title:
+        description: Title for the demo announcement
+        required: false
+        default: "Class Demo: Davao Flood Advisory"
+        type: string
+      body:
+        description: Body for the demo announcement
+        required: false
+        default: "Simulated end-to-end alert for live demonstration. Not a real emergency."
+        type: string
+      affected_areas:
+        description: Affected areas for the demo announcement
+        required: false
+        default: Davao City
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-alert
+  cancel-in-progress: false
+
+jobs:
+  demo-alert:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts/auto-alerts
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/auto-alerts/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Write demo alert
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          AUTO_ALERTS_PUSH_TOPIC: ${{ vars.AUTO_ALERTS_PUSH_TOPIC || 'public_alerts' }}
+          DEMO_SEVERITY: ${{ inputs.severity }}
+          DEMO_TITLE: ${{ inputs.title }}
+          DEMO_BODY: ${{ inputs.body }}
+          DEMO_AFFECTED_AREAS: ${{ inputs.affected_areas }}
+        run: node src/demo-alert.mjs
