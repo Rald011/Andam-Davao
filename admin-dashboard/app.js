@@ -371,7 +371,7 @@ function openAnnouncementModal(announcement) {
     setAnnouncementError("");
     editingAnnouncementId = announcement ? announcement.id : null;
     document.getElementById("announcementModalTitle").textContent = announcement ? "Edit Advisory" : "Publish Advisory";
-    document.getElementById("announcementAgency").value = announcement ? (announcement.issuingAgency || "NDRRMC") : "NDRRMC";
+    document.getElementById("announcementAgency").value = announcement ? (announcement.issuingAgency || "PAGASA") : "PAGASA";
     document.getElementById("announcementExpiresAt").value = announcement ? dateTimeLocalValue(announcement.expiresAt) : "";
     if (announcement) {
         document.getElementById("announcementTitle").value = announcement.title || "";
