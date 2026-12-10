@@ -1,0 +1,43 @@
+name: pagasa-probe
+
+# Read-only reachability test. No secrets, no Firestore, no alerts.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Feed URL to test
+        default: https://publicalert.pagasa.dost.gov.ph/feeds/
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Plain curl
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          set +e
+          curl -sS -m 30 -o /tmp/plain.out \
+            -w 'status=%{http_code} time=%{time_total}s size=%{size_download} ip=%{remote_ip}\n' "$URL"
+          echo "curl exit code: $?"
+          echo "--- first 20 lines ---"
+          head -n 20 /tmp/plain.out 2>/dev/null
+          exit 0
+
+      - name: Browser-like User-Agent
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          set +e
+          curl -sS -m 30 -o /tmp/ua.out \
+            -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' \
+            -H 'Accept: application/xml,text/xml,*/*' \
+            -w 'status=%{http_code} time=%{time_total}s size=%{size_download} ip=%{remote_ip}\n' "$URL"
+          echo "curl exit code: $?"
+          echo "--- first 20 lines ---"
+          head -n 20 /tmp/ua.out 2>/dev/null
+          exit 0
