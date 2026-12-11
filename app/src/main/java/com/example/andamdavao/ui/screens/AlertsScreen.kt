@@ -42,7 +42,7 @@ fun AlertsScreen(
     val latestAlerts = remember(state.items) {
         state.items.filter { !it.isHistory && !TimeUtils.isExpired(it.expiresAt) }
     }
-    val historyAlerts = remember(state.items) { state.items.filter { it.isHistory } }
+    val historyAlerts = remember(state.items) { state.items.filter { it.isHistory || TimeUtils.isExpired(it.expiresAt) } }
 
     Column(
         modifier = Modifier
