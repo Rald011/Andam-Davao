@@ -235,6 +235,80 @@ test("run rejects and writes nothing when every GDACS fetch attempt fails", asyn
   assert.equal(connects, 0);
 });
 
+test("run fails the job and logs the id when pushedAt retries are exhausted", async () => {
+  const db = fakeDb();
+  const baseCollection = db.collection.bind(db);
+  let stampAttempts = 0;
+  db.collection = (name) => {
+    const collection = baseCollection(name);
+    if (name !== "announcements") return collection;
+    return {
+      ...collection,
+      doc(id) {
+        const ref = collection.doc(id);
+        return {
+          ...ref,
+          async set(data, options) {
+            if (data && Object.hasOwn(data, "pushedAt")) {
+              stampAttempts += 1;
+              throw new Error("stamp down");
+            }
+            return ref.set(data, options);
+          },
+        };
+      },
+    };
+  };
+  const sent = [];
+  const logs = [];
+  const sleeps = [];
+  const now = new Date("2026-12-09T00:00:00Z");
+  const fetchImpl = async () => ({
+    ok: true,
+    text: async () => synthetic.orangePhilippinesEarthquake,
+  });
+  const connect = () => ({ db, serverTimestamp: () => now });
+  const messaging = {
+    async send(message) {
+      sent.push(structuredClone(message));
+    },
+  };
+  const env = {
+    AUTO_ALERTS_MODE: "publish",
+    AUTO_ALERTS_PUSH_TOPIC: "alerts",
+  };
+
+  await assert.rejects(
+    () =>
+      run({
+        env,
+        fetchImpl,
+        connect,
+        messaging,
+        now,
+        log: (line) => logs.push(line),
+        sleep: async (ms) => sleeps.push(ms),
+      }),
+    (error) => {
+      assert.equal(error.code, "PUSHED_AT_WRITE_FAILED");
+      assert.match(error.message, /gdacs-EQ-9101/);
+      return true;
+    },
+  );
+
+  assert.ok(sent.length >= 1);
+  assert.ok(stampAttempts >= 4);
+  assert.ok(sleeps.length >= 3);
+  assert.equal(db.docs.get("gdacs-EQ-9101").pushedAt, undefined);
+  assert.ok(
+    logs.some(
+      (line) =>
+        line.includes("pushedAt write failed for gdacs-EQ-9101") &&
+        line.includes("giving up"),
+    ),
+  );
+});
+
 test("a repeated run does not push the same alert twice", async () => {
   const db = fakeDb();
   const sent = [];

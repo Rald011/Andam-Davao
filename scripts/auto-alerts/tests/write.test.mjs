@@ -385,6 +385,105 @@ test("the self-test document does not push", async () => {
   assert.equal(sent.length, 0);
 });
 
+test("a pushedAt write retries without resending the push", async () => {
+  const db = fakeDb();
+  const baseCollection = db.collection.bind(db);
+  let stampAttempts = 0;
+  db.collection = (name) => {
+    const collection = baseCollection(name);
+    if (name !== "announcements") return collection;
+    const baseDoc = collection.doc.bind(collection);
+    collection.doc = (id) => {
+      const ref = baseDoc(id);
+      const baseSet = ref.set.bind(ref);
+      ref.set = async (data, options) => {
+        if (data && Object.hasOwn(data, "pushedAt")) {
+          stampAttempts += 1;
+          if (stampAttempts <= 2) throw new Error("stamp unavailable");
+        }
+        return baseSet(data, options);
+      };
+      return ref;
+    };
+    return collection;
+  };
+  const sent = [];
+  const sleeps = [];
+  const lines = [];
+  const doc = announcement();
+
+  const result = await writeAnnouncement(db, doc, "publish", {
+    ...OPTIONS,
+    env: PUSH_ENV,
+    messaging: fakeMessaging(sent),
+    log: (line) => lines.push(line),
+    sleep: async (ms) => sleeps.push(ms),
+  });
+
+  assert.equal(result.written, true);
+  assert.equal(sent.length, 1);
+  assert.equal(stampAttempts, 3);
+  assert.equal(sleeps.length, 2);
+  assert.equal(db.docs.get(doc.docId).pushedAt, "server-timestamp");
+  assert.ok(lines.some((line) => line.includes("pushedAt write failed: doc=gdacs-EQ-9101")));
+});
+
+test("all pushedAt retries failing logs the id, fails, and never resends", async () => {
+  const db = fakeDb();
+  const baseCollection = db.collection.bind(db);
+  let stampAttempts = 0;
+  db.collection = (name) => {
+    const collection = baseCollection(name);
+    if (name !== "announcements") return collection;
+    const baseDoc = collection.doc.bind(collection);
+    collection.doc = (id) => {
+      const ref = baseDoc(id);
+      const baseSet = ref.set.bind(ref);
+      ref.set = async (data, options) => {
+        if (data && Object.hasOwn(data, "pushedAt")) {
+          stampAttempts += 1;
+          throw new Error("stamp unavailable");
+        }
+        return baseSet(data, options);
+      };
+      return ref;
+    };
+    return collection;
+  };
+  const sent = [];
+  const sleeps = [];
+  const lines = [];
+  const doc = announcement();
+
+  await assert.rejects(
+    () =>
+      writeAnnouncement(db, doc, "publish", {
+        ...OPTIONS,
+        env: PUSH_ENV,
+        messaging: fakeMessaging(sent),
+        log: (line) => lines.push(line),
+        sleep: async (ms) => sleeps.push(ms),
+      }),
+    (error) => {
+      assert.equal(error.code, "PUSHED_AT_WRITE_FAILED");
+      assert.match(error.message, /gdacs-EQ-9101/);
+      return true;
+    },
+  );
+
+  assert.equal(sent.length, 1);
+  assert.equal(stampAttempts, 4);
+  assert.equal(sleeps.length, 3);
+  assert.equal(db.docs.get(doc.docId).pushedAt, undefined);
+  assert.ok(
+    lines.some(
+      (line) =>
+        line.includes("pushedAt write failed for gdacs-EQ-9101") &&
+        line.includes("giving up"),
+    ),
+  );
+});
+
 test("a thrown send error is logged and does not undo the write", async () => {
   const db = fakeDb();
   const lines = [];

@@ -143,11 +143,23 @@ export async function run({
   const { db, serverTimestamp } = await connect(env);
   let written = 0;
   let skipped = 0;
-  const writeOptions = { serverTimestamp, env, messaging, log };
+  let stampFailure;
+  const writeOptions = {
+    serverTimestamp,
+    env,
+    messaging,
+    log,
+    sleep,
+  };
   for (const announcement of announcements) {
-    const result = await writeAnnouncement(db, announcement, mode, writeOptions);
-    if (result.written) written += 1;
-    else skipped += 1;
+    try {
+      const result = await writeAnnouncement(db, announcement, mode, writeOptions);
+      if (result.written) written += 1;
+      else skipped += 1;
+    } catch (error) {
+      if (error?.code !== "PUSHED_AT_WRITE_FAILED") throw error;
+      stampFailure ??= error;
+    }
   }
 
   if (mode === "draft" && env.AUTO_ALERTS_SELFTEST === "1") {
@@ -163,7 +175,8 @@ export async function run({
   }
 
   // Announcements published from the dashboard are pushed after the GDACS work.
-  // A failure here is logged and never fails the run.
+  // Push failures are logged and never fail the run. A pushedAt write failure
+  // after retries fails the job after the dashboard step finishes.
   let dashboard = { checked: 0, pushed: 0, failed: 0 };
   try {
     dashboard = await pushDashboardAnnouncements(db, {
@@ -172,11 +185,14 @@ export async function run({
       messaging,
       log,
       serverTimestamp,
+      sleep,
     });
   } catch (error) {
     log(`dashboard-push failed: ${error.message}`);
+    if (error?.code === "PUSHED_AT_WRITE_FAILED") stampFailure ??= error;
   }
 
+  if (stampFailure) throw stampFailure;
   return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped, dashboard };
 }
 

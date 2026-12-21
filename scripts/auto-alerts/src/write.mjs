@@ -6,6 +6,41 @@ export const ACTIVITY_LOGS_COLLECTION = "activity_logs";
 export const ADMIN_ID = "gdacs-auto-alerts";
 export const ADMIN_NAME = "GDACS auto-alerts";
 export const SELFTEST_DOC_ID = "gdacs-TEST-selftest";
+export const MAX_PUSHED_AT_RETRIES = 3;
+export const PUSHED_AT_RETRY_BACKOFF_MS = 100;
+
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Retries only the pushedAt write after a successful send. Never re-sends.
+ * Logs the document id and throws when every retry fails.
+ */
+export async function markPushed(
+  ref,
+  id,
+  { serverTimestamp, log = console.log, sleep = defaultSleep } = {},
+) {
+  let lastError;
+  for (let attempt = 1; attempt <= MAX_PUSHED_AT_RETRIES + 1; attempt += 1) {
+    try {
+      await ref.set({ pushedAt: serverTimestamp() }, { merge: true });
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt <= MAX_PUSHED_AT_RETRIES) {
+        log(
+          `pushedAt write failed: doc=${id} attempt=${attempt}/${MAX_PUSHED_AT_RETRIES + 1} error=${error?.message ?? error}, retrying`,
+        );
+        await sleep(PUSHED_AT_RETRY_BACKOFF_MS * attempt);
+      }
+    }
+  }
+  const message = `pushedAt write failed for ${id} after ${MAX_PUSHED_AT_RETRIES + 1} attempts: ${lastError?.message ?? lastError}`;
+  log(`${message}, giving up`);
+  const failure = new Error(message, { cause: lastError });
+  failure.code = "PUSHED_AT_WRITE_FAILED";
+  throw failure;
+}
 
 const CONTENT_FIELDS = [
   "title",
@@ -126,9 +161,7 @@ export async function writeAnnouncement(db, announcement, mode, options = {}) {
   ) {
     const pushed = await pushPublished(announcement.docId, plan.data, options);
     // Stamped only on a successful send, so the dashboard step cannot push it twice.
-    if (pushed) {
-      await ref.set({ pushedAt: options.serverTimestamp() }, { merge: true });
-    }
+    if (pushed) await markPushed(ref, announcement.docId, options);
   }
 
   return { written: true, skipped: false, action: plan.action };

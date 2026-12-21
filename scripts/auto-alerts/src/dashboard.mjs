@@ -1,4 +1,8 @@
-import { ANNOUNCEMENTS_COLLECTION, SELFTEST_DOC_ID } from "./write.mjs";
+import {
+  ANNOUNCEMENTS_COLLECTION,
+  SELFTEST_DOC_ID,
+  markPushed,
+} from "./write.mjs";
 import { pushPublished } from "./push.mjs";
 
 /** Older announcements are left alone so the first run never pushes history. */
@@ -26,12 +30,19 @@ export function isDashboardPushCandidate(data, now, windowMs = DASHBOARD_PUSH_WI
 }
 
 /**
- * Pushes announcements published from the dashboard. Never throws: a push or
- * stamp failure must not fail the GDACS run.
+ * Pushes announcements published from the dashboard. A failed send is logged and
+ * skipped. A failed pushedAt write after retries logs the id and throws.
  */
 export async function pushDashboardAnnouncements(
   db,
-  { env = process.env, now = new Date(), messaging, log = console.log, serverTimestamp } = {},
+  {
+    env = process.env,
+    now = new Date(),
+    messaging,
+    log = console.log,
+    serverTimestamp,
+    sleep,
+  } = {},
 ) {
   const summary = { checked: 0, pushed: 0, failed: 0 };
   if (!String(env.AUTO_ALERTS_PUSH_TOPIC ?? "").trim()) return summary;
@@ -51,7 +62,7 @@ export async function pushDashboardAnnouncements(
       log(`dashboard-push failed: doc=${doc.id}`);
       continue;
     }
-    await collection.doc(doc.id).set({ pushedAt: serverTimestamp() }, { merge: true });
+    await markPushed(collection.doc(doc.id), doc.id, { serverTimestamp, log, sleep });
     summary.pushed += 1;
   }
 
