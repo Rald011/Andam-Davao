@@ -4,6 +4,14 @@ Andam Davao is a Kotlin and Jetpack Compose Android app for Davao City emergenci
 
 This is a fork of [daku48/Andam-Davao](https://github.com/daku48/Andam-Davao).
 
+## My contribution
+
+This is a group project, and the original repository is daku48/Andam-Davao. My pull requests merged there include:
+
+- Announcement publishing and alert fixes ([#14](https://github.com/daku48/Andam-Davao/pull/14))
+- GDACS auto-alerts with Firebase Cloud Messaging push ([#15](https://github.com/daku48/Andam-Davao/pull/15))
+- A manual demo-alert workflow and a PAGASA default in the dashboard form ([#16](https://github.com/daku48/Andam-Davao/pull/16))
+
 ## Features
 
 - Required sign-in with email and password or Google. Account creation, password reset, sign out, and account deletion are supported.
