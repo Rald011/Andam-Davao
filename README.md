@@ -2,6 +2,8 @@
 
 Andam Davao is a Kotlin and Jetpack Compose Android app for Davao City emergencies: evacuation map and centers, public alerts, hotlines, preparedness guides, weather, earthquakes, and notifications.
 
+This is a fork of [daku48/Andam-Davao](https://github.com/daku48/Andam-Davao).
+
 ## Features
 
 - Required sign-in with email and password or Google. Account creation, password reset, sign out, and account deletion are supported.
@@ -10,6 +12,10 @@ Andam Davao is a Kotlin and Jetpack Compose Android app for Davao City emergenci
 - My Emergency Contacts stores each user's contacts in Firebase Realtime Database with add, edit, delete, and dial actions.
 - Public alerts are delivered through Firebase Cloud Messaging with per-category notification settings.
 - MainActivity logs its lifecycle callbacks under the `AndamLifecycle` log tag.
+
+## Admin dashboard and auto-alerts
+
+`admin-dashboard/` is a web dashboard for publishing announcements. `scripts/auto-alerts/` is a Node.js job run by GitHub Actions that reads GDACS alerts and pushes announcements. Scheduled runs can be delayed or skipped.
 
 ## Firebase setup
 
@@ -64,6 +70,11 @@ Send public alerts as data-only Firebase Cloud Messaging messages. Each message 
 - `announcementId`: the Firestore document ID of the published announcement. Tapping the notification opens its detail screen.
 
 Do not add a `notification` payload. Android displays those automatically while the app is in the background, which skips the status check and the per-category settings.
+
+## Known limitations
+
+- PAGASA is not an automatic alert source.
+- A real GDACS Orange or Red alert for the Philippines has not been tested end to end.
 
 ## Contact
 
