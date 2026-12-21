@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { run } from "../src/run.mjs";
+import { fetchFeed, run } from "../src/run.mjs";
 import { synthetic } from "./synthetic.mjs";
 
 function fakeDb() {
@@ -91,4 +91,130 @@ test("SYNTHETIC self-test runs only in draft mode", async () => {
   assert.equal(doc.expiresAt, "2026-12-09 09:00 AM");
   assert.equal(db.logs.length, 1);
   assert.equal(db.logs[0].action, "CREATE_ANNOUNCEMENT");
+});
+
+function fetchFailed(cause) {
+  const error = new TypeError("fetch failed");
+  error.cause = cause;
+  return error;
+}
+
+test("fetchFeed retries transient failures up to 3 times and succeeds", async () => {
+  const logs = [];
+  const sleeps = [];
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls <= 3) {
+      throw fetchFailed(
+        Object.assign(new Error("getaddrinfo ENOTFOUND www.gdacs.org"), {
+          code: "ENOTFOUND",
+        }),
+      );
+    }
+    return { ok: true, text: async () => synthetic.greenPhilippinesEarthquake };
+  };
+
+  const xml = await fetchFeed(fetchImpl, {
+    log: (line) => logs.push(line),
+    sleep: async (ms) => sleeps.push(ms),
+    timeoutMs: 1000,
+  });
+
+  assert.equal(calls, 4);
+  assert.equal(sleeps.length, 3);
+  assert.equal(xml, synthetic.greenPhilippinesEarthquake);
+  assert.ok(logs.some((line) => line.includes("host=www.gdacs.org")));
+  assert.ok(logs.some((line) => line.includes("ENOTFOUND")));
+});
+
+test("fetchFeed times out a hanging attempt and retries", async () => {
+  const logs = [];
+  let calls = 0;
+  let firstSignal;
+  const fetchImpl = (url, init) => {
+    calls += 1;
+    if (calls === 1) {
+      firstSignal = init.signal;
+      return new Promise(() => {});
+    }
+    return Promise.resolve({
+      ok: true,
+      text: async () => synthetic.greenPhilippinesEarthquake,
+    });
+  };
+
+  const xml = await fetchFeed(fetchImpl, {
+    log: (line) => logs.push(line),
+    sleep: async () => {},
+    timeoutMs: 10,
+  });
+
+  assert.equal(calls, 2);
+  assert.equal(firstSignal.aborted, true);
+  assert.equal(xml, synthetic.greenPhilippinesEarthquake);
+  assert.ok(logs.some((line) => line.includes("timed out after 10ms")));
+});
+
+test("fetchFeed fails after all attempts and logs host and cause", async () => {
+  const logs = [];
+  const sleeps = [];
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    throw fetchFailed(
+      Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:443"), {
+        code: "ECONNREFUSED",
+      }),
+    );
+  };
+
+  await assert.rejects(
+    () =>
+      fetchFeed(fetchImpl, {
+        log: (line) => logs.push(line),
+        sleep: async (ms) => sleeps.push(ms),
+        timeoutMs: 1000,
+      }),
+    (error) => {
+      assert.match(error.message, /GDACS fetch failed after 4 attempts/);
+      assert.equal(error.cause.code, "ECONNREFUSED");
+      return true;
+    },
+  );
+
+  assert.equal(calls, 4);
+  assert.equal(sleeps.length, 3);
+  assert.equal(logs.length, 4);
+  for (const line of logs) {
+    assert.ok(line.includes("host=www.gdacs.org"));
+    assert.ok(line.includes("ECONNREFUSED"));
+  }
+});
+
+test("run rejects and writes nothing when every GDACS fetch attempt fails", async () => {
+  let calls = 0;
+  let connects = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    throw fetchFailed(new Error("getaddrinfo EAI_AGAIN www.gdacs.org"));
+  };
+
+  await assert.rejects(
+    () =>
+      run({
+        env: { AUTO_ALERTS_MODE: "publish" },
+        fetchImpl,
+        connect: () => {
+          connects += 1;
+          throw new Error("connect must not be called");
+        },
+        log: () => {},
+        sleep: async () => {},
+      }),
+    /GDACS fetch failed after 4 attempts/,
+  );
+
+  assert.equal(calls, 4);
+  assert.equal(connects, 0);
 });
