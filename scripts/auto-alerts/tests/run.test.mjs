@@ -235,7 +235,7 @@ test("run rejects and writes nothing when every GDACS fetch attempt fails", asyn
   assert.equal(connects, 0);
 });
 
-test("run fails the job and logs the id when pushedAt retries are exhausted", async () => {
+test("same run dashboard push skips an id already sent when pushedAt write failed", async () => {
   const db = fakeDb();
   const baseCollection = db.collection.bind(db);
   let stampAttempts = 0;
@@ -296,9 +296,10 @@ test("run fails the job and logs the id when pushedAt retries are exhausted", as
     },
   );
 
-  assert.ok(sent.length >= 1);
-  assert.ok(stampAttempts >= 4);
-  assert.ok(sleeps.length >= 3);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].data.announcementId, "gdacs-EQ-9101");
+  assert.equal(stampAttempts, 4);
+  assert.equal(sleeps.length, 3);
   assert.equal(db.docs.get("gdacs-EQ-9101").pushedAt, undefined);
   assert.ok(
     logs.some(
@@ -307,6 +308,7 @@ test("run fails the job and logs the id when pushedAt retries are exhausted", as
         line.includes("giving up"),
     ),
   );
+  assert.ok(logs.includes("dashboard-push: checked=0 pushed=0 failed=0"));
 });
 
 test("a repeated run does not push the same alert twice", async () => {

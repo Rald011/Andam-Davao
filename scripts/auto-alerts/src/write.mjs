@@ -161,7 +161,10 @@ export async function writeAnnouncement(db, announcement, mode, options = {}) {
   ) {
     const pushed = await pushPublished(announcement.docId, plan.data, options);
     // Stamped only on a successful send, so the dashboard step cannot push it twice.
-    if (pushed) await markPushed(ref, announcement.docId, options);
+    if (pushed) {
+      if (options.sentIds) options.sentIds.add(announcement.docId);
+      await markPushed(ref, announcement.docId, options);
+    }
   }
 
   return { written: true, skipped: false, action: plan.action };

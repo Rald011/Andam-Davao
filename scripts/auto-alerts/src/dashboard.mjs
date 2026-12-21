@@ -42,6 +42,7 @@ export async function pushDashboardAnnouncements(
     log = console.log,
     serverTimestamp,
     sleep,
+    sentIds,
   } = {},
 ) {
   const summary = { checked: 0, pushed: 0, failed: 0 };
@@ -52,6 +53,7 @@ export async function pushDashboardAnnouncements(
   const snapshot = await collection.where("status", "==", "published").get();
   for (const doc of snapshot.docs) {
     if (doc.id === SELFTEST_DOC_ID) continue;
+    if (sentIds && sentIds.has(doc.id)) continue;
     const data = doc.data();
     if (!isDashboardPushCandidate(data, now)) continue;
 
@@ -62,6 +64,7 @@ export async function pushDashboardAnnouncements(
       log(`dashboard-push failed: doc=${doc.id}`);
       continue;
     }
+    if (sentIds) sentIds.add(doc.id);
     await markPushed(collection.doc(doc.id), doc.id, { serverTimestamp, log, sleep });
     summary.pushed += 1;
   }

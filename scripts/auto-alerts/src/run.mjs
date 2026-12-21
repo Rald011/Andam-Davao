@@ -144,12 +144,14 @@ export async function run({
   let written = 0;
   let skipped = 0;
   let stampFailure;
+  const sentIds = new Set();
   const writeOptions = {
     serverTimestamp,
     env,
     messaging,
     log,
     sleep,
+    sentIds,
   };
   for (const announcement of announcements) {
     try {
@@ -186,6 +188,7 @@ export async function run({
       log,
       serverTimestamp,
       sleep,
+      sentIds,
     });
   } catch (error) {
     log(`dashboard-push failed: ${error.message}`);
