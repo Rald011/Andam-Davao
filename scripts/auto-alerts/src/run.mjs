@@ -126,8 +126,15 @@ export async function run({
     return { mode, fetched: 0, relevant: 0, written: 0, skipped: 0 };
   }
 
-  const xml = await fetchFeed(fetchImpl, { log, sleep });
-  const alerts = parseGdacs(xml);
+  let gdacsError;
+  let alerts = [];
+  try {
+    const xml = await fetchFeed(fetchImpl, { log, sleep });
+    alerts = parseGdacs(xml);
+  } catch (error) {
+    gdacsError = error;
+  }
+
   const relevant = alerts.filter((alert) => isRelevant(alert).relevant);
 
   // Validate the whole batch before any write, so a bad document writes nothing.
@@ -176,9 +183,10 @@ export async function run({
     else skipped += 1;
   }
 
-  // Announcements published from the dashboard are pushed after the GDACS work.
-  // Push failures are logged and never fail the run. A pushedAt write failure
-  // after retries fails the job after the dashboard step finishes.
+  // Announcements published from the dashboard are pushed after the GDACS work,
+  // even when the GDACS fetch has failed. Push failures are logged and never fail
+  // the run. A pushedAt write failure after retries fails the job after the
+  // dashboard step finishes; a GDACS failure fails the job with the GDACS error.
   let dashboard = { checked: 0, pushed: 0, failed: 0 };
   try {
     dashboard = await pushDashboardAnnouncements(db, {
@@ -195,6 +203,7 @@ export async function run({
     if (error?.code === "PUSHED_AT_WRITE_FAILED") stampFailure ??= error;
   }
 
+  if (gdacsError) throw gdacsError;
   if (stampFailure) throw stampFailure;
   return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped, dashboard };
 }

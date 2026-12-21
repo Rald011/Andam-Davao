@@ -208,7 +208,8 @@ test("fetchFeed fails after all attempts and logs host and cause", async () => {
   }
 });
 
-test("run rejects and writes nothing when every GDACS fetch attempt fails", async () => {
+test("run connects and runs the dashboard push when GDACS is down, then rejects with the GDACS error", async () => {
+  const db = fakeDb();
   let calls = 0;
   let connects = 0;
   const fetchImpl = async () => {
@@ -223,7 +224,7 @@ test("run rejects and writes nothing when every GDACS fetch attempt fails", asyn
         fetchImpl,
         connect: () => {
           connects += 1;
-          throw new Error("connect must not be called");
+          return { db, serverTimestamp: () => "server-timestamp" };
         },
         log: () => {},
         sleep: async () => {},
@@ -232,7 +233,69 @@ test("run rejects and writes nothing when every GDACS fetch attempt fails", asyn
   );
 
   assert.equal(calls, 4);
-  assert.equal(connects, 0);
+  assert.equal(connects, 1);
+  assert.equal(db.docs.size, 0);
+});
+
+test("a dashboard announcement is pushed when GDACS is down", async () => {
+  const db = fakeDb();
+  db.docs.set("dash-1", {
+    title: "Flood advisory",
+    body: "Avoid the riverbank.",
+    severity: "Urgent",
+    affectedAreas: "Davao City",
+    issuingAgency: "Davao CDRRMO",
+    status: "published",
+    publishedAt: new Date("2026-12-09T11:00:00Z"),
+  });
+  const sent = [];
+  const logs = [];
+  let calls = 0;
+  let connects = 0;
+  const now = new Date("2026-12-09T12:00:00Z");
+  const fetchImpl = async () => {
+    calls += 1;
+    throw fetchFailed(new Error("getaddrinfo EAI_AGAIN www.gdacs.org"));
+  };
+  const connect = () => {
+    connects += 1;
+    return { db, serverTimestamp: () => "pushed-at" };
+  };
+  const messaging = {
+    async send(message) {
+      sent.push(structuredClone(message));
+    },
+  };
+  const env = {
+    AUTO_ALERTS_MODE: "publish",
+    AUTO_ALERTS_PUSH_TOPIC: "alerts",
+  };
+
+  await assert.rejects(
+    () =>
+      run({
+        env,
+        fetchImpl,
+        connect,
+        messaging,
+        now,
+        log: (line) => logs.push(line),
+        sleep: async () => {},
+      }),
+    (error) => {
+      assert.match(error.message, /GDACS fetch failed after 4 attempts/);
+      return true;
+    },
+  );
+
+  assert.equal(calls, 4);
+  assert.equal(connects, 1);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].data.announcementId, "dash-1");
+  assert.deepEqual(db.docs.get("dash-1").pushedAt, "pushed-at");
+  assert.ok(
+    logs.some((line) => line.includes("dashboard-push: checked=1 pushed=1 failed=0")),
+  );
 });
 
 test("same run dashboard push skips an id already sent when pushedAt write failed", async () => {
