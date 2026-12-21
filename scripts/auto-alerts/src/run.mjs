@@ -9,6 +9,11 @@ import { pushDashboardAnnouncements } from "./dashboard.mjs";
 const FEED_URL = "https://www.gdacs.org/xml/gdacs_cap.xml";
 const MODES = ["off", "draft", "publish"];
 const SELFTEST_EXPIRY_MS = 60 * 60 * 1000;
+const MAX_RETRIES = 3;
+const RETRY_BACKOFF_MS = 500;
+const FETCH_TIMEOUT_MS = 15000;
+
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function selfTestAnnouncement(now) {
   return {
@@ -32,14 +37,79 @@ export function readMode(value) {
   return mode;
 }
 
-async function fetchFeed(fetchImpl) {
-  const response = await fetchImpl(FEED_URL, {
-    headers: { "user-agent": "andam-davao-alerts/0.1" },
-  });
-  if (!response.ok) {
-    throw new Error(`GDACS fetch failed: HTTP ${response.status}`);
+function describeCause(cause) {
+  if (cause === undefined || cause === null) return "(none)";
+  if (typeof cause === "string") return cause;
+  if (cause instanceof Error) {
+    const code = cause.code ? `${cause.code} ` : "";
+    return `${code}${cause.message}`.trim();
   }
-  return response.text();
+  if (typeof cause === "object") {
+    try {
+      return JSON.stringify(cause);
+    } catch {
+      return String(cause);
+    }
+  }
+  return String(cause);
+}
+
+async function fetchAttempt(fetchImpl, timeoutMs) {
+  const controller = new AbortController();
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`GDACS fetch timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([
+      (async () => {
+        const response = await fetchImpl(FEED_URL, {
+          headers: { "user-agent": "andam-davao-alerts/0.1" },
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(`GDACS fetch failed: HTTP ${response.status}`);
+        }
+        return response.text();
+      })(),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchFeed(
+  fetchImpl,
+  {
+    log = console.log,
+    sleep = defaultSleep,
+    timeoutMs = FETCH_TIMEOUT_MS,
+    backoffMs = RETRY_BACKOFF_MS,
+  } = {},
+) {
+  const host = new URL(FEED_URL).host;
+  let lastError;
+  for (let attempt = 1; attempt <= MAX_RETRIES + 1; attempt += 1) {
+    try {
+      return await fetchAttempt(fetchImpl, timeoutMs);
+    } catch (error) {
+      lastError = error;
+      const retrying = attempt <= MAX_RETRIES;
+      log(
+        `GDACS fetch failed: host=${host} attempt=${attempt}/${MAX_RETRIES + 1} error=${error?.message ?? error} cause=${describeCause(error?.cause)}${retrying ? ", retrying" : ", giving up"}`,
+      );
+      if (!retrying) break;
+      await sleep(backoffMs * attempt);
+    }
+  }
+  throw new Error(
+    `GDACS fetch failed after ${MAX_RETRIES + 1} attempts: ${lastError?.message ?? lastError}`,
+    { cause: lastError?.cause ?? lastError },
+  );
 }
 
 export async function run({
@@ -49,13 +119,14 @@ export async function run({
   connect = connectFirestore,
   messaging,
   log = console.log,
+  sleep,
 } = {}) {
   const mode = readMode(env.AUTO_ALERTS_MODE);
   if (mode === "off") {
     return { mode, fetched: 0, relevant: 0, written: 0, skipped: 0 };
   }
 
-  const xml = await fetchFeed(fetchImpl);
+  const xml = await fetchFeed(fetchImpl, { log, sleep });
   const alerts = parseGdacs(xml);
   const relevant = alerts.filter((alert) => isRelevant(alert).relevant);
 
@@ -72,11 +143,25 @@ export async function run({
   const { db, serverTimestamp } = await connect(env);
   let written = 0;
   let skipped = 0;
-  const writeOptions = { serverTimestamp, env, messaging, log };
+  let stampFailure;
+  const sentIds = new Set();
+  const writeOptions = {
+    serverTimestamp,
+    env,
+    messaging,
+    log,
+    sleep,
+    sentIds,
+  };
   for (const announcement of announcements) {
-    const result = await writeAnnouncement(db, announcement, mode, writeOptions);
-    if (result.written) written += 1;
-    else skipped += 1;
+    try {
+      const result = await writeAnnouncement(db, announcement, mode, writeOptions);
+      if (result.written) written += 1;
+      else skipped += 1;
+    } catch (error) {
+      if (error?.code !== "PUSHED_AT_WRITE_FAILED") throw error;
+      stampFailure ??= error;
+    }
   }
 
   if (mode === "draft" && env.AUTO_ALERTS_SELFTEST === "1") {
@@ -92,7 +177,8 @@ export async function run({
   }
 
   // Announcements published from the dashboard are pushed after the GDACS work.
-  // A failure here is logged and never fails the run.
+  // Push failures are logged and never fail the run. A pushedAt write failure
+  // after retries fails the job after the dashboard step finishes.
   let dashboard = { checked: 0, pushed: 0, failed: 0 };
   try {
     dashboard = await pushDashboardAnnouncements(db, {
@@ -101,11 +187,15 @@ export async function run({
       messaging,
       log,
       serverTimestamp,
+      sleep,
+      sentIds,
     });
   } catch (error) {
     log(`dashboard-push failed: ${error.message}`);
+    if (error?.code === "PUSHED_AT_WRITE_FAILED") stampFailure ??= error;
   }
 
+  if (stampFailure) throw stampFailure;
   return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped, dashboard };
 }
 

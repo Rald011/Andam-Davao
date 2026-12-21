@@ -165,6 +165,39 @@ test("a failed send leaves pushedAt unset and logs the failure", async () => {
   assert.ok(opts.logs.includes("dashboard-push: checked=1 pushed=0 failed=1"));
 });
 
+test("a failed pushedAt stamp retries without resending the dashboard push", async () => {
+  const db = fakeDb({ "dash-1": doc() });
+  const baseCollection = db.collection.bind(db);
+  let stampAttempts = 0;
+  db.collection = (name) => {
+    const collection = baseCollection(name);
+    const baseDoc = collection.doc.bind(collection);
+    collection.doc = (id) => {
+      const ref = baseDoc(id);
+      const baseSet = ref.set.bind(ref);
+      ref.set = async (data, options) => {
+        if (data && Object.hasOwn(data, "pushedAt")) {
+          stampAttempts += 1;
+          if (stampAttempts === 1) throw new Error("stamp down");
+        }
+        return baseSet(data, options);
+      };
+      return ref;
+    };
+    return collection;
+  };
+  const sleeps = [];
+  const opts = options({ sleep: async (ms) => sleeps.push(ms) });
+
+  const summary = await pushDashboardAnnouncements(db, opts);
+
+  assert.deepEqual(summary, { checked: 1, pushed: 1, failed: 0 });
+  assert.equal(opts.messaging.sent.length, 1);
+  assert.equal(stampAttempts, 2);
+  assert.equal(sleeps.length, 1);
+  assert.equal(db.docs.get("dash-1").pushedAt, "pushed-at");
+});
+
 test("skips the step when the push topic is unset", async () => {
   const db = fakeDb({ "dash-1": doc() });
   const opts = options({ env: {} });
