@@ -19,6 +19,22 @@ function fakeDb() {
         };
       }
       return {
+        where(field, op, value) {
+          assert.equal(op, "==");
+          return {
+            async get() {
+              const matched = [...docs.entries()].filter(
+                ([, data]) => data[field] === value,
+              );
+              return {
+                docs: matched.map(([id, data]) => ({
+                  id,
+                  data: () => structuredClone(data),
+                })),
+              };
+            },
+          };
+        },
         doc(id) {
           return {
             async get() {
@@ -217,4 +233,48 @@ test("run rejects and writes nothing when every GDACS fetch attempt fails", asyn
 
   assert.equal(calls, 4);
   assert.equal(connects, 0);
+});
+
+test("a repeated run does not push the same alert twice", async () => {
+  const db = fakeDb();
+  const sent = [];
+  const now = new Date("2026-12-09T00:00:00Z");
+  const fetchImpl = async () => ({
+    ok: true,
+    text: async () => synthetic.orangePhilippinesEarthquake,
+  });
+  const connect = () => ({ db, serverTimestamp: () => now });
+  const messaging = {
+    async send(message) {
+      sent.push(structuredClone(message));
+    },
+  };
+  const env = {
+    AUTO_ALERTS_MODE: "publish",
+    AUTO_ALERTS_PUSH_TOPIC: "alerts",
+  };
+
+  const first = await run({
+    env,
+    fetchImpl,
+    connect,
+    messaging,
+    now,
+    log: () => {},
+  });
+  const second = await run({
+    env,
+    fetchImpl,
+    connect,
+    messaging,
+    now,
+    log: () => {},
+  });
+
+  assert.equal(first.written, 1);
+  assert.equal(second.written, 0);
+  assert.equal(second.skipped, 1);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].data.announcementId, "gdacs-EQ-9101");
+  assert.deepEqual(db.docs.get("gdacs-EQ-9101").pushedAt, now);
 });
