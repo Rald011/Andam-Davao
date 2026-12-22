@@ -112,7 +112,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
     )
 
     val davaoFilteredCenters = remember(centersState.items, searchQuery, selectedBarangay) {
-        CenterLogic.filter(centersState.items, searchQuery)
+        CenterLogic.filter(centersState.items, searchQuery, barangayFilter = selectedBarangay)
     }
 
     val barangayOptions = remember(allBarangay) { listOf(allBarangay) + LocationUtils.davaoBarangays }
@@ -215,7 +215,6 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                     selected = selectedBarangay == bgy,
                                     onClick = {
                                         selectedBarangay = bgy
-                                        searchQuery = if (bgy == allBarangay) "" else bgy
                                         showBarangaySelector = false
                                     },
                                     label = {

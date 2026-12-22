@@ -7,7 +7,8 @@ object CenterLogic {
     fun filter(
         centers: List<EvacuationCenter>,
         query: String,
-        statusFilter: String = "All"
+        statusFilter: String = "All",
+        barangayFilter: String = "All"
     ): List<EvacuationCenter> {
         val q = query.trim()
         return centers.filter { center ->
@@ -17,7 +18,9 @@ object CenterLogic {
                     center.district.contains(q, ignoreCase = true)
             val matchesStatus = statusFilter.equals("All", ignoreCase = true) ||
                     center.status.equals(statusFilter, ignoreCase = true)
-            matchesSearch && matchesStatus
+            val matchesBarangay = barangayFilter.equals("All", ignoreCase = true) ||
+                    center.barangay.equals(barangayFilter, ignoreCase = true)
+            matchesSearch && matchesStatus && matchesBarangay
         }
     }
 
