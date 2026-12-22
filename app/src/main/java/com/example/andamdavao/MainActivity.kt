@@ -45,7 +45,8 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermissionIfNeeded()
 
         setContent {
-            AndamDavaoTheme {
+            val themeMode by appViewModel.themeMode.collectAsState()
+            AndamDavaoTheme(themeMode = themeMode) {
                 // rememberSaveable so rotation does not send the user back to the splash screen.
                 var currentScreen by rememberSaveable { mutableStateOf(Screen.Splash) }
                 var splashComplete by rememberSaveable { mutableStateOf(false) }
