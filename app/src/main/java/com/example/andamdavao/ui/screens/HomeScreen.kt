@@ -250,6 +250,7 @@ fun HomeScreen(
                     QuickActionCard(
                         title = stringResource(R.string.home_quick_action_hotlines),
                         icon = Icons.Default.Phone,
+                        tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -434,7 +435,8 @@ fun QuickActionCard(
     title: String,
     icon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Card(
         onClick = onClick,
@@ -454,13 +456,13 @@ fun QuickActionCard(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = tint,
                 modifier = Modifier.size(32.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = title,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = tint,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
