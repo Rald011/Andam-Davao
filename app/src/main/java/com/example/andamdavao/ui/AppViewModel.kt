@@ -2,9 +2,11 @@ package com.example.andamdavao.ui
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.UiModeManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -729,6 +731,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (_themeMode.value == mode) return
         _themeMode.value = mode
         cache.saveThemeMode(mode)
+        applyApplicationNightMode(mode)
+    }
+
+    private fun applyApplicationNightMode(mode: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val manager = getApplication<Application>().getSystemService(UiModeManager::class.java) ?: return
+        manager.setApplicationNightMode(
+            when (mode) {
+                ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+                ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+                ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+            }
+        )
     }
 
     fun clearAccountMessage() {
