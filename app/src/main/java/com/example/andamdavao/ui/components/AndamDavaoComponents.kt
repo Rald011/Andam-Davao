@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -41,11 +42,14 @@ fun LauncherLogoIcon(
     modifier: Modifier = Modifier,
     contentDescription: String? = null
 ) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Box(
         modifier = modifier.clip(RoundedCornerShape(24))
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_launcher_background),
+            painter = painterResource(
+                if (isDark) R.drawable.ic_logo_background_dark else R.drawable.ic_launcher_background
+            ),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -53,7 +57,9 @@ fun LauncherLogoIcon(
                 .scale(1.5f)
         )
         Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
+            painter = painterResource(
+                if (isDark) R.drawable.ic_logo_foreground_dark else R.drawable.ic_launcher_foreground
+            ),
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
             modifier = Modifier
