@@ -132,13 +132,6 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
             onCenterClick = { selectedCenterId = it }
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.background)
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
