@@ -90,7 +90,7 @@ fun SignInScreen(
     val view = LocalView.current
     val isInEditMode = view.isInEditMode
     val lightSystemBars = !LocalIsDarkTheme.current
-    DisposableEffect(view) {
+    DisposableEffect(view, lightSystemBars) {
         val activity = if (isInEditMode) null else view.context.findActivity()
         if (activity == null) {
             onDispose { }
