@@ -78,35 +78,35 @@ fun SettingsScreen(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = TextPrimaryNavy,
-        unfocusedTextColor = TextPrimaryNavy,
-        disabledTextColor = TextPrimaryNavy,
-        focusedContainerColor = SurfaceWhite,
-        unfocusedContainerColor = SurfaceWhite,
-        disabledContainerColor = LightGrayBackground,
-        focusedBorderColor = PrimaryNavy,
-        unfocusedBorderColor = TextPrimaryNavy,
-        disabledBorderColor = DividerGray,
-        focusedLabelColor = TextPrimaryNavy,
-        unfocusedLabelColor = TextPrimaryNavy,
-        disabledLabelColor = TextPrimaryNavy,
-        focusedPlaceholderColor = TextPrimaryNavy,
-        unfocusedPlaceholderColor = TextPrimaryNavy,
-        cursorColor = PrimaryNavy
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        disabledTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedContainerColor = MaterialTheme.colorScheme.surface,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+        disabledContainerColor = MaterialTheme.colorScheme.background,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.onSurface,
+        disabledBorderColor = MaterialTheme.colorScheme.outline,
+        focusedLabelColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
+        disabledLabelColor = MaterialTheme.colorScheme.onSurface,
+        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurface,
+        cursorColor = MaterialTheme.colorScheme.primary
     )
 
     val dialogButtonColors = ButtonDefaults.textButtonColors(
-        contentColor = PrimaryNavy,
-        disabledContentColor = TextSecondary
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -120,14 +120,15 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_back),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.settings_title),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
+                    lineHeight = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -141,7 +142,7 @@ fun SettingsScreen(
             item {
                 SettingsCard {
                     SettingsSectionTitle(stringResource(R.string.settings_section_account))
-                    HorizontalDivider(color = DividerGray)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     if (signedIn != null) {
                         SettingsRow(
                             title = stringResource(R.string.settings_rename),
@@ -154,7 +155,7 @@ fun SettingsScreen(
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = DividerGray
+                            color = MaterialTheme.colorScheme.outline
                         )
                         SettingsRow(
                             title = stringResource(R.string.settings_change_password),
@@ -169,7 +170,7 @@ fun SettingsScreen(
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = DividerGray
+                            color = MaterialTheme.colorScheme.outline
                         )
                         SettingsRow(
                             title = stringResource(R.string.settings_delete_account),
@@ -187,18 +188,20 @@ fun SettingsScreen(
                     } else {
                         Text(
                             text = stringResource(R.string.settings_sign_in_prompt),
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp,
+                            lineHeight = 18.sp,
                             modifier = Modifier.padding(16.dp)
                         )
                     }
                     if (accountMessage != null && !deleteRequiresPassword &&
                         !showRenameDialog && !showPasswordDialog) {
-                        HorizontalDivider(color = DividerGray)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                         Text(
                             text = accountMessage.orEmpty(),
                             color = if (accountMessageIsError) CrimsonRed else StatusVerifiedGreen,
                             fontSize = 12.sp,
+                            lineHeight = 16.sp,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                         )
                     }
@@ -208,7 +211,7 @@ fun SettingsScreen(
             item {
                 SettingsCard {
                     SettingsSectionTitle(stringResource(R.string.settings_section_data))
-                    HorizontalDivider(color = DividerGray)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     SettingsRow(
                         title = stringResource(R.string.settings_clear_cached_data),
                         icon = Icons.Default.DeleteSweep,
@@ -219,12 +222,13 @@ fun SettingsScreen(
                             text = stringResource(R.string.settings_cache_cleared),
                             color = StatusVerifiedGreen,
                             fontSize = 12.sp,
+                            lineHeight = 16.sp,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                         )
                     }
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        color = DividerGray
+                        color = MaterialTheme.colorScheme.outline
                     )
                     SettingsRow(
                         title = stringResource(R.string.privacy_policy),
@@ -237,8 +241,9 @@ fun SettingsScreen(
             item {
                 Text(
                     text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
+                    lineHeight = 16.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -292,7 +297,8 @@ fun SettingsScreen(
                         Text(
                             text = authMessage.orEmpty(),
                             color = CrimsonRed,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -366,7 +372,8 @@ fun SettingsScreen(
                         Text(
                             text = accountMessage.orEmpty(),
                             color = if (accountMessageIsError) CrimsonRed else StatusVerifiedGreen,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
@@ -379,7 +386,7 @@ fun SettingsScreen(
                 ) {
                     if (accountActionInProgress) {
                         CircularProgressIndicator(
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.primary,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(18.dp)
                         )
@@ -446,7 +453,8 @@ fun SettingsScreen(
                         Text(
                             text = accountMessage.orEmpty(),
                             color = if (accountMessageIsError) CrimsonRed else StatusVerifiedGreen,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
@@ -464,7 +472,7 @@ fun SettingsScreen(
                 ) {
                     if (accountActionInProgress) {
                         CircularProgressIndicator(
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.primary,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(18.dp)
                         )
@@ -536,16 +544,16 @@ private fun AndamAlertDialog(
         text = text,
         confirmButton = confirmButton,
         dismissButton = dismissButton,
-        containerColor = SurfaceWhite,
-        titleContentColor = PrimaryNavy,
-        textContentColor = PrimaryNavy
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface
     )
 }
 
 @Composable
 private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
@@ -558,8 +566,9 @@ private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
 private fun SettingsSectionTitle(title: String) {
     Text(
         text = title,
-        color = PrimaryNavy,
+        color = MaterialTheme.colorScheme.onSurface,
         fontSize = 13.sp,
+        lineHeight = 18.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 16.dp, top = 14.dp, bottom = 10.dp)
     )
@@ -570,8 +579,8 @@ private fun SettingsRow(
     title: String,
     icon: ImageVector,
     onClick: () -> Unit,
-    tint: Color = PrimaryNavy,
-    textColor: Color = TextPrimaryNavy
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    textColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Row(
         modifier = Modifier
@@ -593,6 +602,7 @@ private fun SettingsRow(
                 text = title,
                 color = textColor,
                 fontSize = 15.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -600,7 +610,7 @@ private fun SettingsRow(
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = stringResource(R.string.action_open),
-            tint = TextSecondary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -639,7 +649,7 @@ private fun AccountPasswordField(
                     } else {
                         stringResource(R.string.action_show_password)
                     },
-                    tint = TextSecondary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
