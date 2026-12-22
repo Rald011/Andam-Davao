@@ -84,6 +84,15 @@ fun EvacuationDirectoryScreen(
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val filteredCenters = CenterLogic.filter(centersState.items, searchQuery, selectedFilter)
 
+    // Fade the center list in once when it first composes. The target never
+    // changes, so scrolling does not replay the animation, and an alpha layer
+    // does not delay taps.
+    val centerListEnterAlpha by animateFloatAsState(
+        targetValue = 1f,
+        initialValue = 0f,
+        animationSpec = tween(durationMillis = 200)
+    )
+
     // Distance and nearest-first sorting need location. No-op if permission is not granted.
     LaunchedEffect(hasLocationPermission) {
         if (hasLocationPermission) viewModel.refreshLocation()
@@ -211,7 +220,7 @@ fun EvacuationDirectoryScreen(
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().alpha(centerListEnterAlpha),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

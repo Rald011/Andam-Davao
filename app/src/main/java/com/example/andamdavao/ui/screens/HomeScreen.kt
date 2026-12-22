@@ -80,10 +80,20 @@ fun HomeScreen(
     // One blue for the map, centers and guides icons (text keeps the default tint).
     val quickActionIconColor = RoyalBlue
 
+    // Fade the home content in once when it first composes. The target never
+    // changes, so scrolling does not replay the animation, and an alpha layer
+    // does not delay taps.
+    val homeEnterAlpha by animateFloatAsState(
+        targetValue = 1f,
+        initialValue = 0f,
+        animationSpec = tween(durationMillis = 200)
+    )
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .alpha(homeEnterAlpha),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
