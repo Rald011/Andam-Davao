@@ -120,7 +120,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         OsmMapView(
             modifier = Modifier.fillMaxSize(),
@@ -144,26 +144,32 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.map_search_placeholder), fontSize = 13.sp) },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.map_search_placeholder),
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = stringResource(R.string.action_search),
-                            tint = TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     shape = RoundedCornerShape(24.dp),
-                    textStyle = TextStyle(color = TextPrimaryNavy),
+                    textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = SurfaceWhite,
-                        unfocusedContainerColor = SurfaceWhite,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         focusedBorderColor = RoyalBlue,
                         unfocusedBorderColor = Color.Transparent,
-                        focusedTextColor = TextPrimaryNavy,
-                        unfocusedTextColor = TextPrimaryNavy,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                         cursorColor = RoyalBlue,
-                        focusedPlaceholderColor = TextSecondary,
-                        unfocusedPlaceholderColor = TextSecondary
+                        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
                     modifier = Modifier.weight(1f)
                 )
@@ -171,7 +177,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                 Spacer(modifier = Modifier.width(10.dp))
 
                 Surface(
-                    color = SurfaceWhite,
+                    color = MaterialTheme.colorScheme.surface,
                     shape = CircleShape,
                     shadowElevation = 4.dp,
                     modifier = Modifier.size(48.dp)
@@ -180,7 +186,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         Icon(
                             imageVector = Icons.Default.FilterList,
                             contentDescription = stringResource(R.string.map_barangay_filter),
-                            tint = PrimaryNavy
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -189,7 +195,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
             if (showBarangaySelector) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(12.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -197,8 +203,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = stringResource(R.string.map_barangay_selection_title),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 12.sp,
+                            lineHeight = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -211,7 +218,13 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                         searchQuery = if (bgy == allBarangay) "" else bgy
                                         showBarangaySelector = false
                                     },
-                                    label = { Text(bgy, fontSize = 11.sp) },
+                                    label = {
+                                        Text(
+                                            bgy,
+                                            fontSize = 11.sp,
+                                            lineHeight = 15.sp
+                                        )
+                                    },
                                     shape = RoundedCornerShape(12.dp)
                                 )
                             }
@@ -232,7 +245,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
 
         if (isLegendExpanded) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite.copy(alpha = 0.95f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)),
                 shape = RoundedCornerShape(12.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                 modifier = Modifier
@@ -248,8 +261,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     ) {
                         Text(
                             text = stringResource(R.string.map_legend_title),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 12.sp,
+                            lineHeight = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         IconButton(
@@ -259,7 +273,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.map_legend_close),
-                                tint = TextSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -283,7 +297,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
         ) {
             if (!isLegendExpanded) {
                 Surface(
-                    color = SurfaceWhite,
+                    color = MaterialTheme.colorScheme.surface,
                     shape = CircleShape,
                     shadowElevation = 4.dp,
                     modifier = Modifier.size(48.dp)
@@ -292,14 +306,14 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         Icon(
                             imageVector = Icons.Default.LegendToggle,
                             contentDescription = stringResource(R.string.map_legend),
-                            tint = PrimaryNavy
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             }
 
             Surface(
-                color = SurfaceWhite,
+                color = MaterialTheme.colorScheme.surface,
                 shape = CircleShape,
                 shadowElevation = 4.dp,
                 modifier = Modifier.size(48.dp)
@@ -320,7 +334,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                     Icon(
                         imageVector = if (hasLocationPermission) Icons.Default.MyLocation else Icons.Default.LocationOff,
                         contentDescription = stringResource(R.string.map_my_location),
-                        tint = if (hasLocationPermission) RoyalBlue else TextSecondary
+                        tint = if (hasLocationPermission) RoyalBlue else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -328,7 +342,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
 
         selectedCenter?.let { center ->
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
                 modifier = Modifier
@@ -344,8 +358,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = center.centerName,
-                                color = PrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 16.sp,
+                                lineHeight = 22.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -357,8 +372,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                         stringResource(R.string.center_distance_away, it)
                                     } ?: stringResource(R.string.center_distance_unknown)
                                 ),
-                                color = TextSecondary,
-                                fontSize = 12.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
                             )
                         }
 
@@ -375,7 +391,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                     } else {
                                         stringResource(R.string.action_add_to_favorites)
                                     },
-                                    tint = if (center.id in favorites) CrimsonRed else TextSecondary
+                                    tint = if (center.id in favorites) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             EvacuationStatusBadge(statusText = center.status)
@@ -386,8 +402,9 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
 
                     Text(
                         text = stringResource(R.string.center_verified_at_by, center.verifiedAt, center.verifiedBy),
-                        color = TextSecondary,
-                        fontSize = 11.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -401,7 +418,10 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                 label = center.centerName
                             )
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -411,14 +431,15 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                             Icon(
                                 imageVector = Icons.Default.Navigation,
                                 contentDescription = null,
-                                tint = SurfaceWhite,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.action_get_directions),
-                                color = SurfaceWhite,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontSize = 13.sp,
+                                lineHeight = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -444,8 +465,9 @@ fun MapLegendItem(color: Color, label: String) {
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = label,
-            color = TextPrimaryNavy,
-            fontSize = 11.sp
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 11.sp,
+            lineHeight = 15.sp
         )
     }
 }
