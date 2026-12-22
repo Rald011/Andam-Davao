@@ -1,7 +1,10 @@
 package com.example.andamdavao.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -14,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
 import com.example.andamdavao.ui.components.WeatherCard
+import com.example.andamdavao.ui.components.pressScale
 import com.example.andamdavao.ui.theme.*
 
 @Composable
@@ -77,10 +82,16 @@ fun HomeScreen(
     // One blue for the map, centers and guides icons (text keeps the default tint).
     val quickActionIconColor = RoyalBlue
 
+    // Fade the home content in once when it first composes. LaunchedEffect runs
+    // the alpha animation a single time, and an alpha layer does not delay taps.
+    val enterAlpha = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { enterAlpha.animateTo(1f, tween(200)) }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .alpha(enterAlpha.value),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
@@ -445,12 +456,14 @@ fun QuickActionCard(
     tint: Color = MaterialTheme.colorScheme.onSurface,
     iconTint: Color = tint
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
+        interactionSource = interactionSource,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        modifier = modifier
+        modifier = modifier.pressScale(interactionSource)
     ) {
         Column(
             modifier = Modifier
