@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,6 +64,13 @@ fun HomeScreen(
     val primaryAlert = remember(activeAnnouncements) {
         activeAnnouncements.firstOrNull { it.severity.trim().let { s -> s.equals("Urgent", ignoreCase = true) || s.equals("Emergency", ignoreCase = true) } }
     }
+    val urgentAlerts = remember(activeAnnouncements) {
+        activeAnnouncements.filter {
+            it.severity.trim().let { s -> s.equals("Urgent", ignoreCase = true) || s.equals("Emergency", ignoreCase = true) }
+        }
+    }
+    // Alerts beyond the primary one shown on the urgent card.
+    val moreAlertsCount = urgentAlerts.size - 1
 
     val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)
 
@@ -193,6 +201,21 @@ fun HomeScreen(
                                     lineHeight = 16.sp,
                                     maxLines = 2
                                 )
+                                if (moreAlertsCount > 0) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = LocalContext.current.resources.getQuantityString(
+                                            R.plurals.home_more_alerts,
+                                            moreAlertsCount,
+                                            moreAlertsCount
+                                        ),
+                                        color = CrimsonRed,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.clickable { onNavigateToAlerts() }
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(

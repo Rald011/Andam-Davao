@@ -134,6 +134,10 @@
     <string name="home_quick_action_guides">Preparedness\nGuide</string>
     <string name="home_latest_updates">Latest Updates</string>
     <string name="home_see_all">See All -></string>
+    <plurals name="home_more_alerts">
+        <item quantity="one">1 more alert</item>
+        <item quantity="other">%1$d more alerts</item>
+    </plurals>
 
     <!-- Evacuation centers -->
     <string name="directory_title">Evacuation Centers</string>
