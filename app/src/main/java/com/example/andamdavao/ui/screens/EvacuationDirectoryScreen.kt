@@ -56,10 +56,10 @@ fun EvacuationDirectoryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -69,14 +69,15 @@ fun EvacuationDirectoryScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
-                            tint = PrimaryNavy
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.directory_title),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 20.sp,
+                        lineHeight = 27.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -86,18 +87,24 @@ fun EvacuationDirectoryScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.directory_search_placeholder), fontSize = 13.sp) },
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.directory_search_placeholder),
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = stringResource(R.string.action_search),
-                            tint = TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = LightGrayBackground,
-                        unfocusedContainerColor = LightGrayBackground,
+                        focusedContainerColor = MaterialTheme.colorScheme.background,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
                         focusedBorderColor = RoyalBlue,
                         unfocusedBorderColor = Color.Transparent
                     ),
@@ -117,14 +124,15 @@ fun EvacuationDirectoryScreen(
                                 Text(
                                     text = label,
                                     fontSize = 13.sp,
+                                    lineHeight = 18.sp,
                                     fontWeight = if (selectedFilter == key) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = PrimaryNavy,
-                                selectedLabelColor = SurfaceWhite,
-                                containerColor = IceBlue,
-                                labelColor = PrimaryNavy
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                labelColor = MaterialTheme.colorScheme.onSurface
                             ),
                             shape = RoundedCornerShape(16.dp)
                         )
@@ -147,15 +155,16 @@ fun EvacuationDirectoryScreen(
             if (centersState.isLoading && centersState.isEmpty) {
                 item {
                     Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = PrimaryNavy)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 }
             } else if (filteredCenters.isEmpty() && !centersState.hasError) {
                 item {
                     Text(
                         text = stringResource(R.string.directory_no_matches),
-                        color = TextSecondary,
-                        fontSize = 13.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
                     )
                 }
             }
@@ -181,7 +190,7 @@ fun CenterListItem(
 ) {
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
@@ -195,15 +204,17 @@ fun CenterListItem(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = center.centerName,
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
+                        lineHeight = 22.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${center.barangay} • ${center.district}",
-                        color = TextSecondary,
-                        fontSize = 12.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
                     )
                 }
 
@@ -220,7 +231,7 @@ fun CenterListItem(
                             } else {
                                 stringResource(R.string.action_add_to_favorites)
                             },
-                            tint = if (isFavorite) CrimsonRed else TextSecondary
+                            tint = if (isFavorite) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     EvacuationStatusBadge(statusText = center.status)
@@ -242,8 +253,9 @@ fun CenterListItem(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.center_capacity_occupancy, center.capacity, center.currentOccupancy),
-                    color = TextPrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 12.sp,
+                    lineHeight = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -268,8 +280,9 @@ fun CenterListItem(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.center_verified_at, center.verifiedAt),
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
+                        lineHeight = 15.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -282,6 +295,7 @@ fun CenterListItem(
                         } ?: stringResource(R.string.center_distance_unknown),
                         color = RoyalBlue,
                         fontSize = 12.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
