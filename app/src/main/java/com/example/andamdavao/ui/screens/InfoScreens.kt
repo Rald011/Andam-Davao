@@ -3,7 +3,6 @@ package com.example.andamdavao.ui.screens
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -18,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.R
+import com.example.andamdavao.ui.components.LauncherLogoIcon
 import com.example.andamdavao.utils.findActivity
 
 // TODO: replace with the real support address before release.
@@ -146,10 +145,9 @@ fun AboutScreen(
         ) {
             InfoCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_andam_logo),
-                        contentDescription = stringResource(R.string.logo_content_description),
-                        modifier = Modifier.size(56.dp)
+                    LauncherLogoIcon(
+                        modifier = Modifier.size(56.dp),
+                        contentDescription = stringResource(R.string.logo_content_description)
                     )
                     Spacer(Modifier.width(16.dp))
                     Column {

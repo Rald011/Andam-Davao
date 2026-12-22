@@ -19,9 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,6 +37,33 @@ import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 @Composable
+fun LauncherLogoIcon(
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null
+) {
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(24))
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .scale(1.5f)
+        )
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .scale(1.5f)
+        )
+    }
+}
+
+@Composable
 fun AndamShieldLogo(
     modifier: Modifier = Modifier,
     showTagline: Boolean = true
@@ -43,10 +72,9 @@ fun AndamShieldLogo(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_andam_logo),
-            contentDescription = stringResource(R.string.logo_content_description),
-            modifier = Modifier.size(120.dp)
+        LauncherLogoIcon(
+            modifier = Modifier.size(120.dp),
+            contentDescription = stringResource(R.string.logo_content_description)
         )
 
         Spacer(modifier = Modifier.height(12.dp))

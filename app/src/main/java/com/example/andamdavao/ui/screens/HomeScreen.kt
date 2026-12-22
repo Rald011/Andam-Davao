@@ -1,6 +1,5 @@
 package com.example.andamdavao.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.R
 import com.example.andamdavao.data.model.PublicAnnouncement
+import com.example.andamdavao.ui.components.LauncherLogoIcon
 import com.example.andamdavao.utils.TimeUtils
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -88,10 +87,9 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_andam_logo),
-                            contentDescription = stringResource(R.string.logo_content_description),
-                            modifier = Modifier.size(44.dp)
+                        LauncherLogoIcon(
+                            modifier = Modifier.size(44.dp),
+                            contentDescription = stringResource(R.string.logo_content_description)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
