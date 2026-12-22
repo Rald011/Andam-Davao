@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,6 +25,7 @@ import com.example.andamdavao.data.model.WeatherState
 import com.example.andamdavao.ui.theme.*
 import com.example.andamdavao.utils.ForecastParser
 import com.example.andamdavao.utils.TimeUtils
+import kotlin.math.roundToInt
 
 /** Tells the user when they are looking at saved, sample or missing data. Hidden when all is well. */
 @Composable
