@@ -2,6 +2,11 @@ package com.example.andamdavao.ui.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,6 +32,15 @@ private const val SUB_SETTINGS = "settings"
 private const val SUB_PRIVACY = "privacy"
 private const val SUB_ABOUT = "about"
 private const val SUB_HELP = "help"
+
+// What the content Box currently shows. AnimatedContent fades between values of
+// this key, so the outgoing screen is rendered from a snapshot that cannot change mid-fade.
+private data class ScreenKey(
+    val centerId: String?,
+    val announcementId: String?,
+    val subScreen: String?,
+    val tab: NavTab
+)
 
 @Composable
 fun MainScreen(
@@ -71,6 +85,12 @@ fun MainScreen(
     val selectedAnnouncement = selectedAnnouncementId?.let { id ->
         announcementsState.items.firstOrNull { it.id == id }
     }
+    val screenKey = ScreenKey(
+        centerId = selectedCenter?.id,
+        announcementId = selectedAnnouncement?.id,
+        subScreen = subScreen,
+        tab = currentTab
+    )
     val activeAlertCount = announcementsState.items.count {
         !it.isHistory && !TimeUtils.isExpired(it.expiresAt)
     }
@@ -108,110 +128,123 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when {
-                selectedCenter != null -> {
-                    EvacuationCenterDetailScreen(
-                        center = selectedCenter,
-                        isFavorite = selectedCenter.id in favorites,
-                        onToggleFavorite = { viewModel.toggleFavorite(selectedCenter.id) },
-                        onBackClicked = { selectedCenterId = null }
-                    )
+            AnimatedContent(
+                targetState = screenKey,
+                transitionSpec = {
+                    fadeIn(tween(200)) togetherWith fadeOut(tween(200))
+                },
+                modifier = Modifier.fillMaxSize(),
+                label = "screen"
+            ) { key ->
+                val selectedCenter = key.centerId?.let { id -> centersState.items.firstOrNull { it.id == id } }
+                val selectedAnnouncement = key.announcementId?.let { id ->
+                    announcementsState.items.firstOrNull { it.id == id }
                 }
+                when {
+                    selectedCenter != null -> {
+                        EvacuationCenterDetailScreen(
+                            center = selectedCenter,
+                            isFavorite = selectedCenter.id in favorites,
+                            onToggleFavorite = { viewModel.toggleFavorite(selectedCenter.id) },
+                            onBackClicked = { selectedCenterId = null }
+                        )
+                    }
 
-                selectedAnnouncement != null -> {
-                    AlertDetailScreen(
-                        announcement = selectedAnnouncement,
-                        onBackClicked = { selectedAnnouncementId = null }
-                    )
-                }
+                    selectedAnnouncement != null -> {
+                        AlertDetailScreen(
+                            announcement = selectedAnnouncement,
+                            onBackClicked = { selectedAnnouncementId = null }
+                        )
+                    }
 
-                subScreen == SUB_DIRECTORY -> {
-                    EvacuationDirectoryScreen(
-                        initialQuery = directoryQuery,
-                        onCenterSelected = { center -> selectedCenterId = center.id },
-                        onBackClicked = { subScreen = null },
-                        viewModel = viewModel
-                    )
-                }
-
-                subScreen == SUB_FAVORITES -> {
-                    FavoritesScreen(
-                        onCenterSelected = { center -> selectedCenterId = center.id },
-                        onBackClicked = { subScreen = null },
-                        viewModel = viewModel
-                    )
-                }
-
-                subScreen == SUB_EMERGENCY_CONTACTS -> {
-                    EmergencyContactsScreen(onBackClicked = { subScreen = null })
-                }
-
-                subScreen == SUB_NOTIFICATION_SETTINGS -> {
-                    NotificationSettingsScreen(
-                        onBackClicked = { subScreen = null }
-                    )
-                }
-
-subScreen == SUB_ABOUT -> {
-    AboutScreen(
-        onBackClicked = { subScreen = null },
-        onPrivacyClicked = { subScreen = SUB_PRIVACY }
-    )
-}
-
-subScreen == SUB_HELP -> {
-    HelpSupportScreen(onBackClicked = { subScreen = null })
-}
-
-                subScreen == SUB_SETTINGS -> {
-                    SettingsScreen(
-                        onBackClicked = { subScreen = null },
-                        onPrivacyClicked = { subScreen = SUB_PRIVACY },
-                        viewModel = viewModel
-                    )
-                }
-
-                subScreen == SUB_PRIVACY -> {
-                    PrivacyScreen(onBackClicked = { subScreen = SUB_SETTINGS })
-                }
-
-                subScreen == SUB_HOTLINES -> HotlinesScreen(onBackClicked = { subScreen = null })
-
-                subScreen == SUB_GUIDES -> GuidesScreen(onBackClicked = { subScreen = null })
-
-                else -> {
-                    when (currentTab) {
-                        NavTab.Home -> HomeScreen(
-                            onNavigateToMap = { currentTabRoute = NavTab.Map.route },
-                            onNavigateToCenters = { query ->
-                                directoryQuery = query
-                                subScreen = SUB_DIRECTORY
-                            },
-                            onNavigateToHotlines = { subScreen = SUB_HOTLINES },
-                            onNavigateToGuides = { subScreen = SUB_GUIDES },
-                            onNavigateToAlerts = { currentTabRoute = NavTab.Alerts.route },
-                            onAnnouncementSelected = { selectedAnnouncementId = it.id },
+                    key.subScreen == SUB_DIRECTORY -> {
+                        EvacuationDirectoryScreen(
+                            initialQuery = directoryQuery,
+                            onCenterSelected = { center -> selectedCenterId = center.id },
+                            onBackClicked = { subScreen = null },
                             viewModel = viewModel
                         )
+                    }
 
-                        NavTab.Map -> MapScreen(viewModel = viewModel)
-
-                        NavTab.Alerts -> AlertsScreen(
-                            onAnnouncementSelected = { selectedAnnouncementId = it.id },
+                    key.subScreen == SUB_FAVORITES -> {
+                        FavoritesScreen(
+                            onCenterSelected = { center -> selectedCenterId = center.id },
+                            onBackClicked = { subScreen = null },
                             viewModel = viewModel
                         )
+                    }
 
-                        NavTab.More -> MoreScreen(
-                            onHotlinesClicked = { subScreen = SUB_HOTLINES },
-                            onGuidesClicked = { subScreen = SUB_GUIDES },
-                            onFavoritesClicked = { subScreen = SUB_FAVORITES },
-                            onEmergencyContactsClicked = { subScreen = SUB_EMERGENCY_CONTACTS },
-                            onNotificationSettingsClicked = { subScreen = SUB_NOTIFICATION_SETTINGS },
-                            onSettingsClicked = { subScreen = SUB_SETTINGS },
-                            onAboutClicked = { subScreen = SUB_ABOUT },
-                            onHelpClicked = { subScreen = SUB_HELP },
+                    key.subScreen == SUB_EMERGENCY_CONTACTS -> {
+                        EmergencyContactsScreen(onBackClicked = { subScreen = null })
+                    }
+
+                    key.subScreen == SUB_NOTIFICATION_SETTINGS -> {
+                        NotificationSettingsScreen(
+                            onBackClicked = { subScreen = null }
+                        )
+                    }
+
+                    key.subScreen == SUB_ABOUT -> {
+                        AboutScreen(
+                            onBackClicked = { subScreen = null },
+                            onPrivacyClicked = { subScreen = SUB_PRIVACY }
+                        )
+                    }
+
+                    key.subScreen == SUB_HELP -> {
+                        HelpSupportScreen(onBackClicked = { subScreen = null })
+                    }
+
+                    key.subScreen == SUB_SETTINGS -> {
+                        SettingsScreen(
+                            onBackClicked = { subScreen = null },
+                            onPrivacyClicked = { subScreen = SUB_PRIVACY },
                             viewModel = viewModel
                         )
+                    }
+
+                    key.subScreen == SUB_PRIVACY -> {
+                        PrivacyScreen(onBackClicked = { subScreen = SUB_SETTINGS })
+                    }
+
+                    key.subScreen == SUB_HOTLINES -> HotlinesScreen(onBackClicked = { subScreen = null })
+
+                    key.subScreen == SUB_GUIDES -> GuidesScreen(onBackClicked = { subScreen = null })
+
+                    else -> {
+                        when (key.tab) {
+                            NavTab.Home -> HomeScreen(
+                                onNavigateToMap = { currentTabRoute = NavTab.Map.route },
+                                onNavigateToCenters = { query ->
+                                    directoryQuery = query
+                                    subScreen = SUB_DIRECTORY
+                                },
+                                onNavigateToHotlines = { subScreen = SUB_HOTLINES },
+                                onNavigateToGuides = { subScreen = SUB_GUIDES },
+                                onNavigateToAlerts = { currentTabRoute = NavTab.Alerts.route },
+                                onAnnouncementSelected = { selectedAnnouncementId = it.id },
+                                viewModel = viewModel
+                            )
+
+                            NavTab.Map -> MapScreen(viewModel = viewModel)
+
+                            NavTab.Alerts -> AlertsScreen(
+                                onAnnouncementSelected = { selectedAnnouncementId = it.id },
+                                viewModel = viewModel
+                            )
+
+                            NavTab.More -> MoreScreen(
+                                onHotlinesClicked = { subScreen = SUB_HOTLINES },
+                                onGuidesClicked = { subScreen = SUB_GUIDES },
+                                onFavoritesClicked = { subScreen = SUB_FAVORITES },
+                                onEmergencyContactsClicked = { subScreen = SUB_EMERGENCY_CONTACTS },
+                                onNotificationSettingsClicked = { subScreen = SUB_NOTIFICATION_SETTINGS },
+                                onSettingsClicked = { subScreen = SUB_SETTINGS },
+                                onAboutClicked = { subScreen = SUB_ABOUT },
+                                onHelpClicked = { subScreen = SUB_HELP },
+                                viewModel = viewModel
+                            )
+                        }
                     }
                 }
             }
