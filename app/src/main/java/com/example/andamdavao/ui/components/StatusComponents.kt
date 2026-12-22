@@ -116,13 +116,15 @@ fun WeatherCard(
                 WeatherState.Loading -> Text(
                     text = stringResource(R.string.weather_loading),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
 
                 WeatherState.Unavailable -> Text(
                     text = stringResource(R.string.weather_unavailable),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
 
                 is WeatherState.Available -> {
@@ -132,6 +134,7 @@ fun WeatherCard(
                             text = stringResource(R.string.weather_summary, w.temperature.toInt(), w.condition),
                             color = if (alert) CrimsonRed else MaterialTheme.colorScheme.onSurface,
                             fontSize = 15.sp,
+                            lineHeight = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
                         val details = buildList {
@@ -139,7 +142,7 @@ fun WeatherCard(
                             w.humidity?.let { add(stringResource(R.string.weather_humidity, it)) }
                             w.rainProbability?.let { add(stringResource(R.string.weather_rain_chance, it)) }
                         }.joinToString("  |  ")
-                        Text(text = details, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
+                        Text(text = details, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 16.sp)
                         val ago = TimeUtils.formatAgo(w.fetchedAtMillis)
                         Text(
                             text = if (state.isStale) {
@@ -148,7 +151,8 @@ fun WeatherCard(
                                 stringResource(R.string.weather_updated, ago)
                             },
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
                         )
                     }
                 }
