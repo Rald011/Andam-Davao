@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +36,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
-import com.example.andamdavao.ui.components.ForecastCard
 import com.example.andamdavao.ui.components.WeatherCard
 import com.example.andamdavao.ui.theme.*
 
@@ -64,6 +64,13 @@ fun HomeScreen(
     val primaryAlert = remember(activeAnnouncements) {
         activeAnnouncements.firstOrNull { it.severity.trim().let { s -> s.equals("Urgent", ignoreCase = true) || s.equals("Emergency", ignoreCase = true) } }
     }
+    val urgentAlerts = remember(activeAnnouncements) {
+        activeAnnouncements.filter {
+            it.severity.trim().let { s -> s.equals("Urgent", ignoreCase = true) || s.equals("Emergency", ignoreCase = true) }
+        }
+    }
+    // Alerts beyond the primary one shown on the urgent card.
+    val moreAlertsCount = urgentAlerts.size - 1
 
     val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)
 
@@ -82,13 +89,13 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LauncherLogoIcon(
-                            modifier = Modifier.size(44.dp),
+                            modifier = Modifier.size(36.dp),
                             contentDescription = stringResource(R.string.logo_content_description)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -111,7 +118,10 @@ fun HomeScreen(
                     }
 
                     Box(contentAlignment = Alignment.TopEnd) {
-                        IconButton(onClick = onNavigateToAlerts) {
+                        IconButton(
+                            onClick = onNavigateToAlerts,
+                            modifier = Modifier.size(48.dp)
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.home_notifications_description),
@@ -132,6 +142,14 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        item {
+            DataStatusBanner(
+                state = announcementsState,
+                onRetry = { viewModel.refresh() },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+            )
         }
 
         primaryAlert?.let { alert ->
@@ -183,6 +201,21 @@ fun HomeScreen(
                                     lineHeight = 16.sp,
                                     maxLines = 2
                                 )
+                                if (moreAlertsCount > 0) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = pluralStringResource(
+                                            R.plurals.home_more_alerts,
+                                            moreAlertsCount,
+                                            moreAlertsCount
+                                        ),
+                                        color = CrimsonRed,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.clickable { onNavigateToAlerts() }
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
@@ -207,23 +240,61 @@ fun HomeScreen(
         }
 
         item {
-            DataStatusBanner(
-                state = announcementsState,
-                onRetry = { viewModel.refresh() },
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
-            )
-            WeatherCard(
-                state = weatherState,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-            )
-            ForecastCard(
-                state = forecastState,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-            )
+            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickActionCard(
+                        title = stringResource(R.string.home_quick_action_hotlines),
+                        icon = Icons.Default.Phone,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onClick = onNavigateToHotlines
+                    )
+                    QuickActionCard(
+                        title = stringResource(R.string.home_quick_action_map),
+                        icon = Icons.Default.LocationOn,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onClick = onNavigateToMap
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickActionCard(
+                        title = stringResource(R.string.home_quick_action_centers),
+                        icon = Icons.Default.Apartment,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onClick = { onNavigateToCenters("") }
+                    )
+                    QuickActionCard(
+                        title = stringResource(R.string.home_quick_action_guides),
+                        icon = Icons.Default.VerifiedUser,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onClick = onNavigateToGuides
+                    )
+                }
+            }
         }
 
         item {
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -251,46 +322,11 @@ fun HomeScreen(
         }
 
         item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = stringResource(R.string.home_quick_action_map),
-                        icon = Icons.Default.LocationOn,
-                        modifier = Modifier.weight(1f),
-                        onClick = onNavigateToMap
-                    )
-                    QuickActionCard(
-                        title = stringResource(R.string.home_quick_action_centers),
-                        icon = Icons.Default.Apartment,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigateToCenters("") }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    QuickActionCard(
-                        title = stringResource(R.string.home_quick_action_hotlines),
-                        icon = Icons.Default.Phone,
-                        modifier = Modifier.weight(1f),
-                        onClick = onNavigateToHotlines
-                    )
-                    QuickActionCard(
-                        title = stringResource(R.string.home_quick_action_guides),
-                        icon = Icons.Default.VerifiedUser,
-                        modifier = Modifier.weight(1f),
-                        onClick = onNavigateToGuides
-                    )
-                }
-            }
+            WeatherCard(
+                state = weatherState,
+                forecastState = forecastState,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+            )
         }
 
         item {
@@ -410,8 +446,10 @@ fun QuickActionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .fillMaxHeight()
                 .padding(vertical = 18.dp, horizontal = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,

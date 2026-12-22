@@ -1,6 +1,8 @@
 package com.example.andamdavao.ui.components
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
@@ -10,14 +12,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.R
 import com.example.andamdavao.data.model.DataState
+import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.data.model.WeatherState
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.ForecastParser
 import com.example.andamdavao.utils.TimeUtils
+import kotlin.math.roundToInt
 
 /** Tells the user when they are looking at saved, sample or missing data. Hidden when all is well. */
 @Composable
@@ -83,6 +91,7 @@ fun DataStatusBanner(
 @Composable
 fun WeatherCard(
     state: WeatherState,
+    forecastState: ForecastState,
     modifier: Modifier = Modifier
 ) {
     val alert = state is WeatherState.Available && state.data.isAlertLevel
@@ -98,65 +107,170 @@ fun WeatherCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.Cloud,
-                contentDescription = null,
-                tint = if (alert) CrimsonRed else RoyalBlue,
-                modifier = Modifier.size(32.dp)
-            )
-            Spacer(modifier = Modifier.width(14.dp))
-
-            when (state) {
-                WeatherState.Loading -> Text(
-                    text = stringResource(R.string.weather_loading),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Cloud,
+                    contentDescription = null,
+                    tint = if (alert) CrimsonRed else RoyalBlue,
+                    modifier = Modifier.size(32.dp)
                 )
-
-                WeatherState.Unavailable -> Text(
-                    text = stringResource(R.string.weather_unavailable),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp
-                )
-
-                is WeatherState.Available -> {
-                    val w = state.data
-                    Column {
-                        Text(
-                            text = stringResource(R.string.weather_summary, w.temperature.toInt(), w.condition),
-                            color = if (alert) CrimsonRed else MaterialTheme.colorScheme.onSurface,
-                            fontSize = 15.sp,
-                            lineHeight = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        val details = buildList {
-                            add(stringResource(R.string.weather_wind, w.windSpeed.toInt()))
-                            w.humidity?.let { add(stringResource(R.string.weather_humidity, it)) }
-                            w.rainProbability?.let { add(stringResource(R.string.weather_rain_chance, it)) }
-                        }.joinToString("  |  ")
-                        Text(text = details, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 16.sp)
-                        val ago = TimeUtils.formatAgo(w.fetchedAtMillis)
-                        Text(
-                            text = if (state.isStale) {
-                                stringResource(R.string.weather_saved_stale, ago)
-                            } else {
-                                stringResource(R.string.weather_updated, ago)
-                            },
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    when (state) {
+                        WeatherState.Loading -> Text(
+                            text = stringResource(R.string.weather_loading),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
                         )
+
+                        WeatherState.Unavailable -> Text(
+                            text = stringResource(R.string.weather_unavailable),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
+                        )
+
+                        is WeatherState.Available -> {
+                            val w = state.data
+                            Text(
+                                text = stringResource(R.string.weather_summary, w.temperature.toInt(), w.condition),
+                                color = if (alert) CrimsonRed else MaterialTheme.colorScheme.onSurface,
+                                fontSize = 15.sp,
+                                lineHeight = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            val details = buildList {
+                                add(stringResource(R.string.weather_wind, w.windSpeed.toInt()))
+                                w.humidity?.let { add(stringResource(R.string.weather_humidity, it)) }
+                                w.rainProbability?.let { add(stringResource(R.string.weather_rain_chance, it)) }
+                            }.joinToString("  |  ")
+                            Text(
+                                text = details,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
+                            )
+                            val ago = TimeUtils.formatAgo(w.fetchedAtMillis)
+                            Text(
+                                text = if (state.isStale) {
+                                    stringResource(R.string.weather_saved_stale, ago)
+                                } else {
+                                    stringResource(R.string.weather_updated, ago)
+                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
+                            )
+                        }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = stringResource(R.string.forecast_title),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (forecastState.days.isEmpty()) {
+                    Text(
+                        text = if (forecastState.hasError) {
+                            stringResource(R.string.forecast_unavailable)
+                        } else {
+                            stringResource(R.string.forecast_loading)
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
+                    )
+                } else {
+                    forecastState.days.forEach { day ->
+                        Surface(
+                            color = if (day.isAlertLevel) {
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .width(64.dp)
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = ForecastParser.dayLabel(day.date),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = ForecastParser.symbolFor(day.weatherCode),
+                                    fontSize = 18.sp,
+                                    lineHeight = 24.sp,
+                                    modifier = Modifier.semantics {
+                                        contentDescription = day.condition
+                                    }
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = stringResource(R.string.forecast_high, day.high.roundToInt()),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = stringResource(R.string.forecast_low, day.low.roundToInt()),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = day.rainChance?.let { stringResource(R.string.forecast_rain_chance, it) }
+                                        ?: stringResource(R.string.forecast_rain_chance_unknown),
+                                    color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = if (forecastState.hasError) {
+                    stringResource(R.string.forecast_footnote_stale)
+                } else {
+                    stringResource(R.string.forecast_footnote)
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 10.sp,
+                lineHeight = 14.sp
+            )
         }
     }
 }
