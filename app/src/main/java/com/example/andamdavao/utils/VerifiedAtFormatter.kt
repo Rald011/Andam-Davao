@@ -26,7 +26,7 @@ object VerifiedAtFormatter {
         return try {
             val instant = parseUtc(text) ?: return text
             SimpleDateFormat("MMM d, yyyy, h:mm a", Locale.US).apply {
-                timeZone = timeZone
+                this.timeZone = timeZone
             }.format(instant)
         } catch (e: Exception) {
             text

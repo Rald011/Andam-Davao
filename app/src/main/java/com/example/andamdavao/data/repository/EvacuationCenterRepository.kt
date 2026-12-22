@@ -85,7 +85,7 @@ class EvacuationCenterRepository {
             currentOccupancy = getLong("currentOccupancy")?.toInt() ?: 0,
             status = getString("status")?.trim()?.takeIf { it.isNotEmpty() } ?: "Status unknown",
             verificationStatus = getString("verificationStatus")?.trim().orEmpty(),
-            verifiedAt = getString("verifiedAt")?.trim()?.let { VerifiedAtFormatter.formatVerifiedAt(it) } ?: "Recently",
+            verifiedAt = getString("verifiedAt")?.trim()?.takeIf { it.isNotEmpty() }?.let { VerifiedAtFormatter.formatVerifiedAt(it) } ?: "Recently",
             verifiedBy = getString("verifiedBy")?.trim()?.takeIf { it.isNotEmpty() } ?: "Official DRRMO",
             contactNumber = getString("contactNumber")?.trim().orEmpty()
         )
