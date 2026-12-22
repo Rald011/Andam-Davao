@@ -75,8 +75,7 @@ fun HomeScreen(
     val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)
 
     // One blue for the map, centers and guides icons (text keeps the default tint).
-    // Lighter IceBlue in dark theme keeps icon contrast against the card at 3:1 or higher.
-    val quickActionIconColor = if (LocalIsDarkTheme.current) IceBlue else RoyalBlue
+    val quickActionIconColor = RoyalBlue
 
     LazyColumn(
         modifier = Modifier
