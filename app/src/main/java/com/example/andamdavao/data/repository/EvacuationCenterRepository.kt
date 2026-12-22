@@ -1,6 +1,7 @@
 package com.example.andamdavao.data.repository
 
 import com.example.andamdavao.data.model.EvacuationCenter
+import com.example.andamdavao.utils.VerifiedAtFormatter
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -84,7 +85,7 @@ class EvacuationCenterRepository {
             currentOccupancy = getLong("currentOccupancy")?.toInt() ?: 0,
             status = getString("status")?.trim()?.takeIf { it.isNotEmpty() } ?: "Status unknown",
             verificationStatus = getString("verificationStatus")?.trim().orEmpty(),
-            verifiedAt = getString("verifiedAt")?.trim()?.takeIf { it.isNotEmpty() } ?: "Recently",
+            verifiedAt = getString("verifiedAt")?.trim()?.let { VerifiedAtFormatter.formatVerifiedAt(it) } ?: "Recently",
             verifiedBy = getString("verifiedBy")?.trim()?.takeIf { it.isNotEmpty() } ?: "Official DRRMO",
             contactNumber = getString("contactNumber")?.trim().orEmpty()
         )
