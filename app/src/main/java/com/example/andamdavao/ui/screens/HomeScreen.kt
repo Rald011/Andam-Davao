@@ -1,6 +1,6 @@
 package com.example.andamdavao.ui.screens
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
 import com.example.andamdavao.ui.components.WeatherCard
+import com.example.andamdavao.ui.components.pressScale
 import com.example.andamdavao.ui.theme.*
 
 @Composable
@@ -80,20 +82,16 @@ fun HomeScreen(
     // One blue for the map, centers and guides icons (text keeps the default tint).
     val quickActionIconColor = RoyalBlue
 
-    // Fade the home content in once when it first composes. The target never
-    // changes, so scrolling does not replay the animation, and an alpha layer
-    // does not delay taps.
-    val homeEnterAlpha by animateFloatAsState(
-        targetValue = 1f,
-        initialValue = 0f,
-        animationSpec = tween(durationMillis = 200)
-    )
+    // Fade the home content in once when it first composes. LaunchedEffect runs
+    // the alpha animation a single time, and an alpha layer does not delay taps.
+    val enterAlpha = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { enterAlpha.animateTo(1f, tween(200)) }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .alpha(homeEnterAlpha),
+            .alpha(enterAlpha.value),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {

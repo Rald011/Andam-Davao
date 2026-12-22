@@ -4,7 +4,7 @@ import android.Manifest
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,6 +25,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,7 @@ import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
 import com.example.andamdavao.utils.CenterLogic
 import com.example.andamdavao.ui.components.EvacuationStatusBadge
+import com.example.andamdavao.ui.components.pressScale
 import com.example.andamdavao.ui.theme.*
 import com.example.andamdavao.utils.LocationUtils
 
@@ -84,14 +86,10 @@ fun EvacuationDirectoryScreen(
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val filteredCenters = CenterLogic.filter(centersState.items, searchQuery, selectedFilter)
 
-    // Fade the center list in once when it first composes. The target never
-    // changes, so scrolling does not replay the animation, and an alpha layer
-    // does not delay taps.
-    val centerListEnterAlpha by animateFloatAsState(
-        targetValue = 1f,
-        initialValue = 0f,
-        animationSpec = tween(durationMillis = 200)
-    )
+    // Fade the center list in once when it first composes. LaunchedEffect runs
+    // the alpha animation a single time, and an alpha layer does not delay taps.
+    val enterAlpha = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { enterAlpha.animateTo(1f, tween(200)) }
 
     // Distance and nearest-first sorting need location. No-op if permission is not granted.
     LaunchedEffect(hasLocationPermission) {
@@ -220,7 +218,7 @@ fun EvacuationDirectoryScreen(
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize().alpha(centerListEnterAlpha),
+            modifier = Modifier.fillMaxSize().alpha(enterAlpha.value),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
