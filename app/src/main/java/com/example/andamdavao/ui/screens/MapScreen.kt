@@ -225,7 +225,6 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                         )
                                     },
                                     shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier.minimumTouchTargetSize(48.dp)
                                 )
                             }
                         }

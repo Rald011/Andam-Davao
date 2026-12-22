@@ -168,7 +168,6 @@ fun EvacuationDirectoryScreen(
                                 labelColor = MaterialTheme.colorScheme.onSurface
                             ),
                             shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.minimumTouchTargetSize(48.dp)
                         )
                     }
                 }

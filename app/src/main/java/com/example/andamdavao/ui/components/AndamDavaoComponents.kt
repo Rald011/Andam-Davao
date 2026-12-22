@@ -231,7 +231,6 @@ fun AndamBottomNavigation(
                             onClick = { onTabSelected(tab) },
                             role = Role.Tab
                         )
-                        .minimumTouchTargetSize(48.dp)
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Box(contentAlignment = Alignment.TopEnd) {
