@@ -74,6 +74,10 @@ fun HomeScreen(
 
     val unreadAlertsDescription = stringResource(R.string.home_unread_alerts_description)
 
+    // One blue for the map, centers and guides icons (text keeps the default tint).
+    // Lighter IceBlue in dark theme keeps icon contrast against the card at 3:1 or higher.
+    val quickActionIconColor = if (LocalIsDarkTheme.current) IceBlue else RoyalBlue
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -259,6 +263,7 @@ fun HomeScreen(
                     QuickActionCard(
                         title = stringResource(R.string.home_quick_action_map),
                         icon = Icons.Default.LocationOn,
+                        iconTint = quickActionIconColor,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -277,6 +282,7 @@ fun HomeScreen(
                     QuickActionCard(
                         title = stringResource(R.string.home_quick_action_centers),
                         icon = Icons.Default.Apartment,
+                        iconTint = quickActionIconColor,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -285,6 +291,7 @@ fun HomeScreen(
                     QuickActionCard(
                         title = stringResource(R.string.home_quick_action_guides),
                         icon = Icons.Default.VerifiedUser,
+                        iconTint = quickActionIconColor,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -436,7 +443,8 @@ fun QuickActionCard(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = MaterialTheme.colorScheme.onSurface
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    iconTint: Color = tint
 ) {
     Card(
         onClick = onClick,
@@ -456,7 +464,7 @@ fun QuickActionCard(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = tint,
+                tint = iconTint,
                 modifier = Modifier.size(32.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
