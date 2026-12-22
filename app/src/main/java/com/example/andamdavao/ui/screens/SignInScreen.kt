@@ -3,7 +3,6 @@ package com.example.andamdavao.ui.screens
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -90,7 +89,7 @@ fun SignInScreen(
 
     val view = LocalView.current
     val isInEditMode = view.isInEditMode
-    val lightSystemBars = !isSystemInDarkTheme()
+    val lightSystemBars = !LocalIsDarkTheme.current
     DisposableEffect(view) {
         val activity = if (isInEditMode) null else view.context.findActivity()
         if (activity == null) {

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +29,7 @@ import androidx.core.view.WindowCompat
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.R
 import com.example.andamdavao.ui.components.LauncherLogoIcon
+import com.example.andamdavao.ui.theme.LocalIsDarkTheme
 import com.example.andamdavao.utils.findActivity
 
 // TODO: replace with the real support address before release.
@@ -69,7 +69,7 @@ private fun faqItems(): List<FaqItem> = listOf(
 private fun DarkStatusBarIcons() {
     val view = LocalView.current
     if (!view.isInEditMode) {
-        val lightSystemBars = !isSystemInDarkTheme()
+        val lightSystemBars = !LocalIsDarkTheme.current
         DisposableEffect(view, lightSystemBars) {
             val activity = view.context.findActivity()
             if (activity == null) {
