@@ -35,10 +35,10 @@ fun FavoritesScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -52,14 +52,15 @@ fun FavoritesScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_back),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.favorites_title),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
+                    lineHeight = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -74,8 +75,9 @@ fun FavoritesScreen(
                 item {
                     Text(
                         text = stringResource(R.string.favorites_empty),
-                        color = TextSecondary,
-                        fontSize = 13.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
                     )
                 }
             }
