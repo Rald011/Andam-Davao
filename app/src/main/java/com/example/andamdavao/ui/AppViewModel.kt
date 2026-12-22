@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.R
 import com.example.andamdavao.data.local.LocalCache
+import com.example.andamdavao.data.local.ThemeMode
 import com.example.andamdavao.data.model.DataState
 import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.data.model.PublicAnnouncement
@@ -88,6 +89,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val accountMessage: StateFlow<String?> = _accountMessage.asStateFlow()
     private val _accountMessageIsError = MutableStateFlow(false)
     val accountMessageIsError: StateFlow<Boolean> = _accountMessageIsError.asStateFlow()
+    private val _themeMode = MutableStateFlow(cache.loadThemeMode())
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
     private val _favorites = MutableStateFlow<Set<String>>(emptySet())
     val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
     private val _favoritesMessage = MutableStateFlow<String?>(null)
@@ -720,6 +723,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // The saved copy is gone, so the screen must not keep showing it.
         rawCenters.value = DataState(isLoading = false)
         _announcements.value = DataState(isLoading = false)
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        if (_themeMode.value == mode) return
+        _themeMode.value = mode
+        cache.saveThemeMode(mode)
     }
 
     fun clearAccountMessage() {

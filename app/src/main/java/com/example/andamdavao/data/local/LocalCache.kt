@@ -12,6 +12,15 @@ data class NotificationSettings(
     val vibration: Boolean = true
 )
 
+enum class ThemeMode {
+    SYSTEM, LIGHT, DARK;
+
+    companion object {
+        fun fromName(name: String?): ThemeMode =
+            entries.firstOrNull { it.name == name } ?: SYSTEM
+    }
+}
+
 /** Last-known-good data so the app still shows something with no network. */
 class LocalCache(context: Context) {
 
@@ -84,6 +93,13 @@ class LocalCache(context: Context) {
             .apply()
     }
 
+    fun loadThemeMode(): ThemeMode =
+        ThemeMode.fromName(prefs.getString(KEY_THEME_MODE, null))
+
+    fun saveThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
+    }
+
     /** Drops saved map/alert/weather data. Account and favorite ids stay on the device. */
     fun clearCachedData() {
         prefs.edit()
@@ -122,6 +138,7 @@ class LocalCache(context: Context) {
         const val KEY_NOTIFY_WEATHER = "notify_weather"
         const val KEY_NOTIFY_EVACUATION = "notify_evacuation"
         const val KEY_NOTIFY_VIBRATION = "notify_vibration"
+        const val KEY_THEME_MODE = "theme_mode"
         const val TIME_SUFFIX = "_saved_at"
     }
 }
