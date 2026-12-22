@@ -35,7 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.components.DataStatusBanner
-import com.example.andamdavao.ui.components.ForecastCard
 import com.example.andamdavao.ui.components.WeatherCard
 import com.example.andamdavao.ui.theme.*
 
@@ -299,10 +298,7 @@ fun HomeScreen(
         item {
             WeatherCard(
                 state = weatherState,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
-            )
-            ForecastCard(
-                state = forecastState,
+                forecastState = forecastState,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
             )
         }
