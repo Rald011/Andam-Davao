@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Headset
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
@@ -32,7 +33,7 @@ data class EmergencyHotline(
 )
 
 @Composable
-fun HotlinesScreen() {
+fun HotlinesScreen(onBackClicked: () -> Unit) {
     val context = LocalContext.current
 
     val hotlines = listOf(
@@ -60,6 +61,14 @@ fun HotlinesScreen() {
                     .padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                IconButton(onClick = onBackClicked) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
                 Surface(
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
                     shape = CircleShape,

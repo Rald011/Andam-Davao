@@ -175,9 +175,9 @@ subScreen == SUB_HELP -> {
                     PrivacyScreen(onBackClicked = { subScreen = SUB_SETTINGS })
                 }
 
-                subScreen == SUB_HOTLINES -> HotlinesScreen()
+                subScreen == SUB_HOTLINES -> HotlinesScreen(onBackClicked = { subScreen = null })
 
-                subScreen == SUB_GUIDES -> GuidesScreen()
+                subScreen == SUB_GUIDES -> GuidesScreen(onBackClicked = { subScreen = null })
 
                 else -> {
                     when (currentTab) {
