@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.R
+import com.example.andamdavao.data.local.ThemeMode
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
 import com.example.andamdavao.ui.theme.*
@@ -45,6 +46,7 @@ fun SettingsScreen(
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     val authMessage by viewModel.authMessage.collectAsStateWithLifecycle()
     val deleteRequiresPassword by viewModel.deleteRequiresPassword.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val signedIn = authState as? AuthState.SignedIn
 
     val accountActionInProgress by viewModel.accountActionInProgress.collectAsStateWithLifecycle()
@@ -205,6 +207,39 @@ fun SettingsScreen(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                         )
                     }
+                }
+            }
+
+            item {
+                SettingsCard {
+                    SettingsSectionTitle(stringResource(R.string.settings_section_theme))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    SettingsRow(
+                        title = stringResource(R.string.settings_theme_system),
+                        icon = Icons.Default.BrightnessAuto,
+                        selected = themeMode == ThemeMode.SYSTEM,
+                        onClick = { viewModel.setThemeMode(ThemeMode.SYSTEM) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.settings_theme_light),
+                        icon = Icons.Default.LightMode,
+                        selected = themeMode == ThemeMode.LIGHT,
+                        onClick = { viewModel.setThemeMode(ThemeMode.LIGHT) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.settings_theme_dark),
+                        icon = Icons.Default.DarkMode,
+                        selected = themeMode == ThemeMode.DARK,
+                        onClick = { viewModel.setThemeMode(ThemeMode.DARK) }
+                    )
                 }
             }
 
@@ -580,7 +615,8 @@ private fun SettingsRow(
     icon: ImageVector,
     onClick: () -> Unit,
     tint: Color = MaterialTheme.colorScheme.onSurface,
-    textColor: Color = MaterialTheme.colorScheme.onSurface
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
+    selected: Boolean? = null
 ) {
     Row(
         modifier = Modifier
@@ -607,11 +643,22 @@ private fun SettingsRow(
             )
         }
 
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = stringResource(R.string.action_open),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (selected == null) {
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = stringResource(R.string.action_open),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.primary,
+                    unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+        }
     }
 }
 
