@@ -87,7 +87,7 @@ fun AndamShieldLogo(
 
         Text(
             text = stringResource(R.string.brand_andam),
-            color = PrimaryNavy,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 28.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 2.sp
@@ -104,7 +104,7 @@ fun AndamShieldLogo(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.brand_tagline),
-                color = PrimaryNavy,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
