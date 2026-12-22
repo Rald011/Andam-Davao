@@ -147,6 +147,8 @@
     <string name="filter_open">Open</string>
     <string name="filter_full">Full</string>
     <string name="filter_closed">Closed</string>
+    <string name="directory_location_needed">Allow location access to sort centers by distance</string>
+    <string name="directory_allow_location">Allow location</string>
     <string name="center_detail_title">Center Details</string>
     <string name="center_verified_description">Verified</string>
     <string name="center_verified_record">Verified Record • %1$s</string>

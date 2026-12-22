@@ -1,5 +1,9 @@
 package com.example.andamdavao.ui.screens
 
+import android.Manifest
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,6 +17,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -29,6 +37,7 @@ import com.example.andamdavao.ui.components.DataStatusBanner
 import com.example.andamdavao.utils.CenterLogic
 import com.example.andamdavao.ui.components.EvacuationStatusBadge
 import com.example.andamdavao.ui.theme.*
+import com.example.andamdavao.utils.LocationUtils
 
 @Composable
 fun EvacuationDirectoryScreen(
@@ -39,6 +48,28 @@ fun EvacuationDirectoryScreen(
 ) {
     var searchQuery by rememberSaveable { mutableStateOf(initialQuery) }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
+    val context = LocalContext.current
+    var hasLocationPermission by remember { mutableStateOf(LocationUtils.hasLocationPermission(context)) }
+
+    // Permission can be granted from system settings, so re-check whenever the screen resumes.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasLocationPermission = LocationUtils.hasLocationPermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        hasLocationPermission = (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true) ||
+                (permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true)
+    }
+
     val filters = listOf(
         "All" to stringResource(R.string.filter_all),
         "Open" to stringResource(R.string.filter_open),
@@ -51,7 +82,9 @@ fun EvacuationDirectoryScreen(
     val filteredCenters = CenterLogic.filter(centersState.items, searchQuery, selectedFilter)
 
     // Distance and nearest-first sorting need location. No-op if permission is not granted.
-    LaunchedEffect(Unit) { viewModel.refreshLocation() }
+    LaunchedEffect(hasLocationPermission) {
+        if (hasLocationPermission) viewModel.refreshLocation()
+    }
 
     Column(
         modifier = Modifier
@@ -134,8 +167,35 @@ fun EvacuationDirectoryScreen(
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                 labelColor = MaterialTheme.colorScheme.onSurface
                             ),
-                            shape = RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(16.dp),
                         )
+                    }
+                }
+
+                if (!hasLocationPermission) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.directory_location_needed),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = {
+                                permissionLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                        ) {
+                            Text(text = stringResource(R.string.directory_allow_location))
+                        }
                     }
                 }
             }

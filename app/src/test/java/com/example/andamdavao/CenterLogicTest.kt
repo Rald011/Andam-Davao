@@ -32,6 +32,12 @@ class CenterLogicTest {
     }
 
     @Test
+    fun query_ignoresHyphens() {
+        val maA = listOf(testCenter("ma-a", name = "Ma-a", barangay = "Ma-a", status = "Open"))
+        assertEquals(listOf("ma-a"), CenterLogic.filter(maA, "maa").map { it.id })
+    }
+
+    @Test
     fun statusFilter_works() {
         assertEquals(listOf("2"), CenterLogic.filter(centers, "", "Full").map { it.id })
         assertEquals(3, CenterLogic.filter(centers, "", "All").size)

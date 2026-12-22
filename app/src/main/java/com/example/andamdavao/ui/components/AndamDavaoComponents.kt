@@ -153,7 +153,7 @@ fun EvacuationStatusBadge(
 ) {
     val (bgColor, textColor) = when (statusText.lowercase()) {
         "open" -> StatusVerifiedGreen to SurfaceWhite
-        "full" -> StatusCautionAmber to SurfaceWhite
+        "full" -> StatusCautionAmber to TextPrimaryNavy
         "closed" -> CrimsonRed to SurfaceWhite
         else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
