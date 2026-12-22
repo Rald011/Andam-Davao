@@ -140,7 +140,9 @@ fun HomeScreen(
                 Box(modifier = Modifier.padding(16.dp)) {
                     Card(
                         onClick = { onAnnouncementSelected(alert) },
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFDE8E8)),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                        ),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {

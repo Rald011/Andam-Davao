@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,7 +69,11 @@ fun ForecastCard(
                 ) {
                     state.days.forEach { day ->
                         Surface(
-                            color = if (day.isAlertLevel) Color(0xFFFDE8E8) else Color(0xFFF3F6FB),
+                            color = if (day.isAlertLevel) {
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(
