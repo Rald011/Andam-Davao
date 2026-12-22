@@ -19,7 +19,7 @@ object CenterLogic {
             val matchesStatus = statusFilter.equals("All", ignoreCase = true) ||
                     center.status.equals(statusFilter, ignoreCase = true)
             val matchesBarangay = barangayFilter.equals("All", ignoreCase = true) ||
-                    center.barangay.equals(barangayFilter, ignoreCase = true)
+                    center.barangay.replace("-", "").equals(barangayFilter.replace("-", ""), ignoreCase = true)
             matchesSearch && matchesStatus && matchesBarangay
         }
     }
