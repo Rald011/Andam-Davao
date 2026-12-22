@@ -35,10 +35,10 @@ fun EvacuationCenterDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -54,14 +54,15 @@ fun EvacuationCenterDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
-                            tint = PrimaryNavy
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(R.string.center_detail_title),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 18.sp,
+                        lineHeight = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -79,7 +80,7 @@ fun EvacuationCenterDetailScreen(
                             } else {
                                 stringResource(R.string.action_add_to_favorites)
                             },
-                            tint = if (isFavorite) CrimsonRed else TextSecondary
+                            tint = if (isFavorite) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     EvacuationStatusBadge(statusText = center.status)
@@ -94,7 +95,7 @@ fun EvacuationCenterDetailScreen(
         ) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -102,8 +103,9 @@ fun EvacuationCenterDetailScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = center.centerName,
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 20.sp,
+                            lineHeight = 27.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -117,15 +119,16 @@ fun EvacuationCenterDetailScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "${center.address}, ${center.barangay}",
-                                color = TextPrimaryNavy,
-                                fontSize = 13.sp
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
                             )
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
                         Surface(
-                            color = IceBlue,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -143,14 +146,16 @@ fun EvacuationCenterDetailScreen(
                                 Column {
                                     Text(
                                         text = stringResource(R.string.center_verified_record, center.verificationStatus),
-                                        color = PrimaryNavy,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = stringResource(R.string.center_last_checked, center.verifiedAt, center.verifiedBy),
-                                        color = TextSecondary,
-                                        fontSize = 11.sp
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp,
+                                        lineHeight = 15.sp
                                     )
                                 }
                             }
@@ -161,7 +166,7 @@ fun EvacuationCenterDetailScreen(
 
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -169,8 +174,9 @@ fun EvacuationCenterDetailScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = stringResource(R.string.center_facilities_title),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
+                            lineHeight = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(12.dp))
@@ -179,7 +185,7 @@ fun EvacuationCenterDetailScreen(
                             center.facilities.forEach { facility ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Surface(
-                                        color = IceBlue,
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
                                         shape = CircleShape,
                                         modifier = Modifier.size(24.dp)
                                     ) {
@@ -195,8 +201,9 @@ fun EvacuationCenterDetailScreen(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Text(
                                         text = facility,
-                                        color = TextPrimaryNavy,
-                                        fontSize = 14.sp
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 14.sp,
+                                        lineHeight = 19.sp
                                     )
                                 }
                             }
@@ -207,7 +214,7 @@ fun EvacuationCenterDetailScreen(
 
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -215,8 +222,9 @@ fun EvacuationCenterDetailScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = stringResource(R.string.center_capacity_title),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
+                            lineHeight = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -232,13 +240,15 @@ fun EvacuationCenterDetailScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.center_total_capacity, center.capacity),
-                                color = TextSecondary,
-                                fontSize = 13.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
                             )
                             Text(
                                 text = stringResource(R.string.center_available_space, availableSpace),
                                 color = if (availableSpace > 0) StatusVerifiedGreen else CrimsonRed,
                                 fontSize = 13.sp,
+                                lineHeight = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -251,7 +261,7 @@ fun EvacuationCenterDetailScreen(
                                 .fillMaxWidth()
                                 .height(8.dp),
                             color = if (occupancyPercentage >= 0.9f) CrimsonRed else RoyalBlue,
-                            trackColor = IceBlue
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     }
                 }
@@ -259,7 +269,7 @@ fun EvacuationCenterDetailScreen(
 
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -267,8 +277,9 @@ fun EvacuationCenterDetailScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = stringResource(R.string.center_contact_navigation),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
+                            lineHeight = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -277,14 +288,15 @@ fun EvacuationCenterDetailScreen(
                             Icon(
                                 imageVector = Icons.Default.Phone,
                                 contentDescription = stringResource(R.string.center_phone_description),
-                                tint = PrimaryNavy,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = center.contactNumber,
-                                color = TextPrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
+                                lineHeight = 19.sp,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -300,7 +312,10 @@ fun EvacuationCenterDetailScreen(
                                     label = center.centerName
                                 )
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -310,14 +325,15 @@ fun EvacuationCenterDetailScreen(
                                 Icon(
                                     imageVector = Icons.Default.Navigation,
                                     contentDescription = null,
-                                    tint = SurfaceWhite,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = stringResource(R.string.action_get_directions),
-                                    color = SurfaceWhite,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     fontSize = 14.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
