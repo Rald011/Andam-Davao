@@ -81,13 +81,13 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LauncherLogoIcon(
-                            modifier = Modifier.size(44.dp),
+                            modifier = Modifier.size(36.dp),
                             contentDescription = stringResource(R.string.logo_content_description)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -110,7 +110,10 @@ fun HomeScreen(
                     }
 
                     Box(contentAlignment = Alignment.TopEnd) {
-                        IconButton(onClick = onNavigateToAlerts) {
+                        IconButton(
+                            onClick = onNavigateToAlerts,
+                            modifier = Modifier.size(48.dp)
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.home_notifications_description),
