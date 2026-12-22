@@ -43,10 +43,10 @@ fun AlertDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -60,14 +60,15 @@ fun AlertDetailScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_back),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.alert_detail_title),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -80,7 +81,7 @@ fun AlertDetailScreen(
         ) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -94,6 +95,7 @@ fun AlertDetailScreen(
                                 text = announcement.severity.uppercase(),
                                 color = severityColor,
                                 fontSize = 12.sp,
+                                lineHeight = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
@@ -103,8 +105,9 @@ fun AlertDetailScreen(
 
                         Text(
                             text = announcement.title,
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 20.sp,
+                            lineHeight = 27.sp,
                             fontWeight = FontWeight.Bold
                         )
 
@@ -112,8 +115,9 @@ fun AlertDetailScreen(
 
                         Text(
                             text = stringResource(R.string.alert_detail_issued_by, announcement.issuingAgency, announcement.publishedAt),
-                            color = TextSecondary,
-                            fontSize = 12.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
@@ -121,7 +125,7 @@ fun AlertDetailScreen(
 
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -140,14 +144,16 @@ fun AlertDetailScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.alert_detail_affected_areas),
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp,
+                                lineHeight = 15.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
                                 text = announcement.affectedAreas,
-                                color = PrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
+                                lineHeight = 19.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -157,7 +163,7 @@ fun AlertDetailScreen(
 
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -165,14 +171,15 @@ fun AlertDetailScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = stringResource(R.string.alert_detail_statement),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
+                            lineHeight = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = announcement.body,
-                            color = TextPrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 14.sp,
                             lineHeight = 22.sp
                         )
@@ -194,7 +201,10 @@ fun AlertDetailScreen(
                                         // Malformed URL.
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
                                 shape = RoundedCornerShape(20.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -202,14 +212,15 @@ fun AlertDetailScreen(
                                     Icon(
                                         imageVector = Icons.Default.Language,
                                         contentDescription = null,
-                                        tint = SurfaceWhite,
+                                        tint = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(R.string.alert_detail_view_source),
-                                        color = SurfaceWhite,
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                         fontSize = 13.sp,
+                                        lineHeight = 18.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
