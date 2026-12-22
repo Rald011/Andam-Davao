@@ -224,7 +224,8 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                                             lineHeight = 15.sp
                                         )
                                     },
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.minimumTouchTargetSize(48.dp)
                                 )
                             }
                         }
@@ -424,7 +425,7 @@ fun MapScreen(viewModel: AppViewModel = viewModel()) {
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp)
+                            .height(48.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
