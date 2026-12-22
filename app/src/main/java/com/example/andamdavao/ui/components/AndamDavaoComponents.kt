@@ -164,7 +164,7 @@ fun AndamBottomNavigation(
     val tabs = listOf(NavTab.Home, NavTab.Map, NavTab.Alerts, NavTab.More)
 
     Surface(
-        color = SurfaceWhite,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -203,7 +203,7 @@ fun AndamBottomNavigation(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = null,
-                            tint = if (isSelected) CrimsonRed else PrimaryNavy,
+                            tint = if (isSelected) CrimsonRed else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp)
                         )
 
@@ -219,6 +219,7 @@ fun AndamBottomNavigation(
                                     text = if (badge > 9) stringResource(R.string.nav_badge_more) else badge.toString(),
                                     color = SurfaceWhite,
                                     fontSize = 9.sp,
+                                    lineHeight = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -230,8 +231,9 @@ fun AndamBottomNavigation(
                     Text(
                         text = tabTitle,
                         fontSize = 11.sp,
+                        lineHeight = 15.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) CrimsonRed else PrimaryNavy
+                        color = if (isSelected) CrimsonRed else MaterialTheme.colorScheme.onSurface
                     )
 
                     if (isSelected) {
