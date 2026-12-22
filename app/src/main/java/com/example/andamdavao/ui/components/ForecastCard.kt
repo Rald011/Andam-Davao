@@ -13,12 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,10 +29,6 @@ import androidx.compose.ui.unit.sp
 import com.example.andamdavao.R
 import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.ui.theme.CrimsonRed
-import com.example.andamdavao.ui.theme.PrimaryNavy
-import com.example.andamdavao.ui.theme.SurfaceWhite
-import com.example.andamdavao.ui.theme.TextPrimaryNavy
-import com.example.andamdavao.ui.theme.TextSecondary
 import com.example.andamdavao.utils.ForecastParser
 import kotlin.math.roundToInt
 
@@ -42,7 +38,7 @@ fun ForecastCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.fillMaxWidth()
@@ -50,8 +46,9 @@ fun ForecastCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.forecast_title),
-                color = PrimaryNavy,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 15.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -63,8 +60,9 @@ fun ForecastCard(
                     } else {
                         stringResource(R.string.forecast_loading)
                     },
-                    color = TextSecondary,
-                    fontSize = 13.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
             } else {
                 Row(
@@ -73,7 +71,11 @@ fun ForecastCard(
                 ) {
                     state.days.forEach { day ->
                         Surface(
-                            color = if (day.isAlertLevel) Color(0xFFFDE8E8) else Color(0xFFF3F6FB),
+                            color = if (day.isAlertLevel) {
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(
@@ -84,14 +86,16 @@ fun ForecastCard(
                             ) {
                                 Text(
                                     text = ForecastParser.dayLabel(day.date),
-                                    color = PrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = ForecastParser.symbolFor(day.weatherCode),
                                     fontSize = 22.sp,
+                                    lineHeight = 30.sp,
                                     modifier = Modifier.semantics {
                                         contentDescription = day.condition
                                     }
@@ -99,21 +103,24 @@ fun ForecastCard(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = stringResource(R.string.forecast_high, day.high.roundToInt()),
-                                    color = TextPrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 14.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = stringResource(R.string.forecast_low, day.low.roundToInt()),
-                                    color = TextSecondary,
-                                    fontSize = 12.sp
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = day.rainChance?.let { stringResource(R.string.forecast_rain_chance, it) }
                                         ?: stringResource(R.string.forecast_rain_chance_unknown),
-                                    color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else TextSecondary,
+                                    color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp,
+                                    lineHeight = 15.sp,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -127,8 +134,9 @@ fun ForecastCard(
                     } else {
                         stringResource(R.string.forecast_footnote)
                     },
-                    color = TextSecondary,
-                    fontSize = 10.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp
                 )
             }
         }

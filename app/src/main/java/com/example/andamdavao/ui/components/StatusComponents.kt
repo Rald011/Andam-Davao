@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +49,7 @@ fun DataStatusBanner(
     val showRetry = state.hasError && !state.isLoading
 
     Surface(
-        color = Color(0xFFFFF4E5),
+        color = StatusCautionAmber.copy(alpha = 0.12f),
         shape = RoundedCornerShape(12.dp),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -67,13 +66,14 @@ fun DataStatusBanner(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = message,
-                color = TextPrimaryNavy,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 12.sp,
+                lineHeight = 16.sp,
                 modifier = Modifier.weight(1f)
             )
             if (showRetry) {
                 TextButton(onClick = onRetry) {
-                    Text(stringResource(R.string.action_retry), color = CrimsonRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_retry), color = CrimsonRed, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -88,7 +88,11 @@ fun WeatherCard(
     val alert = state is WeatherState.Available && state.data.isAlertLevel
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (alert) Color(0xFFFDE8E8) else SurfaceWhite
+            containerColor = if (alert) {
+                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
         ),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -111,14 +115,16 @@ fun WeatherCard(
             when (state) {
                 WeatherState.Loading -> Text(
                     text = stringResource(R.string.weather_loading),
-                    color = TextSecondary,
-                    fontSize = 13.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
 
                 WeatherState.Unavailable -> Text(
                     text = stringResource(R.string.weather_unavailable),
-                    color = TextSecondary,
-                    fontSize = 13.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
 
                 is WeatherState.Available -> {
@@ -126,8 +132,9 @@ fun WeatherCard(
                     Column {
                         Text(
                             text = stringResource(R.string.weather_summary, w.temperature.toInt(), w.condition),
-                            color = if (alert) CrimsonRed else PrimaryNavy,
+                            color = if (alert) CrimsonRed else MaterialTheme.colorScheme.onSurface,
                             fontSize = 15.sp,
+                            lineHeight = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
                         val details = buildList {
@@ -135,7 +142,7 @@ fun WeatherCard(
                             w.humidity?.let { add(stringResource(R.string.weather_humidity, it)) }
                             w.rainProbability?.let { add(stringResource(R.string.weather_rain_chance, it)) }
                         }.joinToString("  |  ")
-                        Text(text = details, color = TextPrimaryNavy, fontSize = 12.sp)
+                        Text(text = details, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 16.sp)
                         val ago = TimeUtils.formatAgo(w.fetchedAtMillis)
                         Text(
                             text = if (state.isStale) {
@@ -143,8 +150,9 @@ fun WeatherCard(
                             } else {
                                 stringResource(R.string.weather_updated, ago)
                             },
-                            color = TextSecondary,
-                            fontSize = 11.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
                         )
                     }
                 }

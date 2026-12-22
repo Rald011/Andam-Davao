@@ -41,7 +41,6 @@ import com.example.andamdavao.R
 import com.example.andamdavao.data.local.LocalCache
 import com.example.andamdavao.data.local.NotificationSettings
 import com.example.andamdavao.service.NotificationChannels
-import com.example.andamdavao.ui.theme.*
 
 @Composable
 fun NotificationSettingsScreen(
@@ -86,10 +85,10 @@ fun NotificationSettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -103,14 +102,15 @@ fun NotificationSettingsScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_back),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.notification_settings_title),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
+                    lineHeight = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -124,15 +124,16 @@ fun NotificationSettingsScreen(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionGranted) {
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = IceBlue),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
                                 text = stringResource(R.string.notification_blocked_title),
-                                color = PrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
+                                lineHeight = 19.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -142,8 +143,9 @@ fun NotificationSettingsScreen(
                                 } else {
                                     stringResource(R.string.notification_blocked_hint)
                                 },
-                                color = TextSecondary,
-                                fontSize = 12.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             TextButton(
@@ -154,7 +156,7 @@ fun NotificationSettingsScreen(
                                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                     }
                                 },
-                                colors = ButtonDefaults.textButtonColors(contentColor = PrimaryNavy)
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                             ) {
                                 Text(
                                     text = if (permissionDenials >= DENIALS_BEFORE_SETTINGS) {
@@ -173,7 +175,7 @@ fun NotificationSettingsScreen(
             item {
                 NotificationSettingsCard {
                     NotificationSectionTitle(stringResource(R.string.notification_section_alerts))
-                    HorizontalDivider(color = DividerGray)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     NotificationSwitchRow(
                         title = stringResource(R.string.notification_emergency_alerts),
                         icon = Icons.Default.Warning,
@@ -182,7 +184,7 @@ fun NotificationSettingsScreen(
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        color = DividerGray
+                        color = MaterialTheme.colorScheme.outline
                     )
                     NotificationSwitchRow(
                         title = stringResource(R.string.notification_weather_warnings),
@@ -192,7 +194,7 @@ fun NotificationSettingsScreen(
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        color = DividerGray
+                        color = MaterialTheme.colorScheme.outline
                     )
                     NotificationSwitchRow(
                         title = stringResource(R.string.notification_evacuation_updates),
@@ -206,7 +208,7 @@ fun NotificationSettingsScreen(
             item {
                 NotificationSettingsCard {
                     NotificationSectionTitle(stringResource(R.string.notification_section_sound))
-                    HorizontalDivider(color = DividerGray)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     NotificationSwitchRow(
                         title = stringResource(R.string.notification_vibration),
                         icon = Icons.Default.Notifications,
@@ -219,7 +221,7 @@ fun NotificationSettingsScreen(
             item {
                 NotificationSettingsCard {
                     NotificationSectionTitle(stringResource(R.string.notification_section_system))
-                    HorizontalDivider(color = DividerGray)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     SystemSettingsRow(
                         onClick = { openSystemNotificationSettings(context) }
                     )
@@ -229,8 +231,9 @@ fun NotificationSettingsScreen(
             item {
                 Text(
                     text = stringResource(R.string.notification_choices_saved),
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
+                    lineHeight = 16.sp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
@@ -268,7 +271,7 @@ private const val DENIALS_BEFORE_SETTINGS = 2
 @Composable
 private fun NotificationSettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
@@ -281,8 +284,9 @@ private fun NotificationSettingsCard(content: @Composable ColumnScope.() -> Unit
 private fun NotificationSectionTitle(title: String) {
     Text(
         text = title,
-        color = PrimaryNavy,
+        color = MaterialTheme.colorScheme.onSurface,
         fontSize = 13.sp,
+        lineHeight = 18.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 16.dp, top = 14.dp, bottom = 10.dp)
     )
@@ -312,14 +316,15 @@ private fun NotificationSwitchRow(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = PrimaryNavy,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.width(14.dp))
         Text(
             text = title,
-            color = TextPrimaryNavy,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 15.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
@@ -327,8 +332,8 @@ private fun NotificationSwitchRow(
             checked = checked,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = SurfaceWhite,
-                checkedTrackColor = PrimaryNavy
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary
             )
         )
     }
@@ -348,14 +353,15 @@ private fun SystemSettingsRow(onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Default.Settings,
                 contentDescription = null,
-                tint = PrimaryNavy,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = stringResource(R.string.notification_system_settings),
-                color = TextPrimaryNavy,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 15.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -363,7 +369,7 @@ private fun SystemSettingsRow(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = stringResource(R.string.action_open),
-            tint = TextSecondary
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

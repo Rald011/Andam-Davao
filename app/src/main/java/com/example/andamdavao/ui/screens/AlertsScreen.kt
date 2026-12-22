@@ -47,10 +47,10 @@ fun AlertsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -59,14 +59,15 @@ fun AlertsScreen(
                     Icon(
                         imageVector = Icons.Default.Campaign,
                         contentDescription = stringResource(R.string.alerts_icon_description),
-                        tint = PrimaryNavy,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.alerts_screen_title),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 20.sp,
+                        lineHeight = 27.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -75,7 +76,7 @@ fun AlertsScreen(
 
                 TabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = SurfaceWhite,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = CrimsonRed,
                     indicator = { tabPositions ->
                         TabRowDefaults.SecondaryIndicator(
@@ -92,8 +93,9 @@ fun AlertsScreen(
                                 Text(
                                     text = title,
                                     fontSize = 14.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selectedTab == index) CrimsonRed else TextSecondary
+                                    color = if (selectedTab == index) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         )
@@ -122,14 +124,16 @@ fun AlertsScreen(
                     Column {
                         Text(
                             text = stringResource(R.string.earthquakes_section_title),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
+                            lineHeight = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(R.string.earthquakes_section_subtitle),
-                            color = TextSecondary,
-                            fontSize = 11.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
                         )
                     }
                 }
@@ -141,16 +145,18 @@ fun AlertsScreen(
                                 quakes.isLoading -> stringResource(R.string.earthquakes_checking)
                                 else -> stringResource(R.string.earthquakes_none)
                             },
-                            color = TextSecondary,
-                            fontSize = 13.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
                         )
                     }
                 } else if (quakes.hasError) {
                     item(key = "quake_stale") {
                         Text(
                             text = stringResource(R.string.earthquakes_stale),
-                            color = TextSecondary,
-                            fontSize = 12.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
@@ -161,7 +167,7 @@ fun AlertsScreen(
                         else -> RoyalBlue
                     }
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(16.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -185,6 +191,7 @@ fun AlertsScreen(
                                         ),
                                         color = quakeColor,
                                         fontSize = 13.sp,
+                                        lineHeight = 18.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -193,8 +200,9 @@ fun AlertsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = quake.place,
-                                    color = PrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 15.sp,
+                                    lineHeight = 20.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -205,14 +213,16 @@ fun AlertsScreen(
                                         quake.depthKm.toInt(),
                                         TimeUtils.formatAgo(quake.timeMillis)
                                     ),
-                                    color = TextPrimaryNavy,
-                                    fontSize = 13.sp
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = stringResource(R.string.earthquakes_source_note),
-                                    color = TextSecondary,
-                                    fontSize = 11.sp
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 11.sp,
+                                    lineHeight = 15.sp
                                 )
                             }
                         }
@@ -221,8 +231,9 @@ fun AlertsScreen(
                 item(key = "announcements_header") {
                     Text(
                         text = stringResource(R.string.alerts_official_section),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
+                        lineHeight = 22.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -236,8 +247,9 @@ fun AlertsScreen(
                         } else {
                             stringResource(R.string.alerts_no_past)
                         },
-                        color = TextSecondary,
-                        fontSize = 13.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
                     )
                 }
             }
@@ -247,7 +259,7 @@ fun AlertsScreen(
 
                 Card(
                     onClick = { onAnnouncementSelected(alert) },
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -276,22 +288,25 @@ fun AlertsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = alert.title,
-                                color = PrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 16.sp,
+                                lineHeight = 22.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = alert.body,
-                                color = TextPrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 13.sp,
+                                lineHeight = 18.sp,
                                 maxLines = 2
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = stringResource(R.string.alerts_meta, alert.issuingAgency, alert.publishedAt),
-                                color = TextSecondary,
-                                fontSize = 11.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
                             )
                         }
                     }

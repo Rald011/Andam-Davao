@@ -19,9 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,6 +38,38 @@ import com.example.andamdavao.R
 import com.example.andamdavao.ui.theme.*
 
 @Composable
+fun LauncherLogoIcon(
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null
+) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(24))
+    ) {
+        Image(
+            painter = painterResource(
+                if (isDark) R.drawable.ic_logo_background_dark else R.drawable.ic_launcher_background
+            ),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .scale(1.5f)
+        )
+        Image(
+            painter = painterResource(
+                if (isDark) R.drawable.ic_logo_foreground_dark else R.drawable.ic_launcher_foreground
+            ),
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .scale(1.5f)
+        )
+    }
+}
+
+@Composable
 fun AndamShieldLogo(
     modifier: Modifier = Modifier,
     showTagline: Boolean = true
@@ -43,17 +78,16 @@ fun AndamShieldLogo(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_andam_logo),
-            contentDescription = stringResource(R.string.logo_content_description),
-            modifier = Modifier.size(120.dp)
+        LauncherLogoIcon(
+            modifier = Modifier.size(120.dp),
+            contentDescription = stringResource(R.string.logo_content_description)
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = stringResource(R.string.brand_andam),
-            color = PrimaryNavy,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 28.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 2.sp
@@ -70,7 +104,7 @@ fun AndamShieldLogo(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.brand_tagline),
-                color = PrimaryNavy,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -121,7 +155,7 @@ fun EvacuationStatusBadge(
         "open" -> StatusVerifiedGreen to SurfaceWhite
         "full" -> StatusCautionAmber to SurfaceWhite
         "closed" -> CrimsonRed to SurfaceWhite
-        else -> LightGrayBackground to TextSecondary
+        else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Surface(
@@ -164,7 +198,7 @@ fun AndamBottomNavigation(
     val tabs = listOf(NavTab.Home, NavTab.Map, NavTab.Alerts, NavTab.More)
 
     Surface(
-        color = SurfaceWhite,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -203,7 +237,7 @@ fun AndamBottomNavigation(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = null,
-                            tint = if (isSelected) CrimsonRed else PrimaryNavy,
+                            tint = if (isSelected) CrimsonRed else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp)
                         )
 
@@ -219,6 +253,7 @@ fun AndamBottomNavigation(
                                     text = if (badge > 9) stringResource(R.string.nav_badge_more) else badge.toString(),
                                     color = SurfaceWhite,
                                     fontSize = 9.sp,
+                                    lineHeight = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -230,8 +265,9 @@ fun AndamBottomNavigation(
                     Text(
                         text = tabTitle,
                         fontSize = 11.sp,
+                        lineHeight = 15.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) CrimsonRed else PrimaryNavy
+                        color = if (isSelected) CrimsonRed else MaterialTheme.colorScheme.onSurface
                     )
 
                     if (isSelected) {

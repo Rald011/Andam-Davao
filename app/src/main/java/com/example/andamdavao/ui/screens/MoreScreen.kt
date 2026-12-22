@@ -90,7 +90,7 @@ fun MoreScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         TopWaveAccent(height = 160f)
 
@@ -106,7 +106,7 @@ fun MoreScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Surface(
-                        color = SurfaceWhite,
+                        color = MaterialTheme.colorScheme.surface,
                         shape = CircleShape,
                         shadowElevation = 4.dp,
                         modifier = Modifier.size(72.dp)
@@ -119,7 +119,7 @@ fun MoreScreen(
                                 } else {
                                     stringResource(R.string.more_guest_profile_description)
                                 },
-                                tint = PrimaryNavy,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(40.dp)
                             )
                         }
@@ -129,14 +129,16 @@ fun MoreScreen(
 
                     Text(
                         text = signedIn?.displayName ?: stringResource(R.string.more_guest_name),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 18.sp,
+                        lineHeight = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = signedIn?.let { roleLabel(it.role) } ?: stringResource(R.string.more_signed_out),
-                        color = TextSecondary,
-                        fontSize = 13.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
                     )
 
                     if (authMessage != null) {
@@ -145,6 +147,7 @@ fun MoreScreen(
                             text = authMessage.orEmpty(),
                             color = RoyalBlue,
                             fontSize = 12.sp,
+                            lineHeight = 16.sp,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -155,7 +158,7 @@ fun MoreScreen(
 
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -174,14 +177,15 @@ fun MoreScreen(
                                     Icon(
                                         imageVector = option.icon,
                                         contentDescription = option.title,
-                                        tint = PrimaryNavy,
+                                        tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(22.dp)
                                     )
                                     Spacer(modifier = Modifier.width(14.dp))
                                     Text(
                                         text = option.title,
-                                        color = TextPrimaryNavy,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 15.sp,
+                                        lineHeight = 20.sp,
                                         fontWeight = FontWeight.Medium
                                     )
                                 }
@@ -189,14 +193,14 @@ fun MoreScreen(
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = stringResource(R.string.action_open),
-                                    tint = TextSecondary
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
                             if (index < options.size - 1) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = DividerGray
+                                    color = MaterialTheme.colorScheme.outline
                                 )
                             }
                         }
@@ -216,8 +220,9 @@ fun MoreScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.action_sign_out),
-                            color = PrimaryNavy,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 15.sp,
+                            lineHeight = 20.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }

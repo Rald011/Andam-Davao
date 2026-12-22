@@ -96,10 +96,10 @@ fun GuidesScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -112,14 +112,15 @@ fun GuidesScreen() {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.MenuBook,
                     contentDescription = stringResource(R.string.guides_icon_description),
-                    tint = PrimaryNavy,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(R.string.guides_screen_title),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
+                    lineHeight = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -132,7 +133,7 @@ fun GuidesScreen() {
         ) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = PrimaryNavy),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -145,15 +146,17 @@ fun GuidesScreen() {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.guides_banner_title),
-                                color = SurfaceWhite,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontSize = 18.sp,
+                                lineHeight = 24.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = stringResource(R.string.guides_banner_subtitle),
-                                color = IceBlue,
-                                fontSize = 13.sp
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
                             )
                         }
 
@@ -182,7 +185,7 @@ fun GuidesScreen() {
                     onClick = {
                         expandedTitle = if (isExpanded) null else guide.title
                     },
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(14.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -198,7 +201,7 @@ fun GuidesScreen() {
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Surface(
-                                    color = IceBlue,
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.size(40.dp)
                                 ) {
@@ -206,7 +209,7 @@ fun GuidesScreen() {
                                         Icon(
                                             imageVector = guide.icon,
                                             contentDescription = null,
-                                            tint = PrimaryNavy,
+                                            tint = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.size(22.dp)
                                         )
                                     }
@@ -215,14 +218,16 @@ fun GuidesScreen() {
                                 Column {
                                     Text(
                                         text = guide.title,
-                                        color = PrimaryNavy,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 15.sp,
+                                        lineHeight = 20.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = guide.summary,
-                                        color = TextSecondary,
-                                        fontSize = 11.sp
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp,
+                                        lineHeight = 15.sp
                                     )
                                 }
                             }
@@ -234,13 +239,13 @@ fun GuidesScreen() {
                                 } else {
                                     stringResource(R.string.action_expand)
                                 },
-                                tint = TextSecondary
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
                         if (isExpanded) {
                             Spacer(modifier = Modifier.height(14.dp))
-                            HorizontalDivider(color = DividerGray)
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                             Spacer(modifier = Modifier.height(12.dp))
 
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -250,11 +255,12 @@ fun GuidesScreen() {
                                             text = "• ",
                                             color = CrimsonRed,
                                             fontSize = 14.sp,
+                                            lineHeight = 19.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = point,
-                                            color = TextPrimaryNavy,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             fontSize = 13.sp,
                                             lineHeight = 18.sp
                                         )

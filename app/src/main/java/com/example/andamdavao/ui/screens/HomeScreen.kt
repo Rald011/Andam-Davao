@@ -1,6 +1,5 @@
 package com.example.andamdavao.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.andamdavao.R
 import com.example.andamdavao.data.model.PublicAnnouncement
+import com.example.andamdavao.ui.components.LauncherLogoIcon
 import com.example.andamdavao.utils.TimeUtils
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -71,12 +70,12 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
             Surface(
-                color = SurfaceWhite,
+                color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -88,10 +87,9 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_andam_logo),
-                            contentDescription = stringResource(R.string.logo_content_description),
-                            modifier = Modifier.size(44.dp)
+                        LauncherLogoIcon(
+                            modifier = Modifier.size(44.dp),
+                            contentDescription = stringResource(R.string.logo_content_description)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
@@ -99,12 +97,14 @@ fun HomeScreen(
                                 text = stringResource(R.string.brand_full_name),
                                 color = CrimsonRed,
                                 fontSize = 16.sp,
+                                lineHeight = 22.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
                                 text = stringResource(R.string.brand_tagline),
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
+                                lineHeight = 14.sp,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -115,7 +115,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.home_notifications_description),
-                                tint = PrimaryNavy,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -140,7 +140,9 @@ fun HomeScreen(
                 Box(modifier = Modifier.padding(16.dp)) {
                     Card(
                         onClick = { onAnnouncementSelected(alert) },
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFDE8E8)),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                        ),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -170,13 +172,15 @@ fun HomeScreen(
                                     text = alert.title,
                                     color = alertColor,
                                     fontSize = 15.sp,
+                                    lineHeight = 20.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = alert.body,
-                                    color = TextPrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     maxLines = 2
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -185,6 +189,7 @@ fun HomeScreen(
                                         text = stringResource(R.string.action_view_details),
                                         color = alertColor,
                                         fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Icon(
@@ -222,12 +227,12 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.home_search_placeholder), fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.home_search_placeholder), fontSize = 14.sp, lineHeight = 19.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = stringResource(R.string.action_search),
-                            tint = TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     singleLine = true,
@@ -235,8 +240,8 @@ fun HomeScreen(
                     keyboardActions = KeyboardActions(onSearch = { onNavigateToCenters(searchQuery) }),
                     shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = SurfaceWhite,
-                        unfocusedContainerColor = SurfaceWhite,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         focusedBorderColor = RoyalBlue,
                         unfocusedBorderColor = Color.Transparent
                     ),
@@ -299,14 +304,16 @@ fun HomeScreen(
             ) {
                 Text(
                     text = stringResource(R.string.home_latest_updates),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = stringResource(R.string.home_see_all),
                     color = CrimsonRed,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { onNavigateToAlerts() }
                 )
@@ -319,8 +326,9 @@ fun HomeScreen(
             item {
                 Text(
                     text = stringResource(R.string.alerts_no_active),
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
@@ -330,7 +338,7 @@ fun HomeScreen(
             item(key = announcement.id) {
                 Card(
                     onClick = { onAnnouncementSelected(announcement) },
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -343,7 +351,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            color = IceBlue,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.size(50.dp)
                         ) {
@@ -360,21 +368,23 @@ fun HomeScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = announcement.title,
-                                color = PrimaryNavy,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
+                                lineHeight = 19.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.alerts_meta, announcement.issuingAgency, announcement.publishedAt),
-                                color = TextSecondary,
-                                fontSize = 11.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
                             )
                         }
                         Icon(
                             imageVector = Icons.Default.ChevronRight,
                             contentDescription = stringResource(R.string.home_details_description),
-                            tint = TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -392,7 +402,7 @@ fun QuickActionCard(
 ) {
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier
@@ -406,14 +416,15 @@ fun QuickActionCard(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = PrimaryNavy,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(32.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = title,
-                color = PrimaryNavy,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 13.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )

@@ -19,6 +19,12 @@ val TextPrimaryNavy = Color(0xFF102D69)
 val TextSecondary = Color(0xFF5A6981)
 val DividerGray = Color(0xFFE0E5EC)
 
+val DarkBackground = Color(0xFF0E1420)
+val DarkSurface = Color(0xFF171F2E)
+val DarkSurfaceVariant = Color(0xFF222D42)
+val DarkTextSecondary = Color(0xFFB4C0D6)
+val DarkDivider = Color(0xFF34415A)
+
 /**
  * One table for evacuation center status colors so the map legend and the map pins
  * always paint the same status in the same color.

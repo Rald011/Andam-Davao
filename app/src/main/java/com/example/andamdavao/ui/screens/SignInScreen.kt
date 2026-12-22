@@ -18,7 +18,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -90,7 +89,8 @@ fun SignInScreen(
 
     val view = LocalView.current
     val isInEditMode = view.isInEditMode
-    DisposableEffect(view) {
+    val lightSystemBars = !LocalIsDarkTheme.current
+    DisposableEffect(view, lightSystemBars) {
         val activity = if (isInEditMode) null else view.context.findActivity()
         if (activity == null) {
             onDispose { }
@@ -116,8 +116,8 @@ fun SignInScreen(
             val controller = WindowCompat.getInsetsController(window, view)
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
-            controller.isAppearanceLightStatusBars = true
-            controller.isAppearanceLightNavigationBars = true
+            controller.isAppearanceLightStatusBars = lightSystemBars
+            controller.isAppearanceLightNavigationBars = lightSystemBars
         }
     }
 
@@ -181,31 +181,31 @@ fun SignInScreen(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = TextPrimaryNavy,
-        unfocusedTextColor = TextPrimaryNavy,
-        disabledTextColor = TextPrimaryNavy,
-        focusedContainerColor = SurfaceWhite,
-        unfocusedContainerColor = SurfaceWhite,
-        disabledContainerColor = LightGrayBackground,
-        focusedBorderColor = PrimaryNavy,
-        unfocusedBorderColor = TextPrimaryNavy,
-        disabledBorderColor = DividerGray,
-        focusedLabelColor = TextPrimaryNavy,
-        unfocusedLabelColor = TextPrimaryNavy,
-        disabledLabelColor = TextPrimaryNavy,
-        focusedPlaceholderColor = TextPrimaryNavy,
-        unfocusedPlaceholderColor = TextPrimaryNavy,
-        cursorColor = PrimaryNavy
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        disabledTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedContainerColor = MaterialTheme.colorScheme.surface,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+        disabledContainerColor = MaterialTheme.colorScheme.background,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.onSurface,
+        disabledBorderColor = MaterialTheme.colorScheme.outline,
+        focusedLabelColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
+        disabledLabelColor = MaterialTheme.colorScheme.onSurface,
+        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurface,
+        cursorColor = MaterialTheme.colorScheme.primary
     )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -219,7 +219,7 @@ fun SignInScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_back),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.width(4.dp))
@@ -230,15 +230,16 @@ fun SignInScreen(
                         } else {
                             stringResource(R.string.action_sign_in)
                         },
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 20.sp,
+                        lineHeight = 27.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = stringResource(R.string.sign_in_subtitle),
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -269,14 +270,15 @@ fun SignInScreen(
                         Text(
                             text = stringResource(R.string.action_sign_in),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = PrimaryNavy,
-                        selectedLabelColor = SurfaceWhite,
-                        containerColor = SurfaceWhite,
-                        labelColor = PrimaryNavy
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        labelColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -293,14 +295,15 @@ fun SignInScreen(
                         Text(
                             text = stringResource(R.string.action_create_account),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = PrimaryNavy,
-                        selectedLabelColor = SurfaceWhite,
-                        containerColor = SurfaceWhite,
-                        labelColor = PrimaryNavy
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        labelColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -369,7 +372,7 @@ fun SignInScreen(
                             } else {
                                 stringResource(R.string.action_show_password)
                             },
-                            tint = TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
@@ -392,6 +395,7 @@ fun SignInScreen(
                         text = stringResource(R.string.action_forgot_password),
                         color = RoyalBlue,
                         fontSize = 13.sp,
+                        lineHeight = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -421,8 +425,9 @@ fun SignInScreen(
                     )
                     Text(
                         text = consentLabel,
-                        color = TextPrimaryNavy,
-                        fontSize = 13.sp
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp
                     )
                 }
                 TextButton(
@@ -433,6 +438,7 @@ fun SignInScreen(
                         text = stringResource(R.string.action_read_privacy_policy),
                         color = RoyalBlue,
                         fontSize = 13.sp,
+                        lineHeight = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -444,6 +450,7 @@ fun SignInScreen(
                     text = errorMessage,
                     color = CrimsonRed,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -452,6 +459,7 @@ fun SignInScreen(
                     text = authMessage.orEmpty(),
                     color = StatusVerifiedGreen,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -468,10 +476,10 @@ fun SignInScreen(
                 },
                 enabled = canSubmit,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryNavy,
-                    contentColor = SurfaceWhite,
-                    disabledContainerColor = Color(0xFFC3CFE0),
-                    disabledContentColor = PrimaryNavy
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
@@ -480,7 +488,7 @@ fun SignInScreen(
             ) {
                 if (isWorking) {
                     CircularProgressIndicator(
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.primary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(20.dp)
                     )
@@ -492,6 +500,7 @@ fun SignInScreen(
                             stringResource(R.string.action_sign_in)
                         },
                         fontSize = 15.sp,
+                        lineHeight = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -502,7 +511,7 @@ fun SignInScreen(
             OutlinedButton(
                 onClick = startGoogleSignIn,
                 enabled = !isWorking,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryNavy),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -510,8 +519,9 @@ fun SignInScreen(
             ) {
                 Text(
                     text = stringResource(R.string.action_continue_with_google),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 15.sp,
+                    lineHeight = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
             }

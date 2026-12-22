@@ -68,10 +68,10 @@ fun EmergencyContactsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = SurfaceWhite,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -85,13 +85,14 @@ fun EmergencyContactsScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_back),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Text(
                     text = stringResource(R.string.contacts_screen_title),
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
+                    lineHeight = 27.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -107,7 +108,7 @@ fun EmergencyContactsScreen(
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = stringResource(R.string.contacts_add_contact),
-                        tint = PrimaryNavy
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -118,6 +119,7 @@ fun EmergencyContactsScreen(
                 text = visibleError,
                 color = CrimsonRed,
                 fontSize = 12.sp,
+                lineHeight = 16.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
@@ -131,7 +133,7 @@ fun EmergencyContactsScreen(
                         .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = PrimaryNavy)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -146,23 +148,27 @@ fun EmergencyContactsScreen(
                         if (visibleError != null) {
                             Button(
                                 onClick = viewModel::retry,
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
                                 shape = RoundedCornerShape(20.dp)
                             ) {
-                                Text(stringResource(R.string.action_retry), color = SurfaceWhite, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.action_retry), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = null,
-                                tint = TextSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(40.dp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.contacts_empty),
-                                color = TextSecondary,
-                                fontSize = 13.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
                             )
                         }
                     }
@@ -230,12 +236,12 @@ fun EmergencyContactsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(R.string.action_cancel), color = PrimaryNavy)
+                    Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurface)
                 }
             },
-            containerColor = SurfaceWhite,
-            titleContentColor = PrimaryNavy,
-            textContentColor = PrimaryNavy
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -249,7 +255,7 @@ private fun EmergencyContactCard(
 ) {
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
@@ -258,30 +264,34 @@ private fun EmergencyContactCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = contact.name,
-                    color = PrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
+                    lineHeight = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
                 if (contact.relationship.isNotBlank()) {
                     Text(
                         text = contact.relationship,
-                        color = TextSecondary,
-                        fontSize = 12.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = contact.phone,
-                    color = TextPrimaryNavy,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp,
+                    lineHeight = 19.sp,
                     fontWeight = FontWeight.Medium
                 )
                 if (contact.notes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = contact.notes,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
+                        lineHeight = 16.sp,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -290,7 +300,7 @@ private fun EmergencyContactCard(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Surface(
-                    color = IceBlue,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = CircleShape,
                     modifier = Modifier.size(48.dp)
                 ) {
@@ -330,15 +340,15 @@ private fun ContactEditorDialog(
     var notes by remember(contact) { mutableStateOf(contact?.notes.orEmpty()) }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = TextPrimaryNavy,
-        unfocusedTextColor = TextPrimaryNavy,
-        focusedContainerColor = SurfaceWhite,
-        unfocusedContainerColor = SurfaceWhite,
-        focusedBorderColor = PrimaryNavy,
-        unfocusedBorderColor = TextPrimaryNavy,
-        focusedLabelColor = TextPrimaryNavy,
-        unfocusedLabelColor = TextPrimaryNavy,
-        cursorColor = PrimaryNavy
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedContainerColor = MaterialTheme.colorScheme.surface,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.onSurface,
+        focusedLabelColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
+        cursorColor = MaterialTheme.colorScheme.primary
     )
 
     AlertDialog(
@@ -419,6 +429,7 @@ private fun ContactEditorDialog(
                         text = error,
                         color = CrimsonRed,
                         fontSize = 12.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -443,23 +454,23 @@ private fun ContactEditorDialog(
             ) {
                 if (isSaving) {
                     CircularProgressIndicator(
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.primary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(18.dp)
                     )
                 } else {
-                    Text(stringResource(R.string.action_save), color = PrimaryNavy, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.action_save), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isSaving) {
-                Text(stringResource(R.string.action_cancel), color = PrimaryNavy)
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurface)
             }
         },
-        containerColor = SurfaceWhite,
-        titleContentColor = PrimaryNavy,
-        textContentColor = PrimaryNavy
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface
     )
 }
 

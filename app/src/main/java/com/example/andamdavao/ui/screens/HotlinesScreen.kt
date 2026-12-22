@@ -48,10 +48,10 @@ fun HotlinesScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Surface(
-            color = PrimaryNavy,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -61,7 +61,7 @@ fun HotlinesScreen() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = SurfaceWhite.copy(alpha = 0.2f),
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
                     shape = CircleShape,
                     modifier = Modifier.size(54.dp)
                 ) {
@@ -69,7 +69,7 @@ fun HotlinesScreen() {
                         Icon(
                             imageVector = Icons.Default.Headset,
                             contentDescription = stringResource(R.string.hotlines_icon_description),
-                            tint = SurfaceWhite,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(30.dp)
                         )
                     }
@@ -80,14 +80,16 @@ fun HotlinesScreen() {
                 Column {
                     Text(
                         text = stringResource(R.string.hotlines_header_eyebrow),
-                        color = IceBlue,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 13.sp,
+                        lineHeight = 18.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
                         text = stringResource(R.string.hotlines_header_title),
-                        color = SurfaceWhite,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 18.sp,
+                        lineHeight = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -101,7 +103,7 @@ fun HotlinesScreen() {
         ) {
             items(hotlines) { hotline ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -118,7 +120,7 @@ fun HotlinesScreen() {
                             modifier = Modifier.weight(1f)
                         ) {
                             Surface(
-                                color = IceBlue,
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = CircleShape,
                                 modifier = Modifier.size(44.dp)
                             ) {
@@ -126,7 +128,7 @@ fun HotlinesScreen() {
                                     Icon(
                                         imageVector = Icons.Default.Phone,
                                         contentDescription = null,
-                                        tint = PrimaryNavy,
+                                        tint = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
@@ -137,15 +139,17 @@ fun HotlinesScreen() {
                             Column {
                                 Text(
                                     text = hotline.agency,
-                                    color = PrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 15.sp,
+                                    lineHeight = 20.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = hotline.phoneNumber,
-                                    color = TextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 13.sp,
+                                    lineHeight = 18.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -167,7 +171,10 @@ fun HotlinesScreen() {
                                     // Device has no dialer app.
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
                             shape = RoundedCornerShape(20.dp),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             modifier = Modifier
@@ -178,8 +185,9 @@ fun HotlinesScreen() {
                         ) {
                             Text(
                                 text = stringResource(R.string.action_call),
-                                color = SurfaceWhite,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontSize = 13.sp,
+                                lineHeight = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
