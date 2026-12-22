@@ -4,8 +4,6 @@ import android.Manifest
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -25,7 +23,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -85,11 +82,6 @@ fun EvacuationDirectoryScreen(
     val centersState by viewModel.centers.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val filteredCenters = CenterLogic.filter(centersState.items, searchQuery, selectedFilter)
-
-    // Fade the center list in once when it first composes. LaunchedEffect runs
-    // the alpha animation a single time, and an alpha layer does not delay taps.
-    val enterAlpha = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enterAlpha.animateTo(1f, tween(200)) }
 
     // Distance and nearest-first sorting need location. No-op if permission is not granted.
     LaunchedEffect(hasLocationPermission) {
@@ -218,7 +210,7 @@ fun EvacuationDirectoryScreen(
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize().alpha(enterAlpha.value),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
