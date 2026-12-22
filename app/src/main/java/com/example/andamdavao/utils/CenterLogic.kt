@@ -10,12 +10,12 @@ object CenterLogic {
         statusFilter: String = "All",
         barangayFilter: String = "All"
     ): List<EvacuationCenter> {
-        val q = query.trim()
+        val q = query.trim().replace("-", "")
         return centers.filter { center ->
             val matchesSearch = q.isEmpty() ||
-                    center.centerName.contains(q, ignoreCase = true) ||
-                    center.barangay.contains(q, ignoreCase = true) ||
-                    center.district.contains(q, ignoreCase = true)
+                    center.centerName.replace("-", "").contains(q, ignoreCase = true) ||
+                    center.barangay.replace("-", "").contains(q, ignoreCase = true) ||
+                    center.district.replace("-", "").contains(q, ignoreCase = true)
             val matchesStatus = statusFilter.equals("All", ignoreCase = true) ||
                     center.status.equals(statusFilter, ignoreCase = true)
             val matchesBarangay = barangayFilter.equals("All", ignoreCase = true) ||
