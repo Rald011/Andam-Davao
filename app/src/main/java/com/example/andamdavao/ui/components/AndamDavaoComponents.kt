@@ -121,7 +121,7 @@ fun EvacuationStatusBadge(
         "open" -> StatusVerifiedGreen to SurfaceWhite
         "full" -> StatusCautionAmber to SurfaceWhite
         "closed" -> CrimsonRed to SurfaceWhite
-        else -> LightGrayBackground to TextSecondary
+        else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Surface(
