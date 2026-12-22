@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.example.andamdavao.BuildConfig
 import com.example.andamdavao.R
-import com.example.andamdavao.ui.theme.*
 import com.example.andamdavao.utils.findActivity
 
 // TODO: replace with the real support address before release.
@@ -70,7 +70,8 @@ private fun faqItems(): List<FaqItem> = listOf(
 private fun DarkStatusBarIcons() {
     val view = LocalView.current
     if (!view.isInEditMode) {
-        DisposableEffect(view) {
+        val lightSystemBars = !isSystemInDarkTheme()
+        DisposableEffect(view, lightSystemBars) {
             val activity = view.context.findActivity()
             if (activity == null) {
                 onDispose { }
@@ -78,7 +79,7 @@ private fun DarkStatusBarIcons() {
                 val window = activity.window
                 val controller = WindowCompat.getInsetsController(window, view)
                 val previousLightStatusBars = controller.isAppearanceLightStatusBars
-                controller.isAppearanceLightStatusBars = true
+                controller.isAppearanceLightStatusBars = lightSystemBars
                 onDispose { controller.isAppearanceLightStatusBars = previousLightStatusBars }
             }
         }
@@ -90,7 +91,7 @@ private fun InfoTopBar(title: String, onBackClicked: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SurfaceWhite)
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -99,13 +100,14 @@ private fun InfoTopBar(title: String, onBackClicked: () -> Unit) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.action_back),
-                tint = PrimaryNavy
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
         Text(
             text = title,
-            color = PrimaryNavy,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 20.sp,
+            lineHeight = 27.sp,
             fontWeight = FontWeight.Bold
         )
     }
@@ -116,7 +118,7 @@ private fun InfoCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SurfaceWhite, RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content
@@ -132,7 +134,7 @@ fun AboutScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         InfoTopBar(stringResource(R.string.about_title), onBackClicked)
         Column(
@@ -151,29 +153,32 @@ fun AboutScreen(
                     )
                     Spacer(Modifier.width(16.dp))
                     Column {
-                        Text(stringResource(R.string.app_name), color = PrimaryNavy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.app_name), color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
                         Text(
                             stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-                            color = TextPrimaryNavy,
-                            fontSize = 14.sp
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 14.sp,
+                            lineHeight = 19.sp
                         )
                     }
                 }
             }
             InfoCard {
-                Text(stringResource(R.string.about_section_about), color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.about_section_about), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(R.string.about_description),
-                    color = TextPrimaryNavy,
-                    fontSize = 14.sp
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
                 )
             }
             InfoCard {
-                Text(stringResource(R.string.about_section_sign_in_required), color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.about_section_sign_in_required), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(R.string.about_sign_in_description),
-                    color = TextPrimaryNavy,
-                    fontSize = 14.sp
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
                 )
             }
             // TODO: add data sources and credits here.
@@ -188,11 +193,12 @@ fun AboutScreen(
                     Text(
                         stringResource(R.string.privacy_policy),
                         modifier = Modifier.weight(1f),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 15.sp,
+                        lineHeight = 20.sp,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(">", color = PrimaryNavy, fontSize = 18.sp)
+                    Text(">", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 24.sp)
                 }
             }
         }
@@ -219,15 +225,16 @@ private fun FaqRow(item: FaqItem) {
             Text(
                 item.question,
                 modifier = Modifier.weight(1f),
-                color = PrimaryNavy,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 15.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            Text(if (expanded) "−" else "+", color = PrimaryNavy, fontSize = 20.sp)
+            Text(if (expanded) "−" else "+", color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, lineHeight = 27.sp)
         }
         if (expanded) {
             Spacer(Modifier.height(6.dp))
-            Text(item.answer, color = TextPrimaryNavy, fontSize = 14.sp)
+            Text(item.answer, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 19.sp)
         }
     }
 }
@@ -240,7 +247,7 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightGrayBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         InfoTopBar(stringResource(R.string.help_title), onBackClicked)
         Column(
@@ -251,9 +258,9 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             InfoCard {
-                Text(stringResource(R.string.help_faq_title), color = PrimaryNavy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.help_faq_title), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
                 faqItems().forEachIndexed { index, item ->
-                    if (index > 0) HorizontalDivider(color = DividerGray)
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     FaqRow(item)
                 }
             }
@@ -281,11 +288,12 @@ fun HelpSupportScreen(onBackClicked: () -> Unit) {
                     Text(
                         stringResource(R.string.help_contact_us),
                         modifier = Modifier.weight(1f),
-                        color = PrimaryNavy,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 15.sp,
+                        lineHeight = 20.sp,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(">", color = PrimaryNavy, fontSize = 18.sp)
+                    Text(">", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 24.sp)
                 }
             }
         }
