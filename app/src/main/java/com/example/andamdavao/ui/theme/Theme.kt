@@ -21,20 +21,24 @@ private val LightColorScheme = lightColorScheme(
     onSecondary = SurfaceWhite,
     onBackground = TextPrimaryNavy,
     onSurface = TextPrimaryNavy,
-    surfaceVariant = IceBlue
+    onSurfaceVariant = TextSecondary,
+    surfaceVariant = IceBlue,
+    outline = DividerGray
 )
 
 private val DarkColorScheme = darkColorScheme(
     primary = RoyalBlue,
     secondary = CrimsonRed,
     tertiary = IceBlue,
-    background = PrimaryNavy,
-    surface = PrimaryNavy,
+    background = DarkBackground,
+    surface = DarkSurface,
     onPrimary = SurfaceWhite,
     onSecondary = SurfaceWhite,
     onBackground = SurfaceWhite,
     onSurface = SurfaceWhite,
-    surfaceVariant = PrimaryNavy
+    onSurfaceVariant = DarkTextSecondary,
+    surfaceVariant = DarkSurfaceVariant,
+    outline = DarkDivider
 )
 
 @Composable
@@ -47,7 +51,7 @@ fun AndamDavaoTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
+            window.statusBarColor = PrimaryNavy.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
         }
     }
