@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,10 +30,6 @@ import androidx.compose.ui.unit.sp
 import com.example.andamdavao.R
 import com.example.andamdavao.data.model.ForecastState
 import com.example.andamdavao.ui.theme.CrimsonRed
-import com.example.andamdavao.ui.theme.PrimaryNavy
-import com.example.andamdavao.ui.theme.SurfaceWhite
-import com.example.andamdavao.ui.theme.TextPrimaryNavy
-import com.example.andamdavao.ui.theme.TextSecondary
 import com.example.andamdavao.utils.ForecastParser
 import kotlin.math.roundToInt
 
@@ -42,7 +39,7 @@ fun ForecastCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.fillMaxWidth()
@@ -50,7 +47,7 @@ fun ForecastCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = stringResource(R.string.forecast_title),
-                color = PrimaryNavy,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -63,7 +60,7 @@ fun ForecastCard(
                     } else {
                         stringResource(R.string.forecast_loading)
                     },
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp
                 )
             } else {
@@ -84,7 +81,7 @@ fun ForecastCard(
                             ) {
                                 Text(
                                     text = ForecastParser.dayLabel(day.date),
-                                    color = PrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -99,20 +96,20 @@ fun ForecastCard(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = stringResource(R.string.forecast_high, day.high.roundToInt()),
-                                    color = TextPrimaryNavy,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = stringResource(R.string.forecast_low, day.low.roundToInt()),
-                                    color = TextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 12.sp
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = day.rainChance?.let { stringResource(R.string.forecast_rain_chance, it) }
                                         ?: stringResource(R.string.forecast_rain_chance_unknown),
-                                    color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else TextSecondary,
+                                    color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp,
                                     textAlign = TextAlign.Center
                                 )
@@ -127,7 +124,7 @@ fun ForecastCard(
                     } else {
                         stringResource(R.string.forecast_footnote)
                     },
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp
                 )
             }
