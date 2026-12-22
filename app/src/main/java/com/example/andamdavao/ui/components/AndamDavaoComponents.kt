@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -181,7 +182,6 @@ fun EvacuationStatusBadge(
 
 // Scales content to pressedScale while the interaction source reports pressed.
 // Pass the same source to the clickable component so scale and ripple stay in sync.
-@Composable
 fun Modifier.pressScale(
     interactionSource: InteractionSource,
     pressedScale: Float = 0.97f
@@ -191,7 +191,7 @@ fun Modifier.pressScale(
         targetValue = if (isPressed) pressedScale else 1f,
         animationSpec = tween(durationMillis = 100)
     )
-    then(graphicsLayer { scaleX = scale; scaleY = scale })
+    this.graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
 sealed class NavTab(val route: String, val titleRes: Int, val icon: ImageVector, val badgeCount: Int = 0) {
