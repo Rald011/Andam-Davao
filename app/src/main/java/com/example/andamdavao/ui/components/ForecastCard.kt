@@ -48,6 +48,7 @@ fun ForecastCard(
                 text = stringResource(R.string.forecast_title),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 15.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -60,7 +61,8 @@ fun ForecastCard(
                         stringResource(R.string.forecast_loading)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
             } else {
                 Row(
@@ -86,12 +88,14 @@ fun ForecastCard(
                                     text = ForecastParser.dayLabel(day.date),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = ForecastParser.symbolFor(day.weatherCode),
                                     fontSize = 22.sp,
+                                    lineHeight = 30.sp,
                                     modifier = Modifier.semantics {
                                         contentDescription = day.condition
                                     }
@@ -101,12 +105,14 @@ fun ForecastCard(
                                     text = stringResource(R.string.forecast_high, day.high.roundToInt()),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 14.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = stringResource(R.string.forecast_low, day.low.roundToInt()),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 12.sp
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
@@ -114,6 +120,7 @@ fun ForecastCard(
                                         ?: stringResource(R.string.forecast_rain_chance_unknown),
                                     color = if ((day.rainChance ?: 0) >= 60) CrimsonRed else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp,
+                                    lineHeight = 15.sp,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -128,7 +135,8 @@ fun ForecastCard(
                         stringResource(R.string.forecast_footnote)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 10.sp
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp
                 )
             }
         }

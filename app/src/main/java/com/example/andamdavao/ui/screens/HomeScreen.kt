@@ -99,12 +99,14 @@ fun HomeScreen(
                                 text = stringResource(R.string.brand_full_name),
                                 color = CrimsonRed,
                                 fontSize = 16.sp,
+                                lineHeight = 22.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
                                 text = stringResource(R.string.brand_tagline),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
+                                lineHeight = 14.sp,
                                 fontWeight = FontWeight.Medium
                             )
                         }
@@ -172,6 +174,7 @@ fun HomeScreen(
                                     text = alert.title,
                                     color = alertColor,
                                     fontSize = 15.sp,
+                                    lineHeight = 20.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
@@ -179,6 +182,7 @@ fun HomeScreen(
                                     text = alert.body,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     maxLines = 2
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -187,6 +191,7 @@ fun HomeScreen(
                                         text = stringResource(R.string.action_view_details),
                                         color = alertColor,
                                         fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Icon(
@@ -224,7 +229,7 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.home_search_placeholder), fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.home_search_placeholder), fontSize = 14.sp, lineHeight = 19.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -303,12 +308,14 @@ fun HomeScreen(
                     text = stringResource(R.string.home_latest_updates),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = stringResource(R.string.home_see_all),
                     color = CrimsonRed,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { onNavigateToAlerts() }
                 )
@@ -323,6 +330,7 @@ fun HomeScreen(
                     text = stringResource(R.string.alerts_no_active),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
@@ -364,13 +372,15 @@ fun HomeScreen(
                                 text = announcement.title,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
+                                lineHeight = 19.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.alerts_meta, announcement.issuingAgency, announcement.publishedAt),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
                             )
                         }
                         Icon(
@@ -416,6 +426,7 @@ fun QuickActionCard(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 13.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
