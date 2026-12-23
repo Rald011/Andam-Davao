@@ -12,6 +12,8 @@ This is a group project, and the original repository is daku48/Andam-Davao. My p
 - GDACS auto-alerts with Firebase Cloud Messaging push ([#15](https://github.com/daku48/Andam-Davao/pull/15))
 - A manual demo-alert workflow and a PAGASA default in the dashboard form ([#16](https://github.com/daku48/Andam-Davao/pull/16))
 
+Later work on this fork includes dark mode, a redesigned Home screen and updated hotlines.
+
 ## Features
 
 - Required sign-in with email and password or Google. Account creation, password reset, sign out, and account deletion are supported.
@@ -20,6 +22,9 @@ This is a group project, and the original repository is daku48/Andam-Davao. My p
 - My Emergency Contacts stores each user's contacts in Firebase Realtime Database with add, edit, delete, and dial actions.
 - Public alerts are delivered through Firebase Cloud Messaging with per-category notification settings.
 - MainActivity logs its lifecycle callbacks under the `AndamLifecycle` log tag.
+- A theme setting switches between light, dark and system.
+- Davao City current weather and a 7-day forecast come from Open-Meteo, not an official PAGASA bulletin.
+- Emergency hotlines open the dialer, including CDRRMO operations mobile numbers.
 
 ## Admin dashboard and auto-alerts
 
