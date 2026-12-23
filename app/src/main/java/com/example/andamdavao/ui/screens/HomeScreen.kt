@@ -87,7 +87,7 @@ fun HomeScreen(
     ) {
         item {
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = PrimaryNavy,
                 shadowElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -107,14 +107,14 @@ fun HomeScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.brand_full_name),
-                                color = CrimsonRed,
+                                color = SurfaceWhite,
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
                                 text = stringResource(R.string.brand_tagline),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = SurfaceWhite.copy(alpha = 0.8f),
                                 fontSize = 10.sp,
                                 lineHeight = 14.sp,
                                 fontWeight = FontWeight.Medium
@@ -130,7 +130,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.home_notifications_description),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = SurfaceWhite,
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -255,7 +255,9 @@ fun HomeScreen(
                     QuickActionCard(
                         title = stringResource(R.string.home_quick_action_hotlines),
                         icon = Icons.Default.Phone,
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = SurfaceWhite,
+                        iconTint = SurfaceWhite,
+                        containerColor = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -265,6 +267,7 @@ fun HomeScreen(
                         title = stringResource(R.string.home_quick_action_map),
                         icon = Icons.Default.LocationOn,
                         iconTint = quickActionIconColor,
+                        iconBackground = quickActionIconColor.copy(alpha = 0.12f),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -284,6 +287,7 @@ fun HomeScreen(
                         title = stringResource(R.string.home_quick_action_centers),
                         icon = Icons.Default.Apartment,
                         iconTint = quickActionIconColor,
+                        iconBackground = quickActionIconColor.copy(alpha = 0.12f),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -293,6 +297,7 @@ fun HomeScreen(
                         title = stringResource(R.string.home_quick_action_guides),
                         icon = Icons.Default.VerifiedUser,
                         iconTint = quickActionIconColor,
+                        iconBackground = quickActionIconColor.copy(alpha = 0.12f),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -445,39 +450,49 @@ fun QuickActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
-    iconTint: Color = tint
+    iconTint: Color = tint,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    iconBackground: Color = Color.Transparent
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
         interactionSource = interactionSource,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.pressScale(interactionSource)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(vertical = 18.dp, horizontal = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(32.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(iconBackground)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,
                 color = tint,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Start,
+                modifier = Modifier.weight(1f)
             )
         }
     }
