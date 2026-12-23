@@ -1,9 +1,10 @@
+import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import { get, ref, set } from 'firebase/database';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,14 +60,63 @@ test('announcements: guests read published advisories but not drafts', async () 
   await assertFails(getDoc(doc(guestDb, 'announcements/draft')));
 });
 
-test('evacuation centers: guests read centers but cannot write them', async () => {
+test('evacuation centers: guests read verified centers but cannot write them', async () => {
   await testEnv.withSecurityRulesDisabled(async (context) => {
-    await setDoc(doc(context.firestore(), 'evacuation_centers/center1'), { name: 'Evacuation Center' });
+    await setDoc(doc(context.firestore(), 'evacuation_centers/center1'), {
+      name: 'Evacuation Center',
+      verificationStatus: 'Verified',
+    });
   });
 
   const guestDb = testEnv.unauthenticatedContext().firestore();
   await assertSucceeds(getDoc(doc(guestDb, 'evacuation_centers/center1')));
   await assertFails(setDoc(doc(guestDb, 'evacuation_centers/center1'), { name: 'Fake Center' }));
+});
+
+test('evacuation centers: guests read Verified and Approved but not unverified centers', async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'evacuation_centers/verified'), { verificationStatus: 'Verified' });
+    await setDoc(doc(db, 'evacuation_centers/approved'), { verificationStatus: 'Approved' });
+    await setDoc(doc(db, 'evacuation_centers/pending'), { verificationStatus: 'Awaiting Verification' });
+    await setDoc(doc(db, 'evacuation_centers/missing'), { name: 'No status' });
+  });
+
+  const guestDb = testEnv.unauthenticatedContext().firestore();
+  await assertSucceeds(getDoc(doc(guestDb, 'evacuation_centers/verified')));
+  await assertSucceeds(getDoc(doc(guestDb, 'evacuation_centers/approved')));
+  await assertFails(getDoc(doc(guestDb, 'evacuation_centers/pending')));
+  await assertFails(getDoc(doc(guestDb, 'evacuation_centers/missing')));
+});
+
+test('evacuation centers: the app filtered list query works for guests', async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'evacuation_centers/verified'), { verificationStatus: 'Verified' });
+    await setDoc(doc(db, 'evacuation_centers/approved'), { verificationStatus: 'Approved' });
+    await setDoc(doc(db, 'evacuation_centers/pending'), { verificationStatus: 'Awaiting Verification' });
+  });
+
+  const guestDb = testEnv.unauthenticatedContext().firestore();
+  const snapshot = await assertSucceeds(getDocs(query(
+    collection(guestDb, 'evacuation_centers'),
+    where('verificationStatus', 'in', ['Verified', 'Approved']),
+  )));
+  assert.equal(snapshot.size, 2);
+});
+
+test('evacuation centers: an active admin can read all centers', async () => {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, 'admins/admin1'), { active: true, role: 'admin' });
+    await setDoc(doc(db, 'evacuation_centers/verified'), { verificationStatus: 'Verified' });
+    await setDoc(doc(db, 'evacuation_centers/pending'), { verificationStatus: 'Awaiting Verification' });
+    await setDoc(doc(db, 'evacuation_centers/missing'), { name: 'No status' });
+  });
+
+  const adminDb = testEnv.authenticatedContext('admin1').firestore();
+  const snapshot = await assertSucceeds(getDocs(collection(adminDb, 'evacuation_centers')));
+  assert.equal(snapshot.size, 3);
 });
 
 test('users: a signed-in user manages only their own profile document', async () => {
