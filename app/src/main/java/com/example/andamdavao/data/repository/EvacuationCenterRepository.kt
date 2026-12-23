@@ -4,6 +4,7 @@ import com.example.andamdavao.data.model.EvacuationCenter
 import com.example.andamdavao.utils.VerifiedAtFormatter
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
@@ -44,7 +45,7 @@ class EvacuationCenterRepository {
      */
     fun observePublicEvacuationCenters(): Flow<Result<List<EvacuationCenter>>> = callbackFlow {
         val registration = try {
-            publicQuery().addSnapshotListener { snapshot, error ->
+            publicQuery().addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 when {
                     error != null -> trySend(Result.failure(error))
                     snapshot != null -> {

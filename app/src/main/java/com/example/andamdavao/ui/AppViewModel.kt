@@ -225,12 +225,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (flow.value.items.isEmpty()) {
             val cached = withContext(Dispatchers.IO) { loadCache() }
             if (cached != null) {
-                flow.value = DataState(
-                    items = cached.value,
-                    isLoading = true,
-                    isFromCache = true,
-                    lastUpdatedMillis = cached.savedAtMillis
-                )
+                flow.update { current ->
+                    if (current.items.isEmpty() && current.lastUpdatedMillis == null) {
+                        DataState(
+                            items = cached.value,
+                            isLoading = true,
+                            isFromCache = true,
+                            lastUpdatedMillis = cached.savedAtMillis
+                        )
+                    } else {
+                        current
+                    }
+                }
                 return true
             }
         }

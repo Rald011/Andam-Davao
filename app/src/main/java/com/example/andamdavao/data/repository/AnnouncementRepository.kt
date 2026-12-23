@@ -5,6 +5,7 @@ import com.example.andamdavao.utils.TimeUtils
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
@@ -38,7 +39,7 @@ class AnnouncementRepository {
      */
     fun observePublicAnnouncements(): Flow<Result<List<PublicAnnouncement>>> = callbackFlow {
         val registration = try {
-            publishedQuery().addSnapshotListener { snapshot, error ->
+            publishedQuery().addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 when {
                     error != null -> trySend(Result.failure(error))
                     snapshot != null -> {
