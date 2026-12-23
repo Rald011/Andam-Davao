@@ -437,7 +437,7 @@ class AuthRepository {
         // Fill only the missing fields so a partial doc cannot block merge() writes.
         val now = System.currentTimeMillis()
         val missing = buildMap<String, Any> {
-            if (!snapshot.contains("displayName")) put("displayName", displayName)
+            if (!snapshot.contains("displayName")) put("displayName", displayName.trim().take(59))
             if (!snapshot.contains("createdAt")) put("createdAt", now)
             if (!snapshot.contains("favorites")) put("favorites", emptyList<String>())
         }
