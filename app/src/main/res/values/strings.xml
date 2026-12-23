@@ -177,6 +177,10 @@
     <string name="hotlines_call_description">Call %1$s</string>
     <string name="hotline_national_emergency">National Emergency Hotline</string>
     <string name="hotline_davao_drrmo">Davao City DRRMO</string>
+    <string name="hotline_drrmo_ops_globe_1">CDRRMO Operations (Globe 1)</string>
+    <string name="hotline_drrmo_ops_globe_2">CDRRMO Operations (Globe 2)</string>
+    <string name="hotline_drrmo_ops_smart_1">CDRRMO Operations (Smart 1)</string>
+    <string name="hotline_drrmo_ops_smart_2">CDRRMO Operations (Smart 2)</string>
     <string name="hotline_red_cross">Philippine Red Cross</string>
     <string name="hotline_bfp_davao">BFP Davao City</string>
     <string name="hotline_pnp_davao">PNP Davao City</string>

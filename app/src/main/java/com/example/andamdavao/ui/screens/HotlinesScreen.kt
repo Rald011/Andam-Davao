@@ -40,6 +40,10 @@ fun HotlinesScreen(onBackClicked: () -> Unit) {
         // TODO: verify every number below against official sources before release.
         EmergencyHotline(stringResource(R.string.hotline_national_emergency), "911"),
         EmergencyHotline(stringResource(R.string.hotline_davao_drrmo), "(082) 295-2387"),
+        EmergencyHotline(stringResource(R.string.hotline_drrmo_ops_globe_1), "(0927) 604 5797"),
+        EmergencyHotline(stringResource(R.string.hotline_drrmo_ops_globe_2), "(0906) 367 4671"),
+        EmergencyHotline(stringResource(R.string.hotline_drrmo_ops_smart_1), "(0919) 071 1111"),
+        EmergencyHotline(stringResource(R.string.hotline_drrmo_ops_smart_2), "(0939) 340 5675"),
         EmergencyHotline(stringResource(R.string.hotline_red_cross), "143"),
         EmergencyHotline(stringResource(R.string.hotline_bfp_davao), "(082) 221-0110"),
         EmergencyHotline(stringResource(R.string.hotline_pnp_davao), "(082) 227-5777"),
