@@ -231,7 +231,7 @@ function renderAnnouncementsTable() {
     announcements.forEach(announcement => {
         const tr = document.createElement("tr");
         appendStrongCell(tr, announcement.title);
-        appendCell(tr, announcement.severity);
+        appendBadgeCell(tr, announcement.severity || "-", severityBadgeClass(announcement.severity));
         appendCell(tr, announcement.issuingAgency);
         appendCell(tr, areasText(announcement.affectedAreas));
         appendBadgeCell(tr, String(announcement.status || "draft").toUpperCase(), announcement.status === "published" ? "badge-open" : "badge-full");
@@ -346,6 +346,12 @@ function statusBadgeClass(status) {
 
 function verificationBadgeClass(verificationStatus) {
     return verificationStatus === "Verified" || verificationStatus === "Approved" ? "badge-verified" : "badge-unknown";
+}
+
+function severityBadgeClass(severity) {
+    if (severity === "Emergency") return "badge-emergency";
+    if (severity === "Urgent") return "badge-urgent";
+    return "badge-advisory";
 }
 
 /* ---------- writing to Firestore ---------- */
