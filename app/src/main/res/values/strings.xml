@@ -337,7 +337,7 @@
     <string name="faq_question_favorites">How do I save favorites?</string>
     <string name="faq_answer_favorites">Tap the heart on a center card, the map card, or the detail screen. Open Favorites from More to see them. If you sign in, your favorites are kept with your account.</string>
     <string name="faq_question_account">Do I need an account?</string>
-    <string name="faq_answer_account">No. The map, centers, alerts, hotlines, guides, weather, and notifications all work without one.</string>
+    <string name="faq_answer_account">Yes. Sign in with email and password or Google to use the app.</string>
     <string name="faq_question_account_actions">How do I rename, change my password, or delete my account?</string>
     <string name="faq_answer_account_actions">Open More, then Settings, then the Account section. You need to be signed in.</string>
     <string name="faq_question_alerts">How do I choose which alerts I get?</string>
