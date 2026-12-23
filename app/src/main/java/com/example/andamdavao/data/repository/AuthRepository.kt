@@ -48,6 +48,13 @@ sealed interface ChangePasswordResult {
     data class Failure(val message: String) : ChangePasswordResult
 }
 
+sealed interface SetPasswordResult {
+    data object Success : SetPasswordResult
+    data object EmailUnavailable : SetPasswordResult
+    data object RequiresRecentLogin : SetPasswordResult
+    data class Failure(val message: String) : SetPasswordResult
+}
+
 class AuthRepository {
 
     private val auth: FirebaseAuth? by lazy {
@@ -70,6 +77,11 @@ class AuthRepository {
 
     val currentUser: FirebaseUser?
         get() = auth?.currentUser
+
+    fun hasPassword(): Boolean =
+        auth?.currentUser?.providerData?.any {
+            it.providerId == EmailAuthProvider.PROVIDER_ID
+        } == true
 
     val authState: Flow<AuthUser?> = callbackFlow {
         val authInstance = auth
@@ -202,6 +214,17 @@ class AuthRepository {
         }
     }
 
+    suspend fun reloadUser() {
+        val user = auth?.currentUser ?: return
+        try {
+            user.reload().await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Keep the last known status when reload fails offline.
+        }
+    }
+
     suspend fun deleteAccount(password: String?): DeleteAccountResult {
         val authInstance = auth
             ?: return DeleteAccountResult.Failure("Sign in is unavailable right now.")
@@ -299,6 +322,30 @@ class AuthRepository {
             ChangePasswordResult.Failure("Please sign in again and retry.")
         } catch (e: Exception) {
             ChangePasswordResult.Failure(mapAuthError(e))
+        }
+    }
+
+    suspend fun setPassword(newPassword: String): SetPasswordResult {
+        val user = auth?.currentUser
+            ?: return SetPasswordResult.Failure("You are not signed in.")
+        val email = user.email
+            ?: return SetPasswordResult.EmailUnavailable
+        if (!AuthValidation.isValidPassword(newPassword)) {
+            return SetPasswordResult.Failure("Password must be at least 8 characters.")
+        }
+
+        return try {
+            val credential = EmailAuthProvider.getCredential(email, newPassword)
+            user.linkWithCredential(credential).await()
+            SetPasswordResult.Success
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseAuthRecentLoginRequiredException) {
+            SetPasswordResult.RequiresRecentLogin
+        } catch (e: FirebaseAuthWeakPasswordException) {
+            SetPasswordResult.Failure("Password must be at least 8 characters.")
+        } catch (e: Exception) {
+            SetPasswordResult.Failure(mapAuthError(e))
         }
     }
 

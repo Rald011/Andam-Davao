@@ -32,6 +32,7 @@ import com.example.andamdavao.data.repository.ChangePasswordResult
 import com.example.andamdavao.data.repository.DeleteAccountResult
 import com.example.andamdavao.data.repository.UpdateDisplayNameResult
 import com.example.andamdavao.data.repository.EvacuationCenterRepository
+import com.example.andamdavao.data.repository.SetPasswordResult
 import com.example.andamdavao.data.repository.WeatherRepository
 import com.example.andamdavao.data.repository.mapAuthError
 import com.example.andamdavao.utils.AuthValidation
@@ -91,6 +92,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val accountMessage: StateFlow<String?> = _accountMessage.asStateFlow()
     private val _accountMessageIsError = MutableStateFlow(false)
     val accountMessageIsError: StateFlow<Boolean> = _accountMessageIsError.asStateFlow()
+    private val _hasPassword = MutableStateFlow(false)
+    val hasPassword: StateFlow<Boolean> = _hasPassword.asStateFlow()
+    private val _emailVerified = MutableStateFlow(false)
+    val emailVerified: StateFlow<Boolean> = _emailVerified.asStateFlow()
     private val _themeMode = MutableStateFlow(cache.loadThemeMode())
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
     private val _favorites = MutableStateFlow<Set<String>>(emptySet())
@@ -435,6 +440,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         signedInUid = null
                         canSyncFavorites = false
                         _deleteRequiresPassword.value = false
+                        _hasPassword.value = false
+                        _emailVerified.value = false
                         _authState.value = AuthState.SignedOut
                         _favorites.value = cache.loadGuestFavoriteIds()
                     } else if (!authActionInProgress) {
@@ -471,6 +478,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
+        updateAccountSecurityState()
         _authState.value = AuthState.SignedIn(displayName, role)
     }
 
@@ -593,6 +601,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         signedInUid = null
         canSyncFavorites = false
         _deleteRequiresPassword.value = false
+        _hasPassword.value = false
+        _emailVerified.value = false
         _authState.value = AuthState.SignedOut
         _favorites.value = cache.loadGuestFavoriteIds()
         _authMessage.value = null
@@ -621,14 +631,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun sendEmailVerification() {
+        _accountMessage.value = null
         viewModelScope.launch {
             val result = authRepo.sendEmailVerification()
-            _authMessage.value = if (result.isSuccess) {
+            val message = if (result.isSuccess) {
                 getApplication<Application>().getString(R.string.message_verification_sent)
             } else {
                 mapAuthError(result.exceptionOrNull())
             }
+            _authMessage.value = message
+            _accountMessageIsError.value = result.isFailure
+            _accountMessage.value = message
         }
+    }
+
+    fun refreshAccountState() {
+        updateAccountSecurityState()
+        viewModelScope.launch {
+            authRepo.reloadUser()
+            updateAccountSecurityState()
+        }
+    }
+
+    private fun updateAccountSecurityState() {
+        _hasPassword.value = authRepo.hasPassword()
+        _emailVerified.value = authRepo.currentUser?.isEmailVerified == true
     }
 
     fun deleteAccount(password: String? = null) {
@@ -643,6 +670,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     signedInUid = null
                     canSyncFavorites = false
                     _deleteRequiresPassword.value = false
+                    _hasPassword.value = false
+                    _emailVerified.value = false
                     _favorites.value = cache.loadGuestFavoriteIds()
                     _authState.value = AuthState.SignedOut
                     _authMessage.value =
@@ -718,6 +747,43 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         getApplication<Application>().getString(R.string.message_password_updated)
                 }
                 is ChangePasswordResult.Failure -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = result.message
+                }
+            }
+            _accountActionInProgress.value = false
+        }
+    }
+
+    fun setPassword(newPassword: String, confirmPassword: String) {
+        val validationError = AuthValidation.passwordChangeError(newPassword, confirmPassword)
+        if (validationError != null) {
+            _accountMessageIsError.value = true
+            _accountMessage.value = validationError
+            return
+        }
+        _accountActionInProgress.value = true
+        _accountMessage.value = null
+        viewModelScope.launch {
+            when (val result = authRepo.setPassword(newPassword)) {
+                SetPasswordResult.Success -> {
+                    updateAccountSecurityState()
+                    _hasPassword.value = true
+                    _accountMessageIsError.value = false
+                    _accountMessage.value =
+                        getApplication<Application>().getString(R.string.message_password_set)
+                }
+                SetPasswordResult.EmailUnavailable -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = getApplication<Application>()
+                        .getString(R.string.error_set_password_unavailable)
+                }
+                SetPasswordResult.RequiresRecentLogin -> {
+                    _accountMessageIsError.value = true
+                    _accountMessage.value = getApplication<Application>()
+                        .getString(R.string.message_set_password_requires_recent_login)
+                }
+                is SetPasswordResult.Failure -> {
                     _accountMessageIsError.value = true
                     _accountMessage.value = result.message
                 }
