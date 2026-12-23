@@ -226,26 +226,40 @@ class AuthRepository {
         }
     }
 
-    suspend fun deleteAccount(password: String?): DeleteAccountResult {
+    suspend fun deleteAccount(
+        password: String?,
+        googleIdToken: String? = null
+    ): DeleteAccountResult {
         val authInstance = auth
             ?: return DeleteAccountResult.Failure("Sign in is unavailable right now.")
         val user = authInstance.currentUser
             ?: return DeleteAccountResult.Failure("You are not signed in.")
 
+        if (password == null && googleIdToken == null) {
+            return DeleteAccountResult.RequiresRecentLogin
+        }
+
+        var usedGoogle = false
         return try {
             if (password != null) {
                 val email = user.email
                     ?: return DeleteAccountResult.Failure("This account cannot be deleted here.")
                 val credential = EmailAuthProvider.getCredential(email, password)
                 user.reauthenticate(credential).await()
+            } else {
+                val token = googleIdToken ?: return DeleteAccountResult.RequiresRecentLogin
+                usedGoogle = true
+                val credential = GoogleAuthProvider.getCredential(token, null)
+                user.reauthenticate(credential).await()
             }
 
-            contactRepository.deleteAll(user.uid).getOrElse {
+            val oldContacts = contactRepository.deleteAll(user.uid).getOrElse {
                 return DeleteAccountResult.Failure(
                     "Could not remove your saved emergency contacts. Try again."
                 )
             }
             val deletedProfile = deleteUserDocument(user.uid).getOrElse {
+                contactRepository.restoreAll(user.uid, oldContacts)
                 return DeleteAccountResult.Failure(
                     "Could not remove your saved account data. Try again."
                 )
@@ -256,6 +270,7 @@ class AuthRepository {
                 throw e
             } catch (e: Exception) {
                 restoreUserDocument(user.uid, deletedProfile)
+                contactRepository.restoreAll(user.uid, oldContacts)
                 throw e
             }
             DeleteAccountResult.Success
@@ -264,7 +279,17 @@ class AuthRepository {
         } catch (e: FirebaseAuthRecentLoginRequiredException) {
             DeleteAccountResult.RequiresRecentLogin
         } catch (e: FirebaseAuthInvalidCredentialsException) {
-            DeleteAccountResult.Failure("Incorrect email or password")
+            if (usedGoogle) {
+                DeleteAccountResult.Failure("Choose the same Google account you signed in with.")
+            } else {
+                DeleteAccountResult.Failure("Incorrect email or password")
+            }
+        } catch (e: FirebaseAuthInvalidUserException) {
+            if (usedGoogle) {
+                DeleteAccountResult.Failure("Choose the same Google account you signed in with.")
+            } else {
+                DeleteAccountResult.Failure(mapAuthError(e))
+            }
         } catch (e: Exception) {
             DeleteAccountResult.Failure(mapAuthError(e))
         }

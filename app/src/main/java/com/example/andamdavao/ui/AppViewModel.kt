@@ -658,13 +658,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _emailVerified.value = authRepo.currentUser?.isEmailVerified == true
     }
 
-    fun deleteAccount(password: String? = null) {
+    fun requestDeletePassword() {
+        _deleteRequiresPassword.value = true
+    }
+
+    fun showAccountError(message: String) {
+        _accountMessageIsError.value = true
+        _accountMessage.value = message
+    }
+
+    fun deleteAccount(password: String? = null, googleIdToken: String? = null) {
         val previous = _authState.value
         _authState.value = AuthState.Working
         _authMessage.value = null
         _accountMessage.value = null
         viewModelScope.launch {
-            when (val result = authRepo.deleteAccount(password)) {
+            when (val result = authRepo.deleteAccount(password, googleIdToken)) {
                 DeleteAccountResult.Success -> {
                     signedInUid?.let { cache.clearFavoriteIds(it) }
                     signedInUid = null
@@ -679,9 +688,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 DeleteAccountResult.RequiresRecentLogin -> {
                     _authState.value = previous
-                    _deleteRequiresPassword.value = true
-                    _authMessage.value =
-                        getApplication<Application>().getString(R.string.message_delete_requires_password)
+                    if (authRepo.hasPassword()) {
+                        _deleteRequiresPassword.value = true
+                        _authMessage.value = getApplication<Application>()
+                            .getString(R.string.message_delete_requires_password)
+                    } else {
+                        showAccountError(
+                            getApplication<Application>()
+                                .getString(R.string.message_set_password_requires_recent_login)
+                        )
+                    }
                 }
                 is DeleteAccountResult.Failure -> {
                     _authState.value = if (previous is AuthState.SignedIn) {
