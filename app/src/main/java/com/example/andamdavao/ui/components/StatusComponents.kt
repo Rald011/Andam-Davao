@@ -88,6 +88,7 @@ fun DataStatusBanner(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WeatherCard(
     state: WeatherState,
@@ -144,17 +145,6 @@ fun WeatherCard(
                                 lineHeight = 20.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            val details = buildList {
-                                add(stringResource(R.string.weather_wind, w.windSpeed.toInt()))
-                                w.humidity?.let { add(stringResource(R.string.weather_humidity, it)) }
-                                w.rainProbability?.let { add(stringResource(R.string.weather_rain_chance, it)) }
-                            }.joinToString("  |  ")
-                            Text(
-                                text = details,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp
-                            )
                             val ago = TimeUtils.formatAgo(w.fetchedAtMillis)
                             Text(
                                 text = if (state.isStale) {
@@ -167,6 +157,24 @@ fun WeatherCard(
                                 lineHeight = 15.sp
                             )
                         }
+                    }
+                }
+            }
+
+            if (state is WeatherState.Available) {
+                val w = state.data
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    WeatherStatChip(text = stringResource(R.string.weather_wind, w.windSpeed.toInt()))
+                    w.humidity?.let {
+                        WeatherStatChip(text = stringResource(R.string.weather_humidity, it))
+                    }
+                    w.rainProbability?.let {
+                        WeatherStatChip(text = stringResource(R.string.weather_rain_chance, it))
                     }
                 }
             }
@@ -272,5 +280,21 @@ fun WeatherCard(
                 lineHeight = 14.sp
             )
         }
+    }
+}
+
+@Composable
+private fun WeatherStatChip(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
