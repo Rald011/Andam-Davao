@@ -200,7 +200,7 @@
                     <label>Address & Location</label>
                     <input type="text" id="centerAddress" class="form-control" required placeholder="e.g. Rizal Park, Poblacion">
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label>Barangay</label>
                         <input type="text" id="centerBarangay" class="form-control" required placeholder="Poblacion 4-A">
@@ -210,7 +210,7 @@
                         <input type="text" id="centerDistrict" class="form-control" required placeholder="Poblacion District">
                     </div>
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label>Total Capacity (persons)</label>
                         <input type="number" id="centerCapacity" class="form-control" required value="1000" min="1">
@@ -225,7 +225,7 @@
                         </select>
                     </div>
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label>Latitude</label>
                         <input type="number" id="centerLatitude" class="form-control" required step="any" placeholder="7.0655">
@@ -235,7 +235,7 @@
                         <input type="number" id="centerLongitude" class="form-control" required step="any" placeholder="125.6089">
                     </div>
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label>Verification Status</label>
                         <select id="centerVerification" class="form-control">
@@ -249,7 +249,7 @@
                         <input type="text" id="centerContact" class="form-control" placeholder="(082) 221-1247">
                     </div>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <div class="form-actions">
                     <button type="button" class="btn-danger" onclick="closeCenterModal()">Cancel</button>
                     <button type="submit" class="btn-primary">Save Center Record</button>
                 </div>
@@ -270,7 +270,7 @@
                     <label>Body</label>
                     <textarea id="announcementBody" class="form-control" rows="6" required placeholder="Paste the full advisory text here."></textarea>
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label>Issuing Agency</label>
                         <input type="text" id="announcementAgency" class="form-control" required value="PAGASA" placeholder="PAGASA">
@@ -288,7 +288,7 @@
                     <label>Affected Areas (comma-separated)</label>
                     <input type="text" id="announcementAreas" class="form-control" required placeholder="Matina, Maa, Bankerohan">
                 </div>
-                <div style="display: flex; gap: 12px;">
+                <div class="form-row">
                     <div class="form-group" style="flex: 1;">
                         <label>Expires At (Manila time)</label>
                         <input type="datetime-local" id="announcementExpiresAt" class="form-control">
@@ -299,7 +299,7 @@
                     </div>
                 </div>
                 <p id="announcementFormError" role="alert" style="display: none; color: #D92535; margin: 0 0 12px; font-size: 13px;"></p>
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <div class="form-actions">
                     <button type="button" class="btn-danger" onclick="closeAnnouncementModal()">Cancel</button>
                     <button type="submit" class="btn-primary" name="announcementAction" value="draft" style="background-color: var(--text-secondary);">Save as Draft</button>
                     <button type="submit" class="btn-primary" name="announcementAction" value="published">Publish Advisory</button>

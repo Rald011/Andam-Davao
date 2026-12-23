@@ -201,6 +201,7 @@ h2, h3 {
     padding: 22px 24px;
     border: 1px solid var(--border-color);
     margin-bottom: 24px;
+    overflow-x: auto;
 }
 
 .panel-card h3 {
@@ -356,6 +357,7 @@ h2, h3 {
 
 .form-control {
     width: 100%;
+    min-width: 0;
     padding: 9px 10px;
     border: 1px solid #C6D0DE;
     border-radius: 4px;
@@ -372,6 +374,205 @@ h2, h3 {
 
 textarea.form-control {
     resize: vertical;
+}
+
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+@media (max-width: 767px) {
+    body {
+        display: block;
+        padding-bottom: 64px;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        padding: 0;
+        border-right: none;
+        border-top: 1px solid var(--navy-line);
+        z-index: 90;
+    }
+
+    .brand-header {
+        display: none;
+    }
+
+    .nav-list {
+        flex-direction: row;
+        width: 100%;
+        gap: 0;
+    }
+
+    .nav-item {
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 4px;
+        min-height: 60px;
+        border-radius: 0;
+        font-size: 11px;
+        line-height: 1.15;
+        text-align: center;
+    }
+
+    .nav-item.active {
+        box-shadow: inset 0 3px 0 var(--crimson-red);
+    }
+
+    .top-bar {
+        flex-wrap: wrap;
+        padding: 14px 16px;
+    }
+
+    .top-bar h2 {
+        font-size: 17px;
+    }
+
+    .admin-profile {
+        width: 100%;
+        gap: 8px;
+    }
+
+    #signOutButton {
+        margin-left: auto !important;
+    }
+
+    #configWarning,
+    #authWarning {
+        padding: 10px 16px !important;
+    }
+
+    #signInPanel {
+        margin: 16px !important;
+        max-width: none !important;
+    }
+
+    .content-area {
+        padding: 16px 16px 24px;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 20px;
+    }
+
+    .metric-card {
+        padding: 14px 16px;
+    }
+
+    .metric-value {
+        font-size: 26px;
+    }
+
+    .panel-card {
+        padding: 16px;
+        margin-bottom: 16px;
+        overflow-x: visible;
+    }
+
+    .panel-card h3 {
+        font-size: 15px;
+    }
+
+    .panel-header {
+        align-items: flex-start;
+    }
+
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .data-table thead {
+        display: none;
+    }
+
+    .data-table tbody tr {
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        background: var(--white);
+    }
+
+    .data-table tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .data-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .data-table td {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        padding: 6px 0;
+        border: none;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .data-table td[data-label]::before {
+        content: attr(data-label);
+        margin-right: auto;
+        flex: 0 0 40%;
+        text-align: left;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .data-table td[colspan] {
+        display: block;
+        text-align: left;
+    }
+
+    .modal-overlay {
+        padding: 12px;
+    }
+
+    .modal-content {
+        padding: 18px;
+        max-height: 88vh;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .form-actions button {
+        flex: 1 1 auto;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -186,12 +186,12 @@ function renderCentersTable() {
 
     centers.forEach(center => {
         const tr = document.createElement("tr");
-        appendStrongCell(tr, center.centerName);
-        appendCell(tr, `${center.barangay || ""} (${center.district || ""})`);
-        appendBadgeCell(tr, center.status || "Status unknown", statusBadgeClass(center.status));
-        appendBadgeCell(tr, center.verificationStatus || "Awaiting Verification", verificationBadgeClass(center.verificationStatus));
-        appendCell(tr, `${center.currentOccupancy ?? 0} / ${center.capacity ?? 0}`);
-        appendCell(tr, center.verifiedAt || "-");
+        appendStrongCell(tr, center.centerName, "Center Name");
+        appendCell(tr, `${center.barangay || ""} (${center.district || ""})`, "Barangay / District");
+        appendBadgeCell(tr, center.status || "Status unknown", statusBadgeClass(center.status), "Status");
+        appendBadgeCell(tr, center.verificationStatus || "Awaiting Verification", verificationBadgeClass(center.verificationStatus), "Verification");
+        appendCell(tr, `${center.currentOccupancy ?? 0} / ${center.capacity ?? 0}`, "Occupancy");
+        appendCell(tr, center.verifiedAt || "-", "Last Verified");
         tr.appendChild(centerStatusCell(center));
         tbody.appendChild(tr);
     });
@@ -199,6 +199,7 @@ function renderCentersTable() {
 
 function centerStatusCell(center) {
     const cell = document.createElement("td");
+    cell.dataset.label = "Actions";
     const select = document.createElement("select");
     select.className = "form-control";
     select.style.width = "auto";
@@ -230,11 +231,11 @@ function renderAnnouncementsTable() {
 
     announcements.forEach(announcement => {
         const tr = document.createElement("tr");
-        appendStrongCell(tr, announcement.title);
-        appendBadgeCell(tr, announcement.severity || "-", severityBadgeClass(announcement.severity));
-        appendCell(tr, announcement.issuingAgency);
-        appendCell(tr, areasText(announcement.affectedAreas));
-        appendBadgeCell(tr, String(announcement.status || "draft").toUpperCase(), announcement.status === "published" ? "badge-open" : "badge-full");
+        appendStrongCell(tr, announcement.title, "Title");
+        appendBadgeCell(tr, announcement.severity || "-", severityBadgeClass(announcement.severity), "Severity");
+        appendCell(tr, announcement.issuingAgency, "Issuing Agency");
+        appendCell(tr, areasText(announcement.affectedAreas), "Affected Areas");
+        appendBadgeCell(tr, String(announcement.status || "draft").toUpperCase(), announcement.status === "published" ? "badge-open" : "badge-full", "Status");
         tr.appendChild(announcementActionCell(announcement));
         tbody.appendChild(tr);
     });
@@ -242,6 +243,7 @@ function renderAnnouncementsTable() {
 
 function announcementActionCell(announcement) {
     const cell = document.createElement("td");
+    cell.dataset.label = "Actions";
     if (announcement.status === "draft") {
         cell.appendChild(smallButton("Publish Advisory", "btn-primary", () => publishAnnouncement(announcement.id)));
     } else {
@@ -269,11 +271,11 @@ function renderAuditLogsTable() {
 
     auditLogs.forEach(log => {
         const tr = document.createElement("tr");
-        appendCell(tr, log.timestamp || "-");
-        appendCodeCell(tr, log.admin || "-");
-        appendCell(tr, log.collection || "-");
-        appendStrongCell(tr, log.action || "-");
-        appendCell(tr, log.details || "-");
+        appendCell(tr, log.timestamp || "-", "Timestamp");
+        appendCodeCell(tr, log.admin || "-", "Admin UID");
+        appendCell(tr, log.collection || "-", "Collection");
+        appendStrongCell(tr, log.action || "-", "Action");
+        appendCell(tr, log.details || "-", "Details");
         tbody.appendChild(tr);
     });
 }
@@ -284,46 +286,48 @@ function renderOverviewActivity() {
 
     auditLogs.slice(0, 5).forEach(log => {
         const tr = document.createElement("tr");
-        appendCell(tr, log.timestamp || "-");
-        appendCell(tr, log.adminName || log.admin || "-");
-        appendCell(tr, log.action || "-");
-        appendCell(tr, log.details || "-");
+        appendCell(tr, log.timestamp || "-", "Timestamp");
+        appendCell(tr, log.adminName || log.admin || "-", "Admin User");
+        appendCell(tr, log.action || "-", "Action Performed");
+        appendCell(tr, log.details || "-", "Record Reference");
         tbody.appendChild(tr);
     });
 }
 
-function appendCell(row, text) {
+function labeledCell(row, text, label) {
     const cell = document.createElement("td");
+    if (label) cell.dataset.label = label;
     cell.textContent = text === null || text === undefined ? "" : String(text);
     row.appendChild(cell);
     return cell;
 }
 
-function appendStrongCell(row, text) {
-    const cell = document.createElement("td");
+function appendCell(row, text, label) {
+    return labeledCell(row, text, label);
+}
+
+function appendStrongCell(row, text, label) {
+    const cell = labeledCell(row, "", label);
     const strong = document.createElement("strong");
     strong.textContent = text === null || text === undefined ? "" : String(text);
-    cell.appendChild(strong);
-    row.appendChild(cell);
+    cell.replaceChildren(strong);
     return cell;
 }
 
-function appendCodeCell(row, text) {
-    const cell = document.createElement("td");
+function appendCodeCell(row, text, label) {
+    const cell = labeledCell(row, "", label);
     const code = document.createElement("code");
     code.textContent = text === null || text === undefined ? "" : String(text);
-    cell.appendChild(code);
-    row.appendChild(cell);
+    cell.replaceChildren(code);
     return cell;
 }
 
-function appendBadgeCell(row, text, badgeClass) {
-    const cell = document.createElement("td");
+function appendBadgeCell(row, text, badgeClass, label) {
+    const cell = labeledCell(row, "", label);
     const badge = document.createElement("span");
     badge.className = `badge ${badgeClass}`;
     badge.textContent = text === null || text === undefined ? "" : String(text);
-    cell.appendChild(badge);
-    row.appendChild(cell);
+    cell.replaceChildren(badge);
     return cell;
 }
 
