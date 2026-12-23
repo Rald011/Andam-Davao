@@ -368,7 +368,7 @@
     <string name="error_set_password_unavailable">This account cannot set a password here.</string>
     <string name="message_account_created">Account created. Check your email to verify it.</string>
     <string name="message_password_reset_sent">Password reset email sent. Check your inbox.</string>
-    <string name="message_verification_sent">Verification email sent.</string>
+    <string name="message_verification_sent">Verification email sent. Check your inbox and spam folder.</string>
     <string name="message_account_deleted">Account deleted.</string>
     <string name="message_delete_requires_password">Please re-enter your password to delete the account.</string>
     <string name="message_display_name_updated">Display name updated.</string>

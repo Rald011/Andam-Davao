@@ -10,6 +10,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
@@ -456,5 +457,7 @@ fun mapAuthError(error: Throwable?): String = when (error) {
     is FirebaseAuthInvalidUserException -> "Incorrect email or password"
     is FirebaseNetworkException, is IOException ->
         "Network error. Check your connection and try again."
+    is FirebaseTooManyRequestsException ->
+        "Too many attempts. Please wait a few minutes and try again."
     else -> "Something went wrong. Please try again."
 }
