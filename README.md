@@ -4,6 +4,8 @@ Andam Davao is a Kotlin and Jetpack Compose Android app for Davao City emergenci
 
 This is a fork of [daku48/Andam-Davao](https://github.com/daku48/Andam-Davao).
 
+Download the latest signed APK from [Releases](https://github.com/Rald011/Andam-Davao/releases/latest).
+
 ## My contribution
 
 This is a group project, and the original repository is daku48/Andam-Davao. My pull requests merged there include:
@@ -12,11 +14,11 @@ This is a group project, and the original repository is daku48/Andam-Davao. My p
 - GDACS auto-alerts with Firebase Cloud Messaging push ([#15](https://github.com/daku48/Andam-Davao/pull/15))
 - A manual demo-alert workflow and a PAGASA default in the dashboard form ([#16](https://github.com/daku48/Andam-Davao/pull/16))
 
-Later work on this fork includes dark mode, a redesigned Home screen and updated hotlines.
+Later work on this fork includes dark mode, a redesigned Home screen, updated hotlines, password and email verification settings, and a mobile-friendly admin dashboard.
 
 ## Features
 
-- Required sign-in with email and password or Google. Account creation, password reset, sign out, and account deletion are supported.
+- Required sign-in with email and password or Google. Account creation, password reset, sign out, and account deletion are supported. Google-only accounts can set a password, and password accounts can verify their email.
 - Evacuation centers and public announcements are read live from Cloud Firestore.
 - Favorites are synced to the signed-in user's Firestore profile.
 - My Emergency Contacts stores each user's contacts in Firebase Realtime Database with add, edit, delete, and dial actions.
@@ -28,7 +30,7 @@ Later work on this fork includes dark mode, a redesigned Home screen and updated
 
 ## Admin dashboard and auto-alerts
 
-`admin-dashboard/` is a web dashboard for publishing announcements. `scripts/auto-alerts/` is a Node.js job run by GitHub Actions that reads GDACS alerts and pushes announcements. Scheduled runs can be delayed or skipped.
+`admin-dashboard/` is a web dashboard for publishing announcements and managing evacuation centers, with a mobile layout. `scripts/auto-alerts/` is a Node.js job run by GitHub Actions that reads GDACS alerts and pushes announcements. Scheduled runs can be delayed or skipped.
 
 ## Firebase setup
 
