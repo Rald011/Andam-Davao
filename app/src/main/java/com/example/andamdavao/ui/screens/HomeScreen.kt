@@ -255,7 +255,9 @@ fun HomeScreen(
                     QuickActionCard(
                         title = stringResource(R.string.home_quick_action_hotlines),
                         icon = Icons.Default.Phone,
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = SurfaceWhite,
+                        iconTint = SurfaceWhite,
+                        containerColor = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -445,13 +447,14 @@ fun QuickActionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
-    iconTint: Color = tint
+    iconTint: Color = tint,
+    containerColor: Color = MaterialTheme.colorScheme.surface
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
         interactionSource = interactionSource,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier.pressScale(interactionSource)
