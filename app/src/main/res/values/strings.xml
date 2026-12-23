@@ -294,6 +294,8 @@
     <string name="settings_section_data">Data</string>
     <string name="settings_rename">Rename</string>
     <string name="settings_change_password">Change password</string>
+    <string name="settings_set_password">Set password</string>
+    <string name="settings_verify_email">Verify email</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_sign_in_prompt">Sign in to manage your account.</string>
     <string name="settings_clear_cached_data">Clear cached data</string>
@@ -363,6 +365,7 @@
     <string name="error_invalid_display_name">Enter a display name under 60 characters.</string>
     <string name="error_sign_in_failed">Could not sign in.</string>
     <string name="error_google_sign_in_failed">Could not sign in with Google.</string>
+    <string name="error_set_password_unavailable">This account cannot set a password here.</string>
     <string name="message_account_created">Account created. Check your email to verify it.</string>
     <string name="message_password_reset_sent">Password reset email sent. Check your inbox.</string>
     <string name="message_verification_sent">Verification email sent.</string>
@@ -370,6 +373,8 @@
     <string name="message_delete_requires_password">Please re-enter your password to delete the account.</string>
     <string name="message_display_name_updated">Display name updated.</string>
     <string name="message_password_updated">Password updated.</string>
+    <string name="message_password_set">Password set.</string>
+    <string name="message_set_password_requires_recent_login">Sign out, sign in with Google again, and retry.</string>
     <string name="message_favorites_limit">You can save up to %1$d favorites.</string>
     <string name="message_favorites_save_failed">Could not save favorites. Please try again.</string>
 </resources>

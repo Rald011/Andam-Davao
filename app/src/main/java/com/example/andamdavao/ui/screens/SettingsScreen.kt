@@ -46,6 +46,8 @@ fun SettingsScreen(
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     val authMessage by viewModel.authMessage.collectAsStateWithLifecycle()
     val deleteRequiresPassword by viewModel.deleteRequiresPassword.collectAsStateWithLifecycle()
+    val hasPassword by viewModel.hasPassword.collectAsStateWithLifecycle()
+    val emailVerified by viewModel.emailVerified.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val signedIn = authState as? AuthState.SignedIn
 
@@ -58,11 +60,16 @@ fun SettingsScreen(
     var showRenameDialog by rememberSaveable { mutableStateOf(false) }
     var renameValue by rememberSaveable { mutableStateOf("") }
     var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
+    var showSetPasswordDialog by rememberSaveable { mutableStateOf(false) }
     var currentPassword by rememberSaveable { mutableStateOf("") }
     var newPassword by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     var showClearCacheConfirmation by remember { mutableStateOf(false) }
     var cacheCleared by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshAccountState()
+    }
 
     // A successful rename or password change closes its dialog and leaves the message on the screen.
     LaunchedEffect(accountMessage, accountMessageIsError) {
@@ -74,6 +81,11 @@ fun SettingsScreen(
         if (showPasswordDialog) {
             showPasswordDialog = false
             currentPassword = ""
+            newPassword = ""
+            confirmPassword = ""
+        }
+        if (showSetPasswordDialog) {
+            showSetPasswordDialog = false
             newPassword = ""
             confirmPassword = ""
         }
@@ -160,16 +172,40 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.outline
                         )
                         SettingsRow(
-                            title = stringResource(R.string.settings_change_password),
+                            title = stringResource(
+                                if (hasPassword) {
+                                    R.string.settings_change_password
+                                } else {
+                                    R.string.settings_set_password
+                                }
+                            ),
                             icon = Icons.Default.Lock,
                             onClick = {
                                 currentPassword = ""
                                 newPassword = ""
                                 confirmPassword = ""
                                 viewModel.clearAccountMessage()
-                                showPasswordDialog = true
+                                if (hasPassword) {
+                                    showPasswordDialog = true
+                                } else {
+                                    showSetPasswordDialog = true
+                                }
                             }
                         )
+                        if (hasPassword && !emailVerified) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                            SettingsRow(
+                                title = stringResource(R.string.settings_verify_email),
+                                icon = Icons.Default.Email,
+                                onClick = {
+                                    viewModel.clearAccountMessage()
+                                    viewModel.sendEmailVerification()
+                                }
+                            )
+                        }
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.outline
@@ -197,7 +233,7 @@ fun SettingsScreen(
                         )
                     }
                     if (accountMessage != null && !deleteRequiresPassword &&
-                        !showRenameDialog && !showPasswordDialog) {
+                        !showRenameDialog && !showPasswordDialog && !showSetPasswordDialog) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                         Text(
                             text = accountMessage.orEmpty(),
@@ -521,6 +557,83 @@ fun SettingsScreen(
                     onClick = {
                         showPasswordDialog = false
                         currentPassword = ""
+                        newPassword = ""
+                        confirmPassword = ""
+                        viewModel.clearAccountMessage()
+                    },
+                    enabled = !accountActionInProgress,
+                    colors = dialogButtonColors
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
+
+    if (showSetPasswordDialog) {
+        AndamAlertDialog(
+            onDismissRequest = {
+                if (!accountActionInProgress) {
+                    showSetPasswordDialog = false
+                    newPassword = ""
+                    confirmPassword = ""
+                    viewModel.clearAccountMessage()
+                }
+            },
+            title = { Text(stringResource(R.string.settings_set_password)) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    AccountPasswordField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it },
+                        label = stringResource(R.string.field_new_password),
+                        enabled = !accountActionInProgress,
+                        colors = fieldColors
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    AccountPasswordField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = stringResource(R.string.field_confirm_new_password),
+                        enabled = !accountActionInProgress,
+                        colors = fieldColors
+                    )
+                    if (accountMessage != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = accountMessage.orEmpty(),
+                            color = if (accountMessageIsError) CrimsonRed else StatusVerifiedGreen,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.setPassword(newPassword, confirmPassword)
+                    },
+                    enabled = !accountActionInProgress &&
+                        newPassword.isNotEmpty() &&
+                        confirmPassword.isNotEmpty(),
+                    colors = dialogButtonColors
+                ) {
+                    if (accountActionInProgress) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    } else {
+                        Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showSetPasswordDialog = false
                         newPassword = ""
                         confirmPassword = ""
                         viewModel.clearAccountMessage()
