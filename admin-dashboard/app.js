@@ -18,6 +18,7 @@ let announcementRowActionInFlight = false;
 document.addEventListener("DOMContentLoaded", () => {
     showConfigWarning();
     checkAnnouncementHelpers();
+    checkDisplayHelpers();
 
     if (!window.db || !window.auth) {
         setBanner("configWarning", "Firebase did not initialize. Check admin-dashboard/firebase-config.js and reload this page.");
@@ -191,7 +192,7 @@ function renderCentersTable() {
         appendBadgeCell(tr, center.status || "Status unknown", statusBadgeClass(center.status), "Status");
         appendBadgeCell(tr, center.verificationStatus || "Awaiting Verification", verificationBadgeClass(center.verificationStatus), "Verification");
         appendCell(tr, `${center.currentOccupancy ?? 0} / ${center.capacity ?? 0}`, "Occupancy");
-        appendCell(tr, center.verifiedAt || "-", "Last Verified");
+        appendCell(tr, formatDate(center.verifiedAt, "-"), "Last Verified");
         tr.appendChild(centerStatusCell(center));
         tbody.appendChild(tr);
     });
@@ -268,11 +269,17 @@ function smallButton(label, className, onClick) {
 function renderAuditLogsTable() {
     const tbody = document.getElementById("auditLogsBody");
     tbody.replaceChildren();
+    const names = adminNameMap();
 
     auditLogs.forEach(log => {
         const tr = document.createElement("tr");
-        appendCell(tr, log.timestamp || "-", "Timestamp");
-        appendCodeCell(tr, log.admin || "-", "Admin UID");
+        appendCell(tr, formatDate(log.timestamp, "-"), "Timestamp");
+        const adminName = log.adminName || names.get(log.admin);
+        if (adminName) {
+            appendCell(tr, adminName, "Admin");
+        } else {
+            appendCodeCell(tr, log.admin || "-", "Admin");
+        }
         appendCell(tr, log.collection || "-", "Collection");
         appendStrongCell(tr, log.action || "-", "Action");
         appendCell(tr, log.details || "-", "Details");
@@ -283,11 +290,12 @@ function renderAuditLogsTable() {
 function renderOverviewActivity() {
     const tbody = document.getElementById("overviewActivityBody");
     tbody.replaceChildren();
+    const names = adminNameMap();
 
     auditLogs.slice(0, 5).forEach(log => {
         const tr = document.createElement("tr");
-        appendCell(tr, log.timestamp || "-", "Timestamp");
-        appendCell(tr, log.adminName || log.admin || "-", "Admin User");
+        appendCell(tr, formatDate(log.timestamp, "-"), "Timestamp");
+        appendCell(tr, log.adminName || names.get(log.admin) || log.admin || "-", "Admin User");
         appendCell(tr, log.action || "-", "Action Performed");
         appendCell(tr, log.details || "-", "Record Reference");
         tbody.appendChild(tr);
@@ -780,4 +788,38 @@ function checkAnnouncementHelpers() {
 
 function errorMessage(err) {
     return err && err.message ? err.message : String(err);
+}
+
+/* ---------- display helpers ---------- */
+
+const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+});
+
+/** Loaded admin UID to display name pairs, from audit log entries. */
+function adminNameMap() {
+    const names = new Map();
+    auditLogs.forEach(log => {
+        if (log.admin && log.adminName) names.set(log.admin, log.adminName);
+    });
+    return names;
+}
+
+function formatDate(value, fallback) {
+    const millis = publishedAtMillis(value);
+    if (!millis) return value ? String(value) : fallback;
+    return DATE_FORMATTER.format(new Date(millis));
+}
+
+/** Assert based self-check for the display helpers, visible in the console only. */
+function checkDisplayHelpers() {
+    const formatted = formatDate("2026-12-23T06:05:00.000Z", "-");
+    console.assert(formatted.includes("2026") && !formatted.includes("T"), "readable date format");
+    console.assert(formatDate("", "-") === "-", "date fallback");
+    console.assert(formatDate("not a date", "-") === "not a date", "date keeps raw fallback");
 }
