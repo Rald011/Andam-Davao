@@ -1,3 +1,5 @@
+> Historical notes from an earlier update. See README.md for the current app.
+
 # Changes in this update
 
 Added
