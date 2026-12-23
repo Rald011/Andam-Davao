@@ -267,6 +267,7 @@ fun HomeScreen(
                         title = stringResource(R.string.home_quick_action_map),
                         icon = Icons.Default.LocationOn,
                         iconTint = quickActionIconColor,
+                        iconBackground = quickActionIconColor.copy(alpha = 0.12f),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -286,6 +287,7 @@ fun HomeScreen(
                         title = stringResource(R.string.home_quick_action_centers),
                         icon = Icons.Default.Apartment,
                         iconTint = quickActionIconColor,
+                        iconBackground = quickActionIconColor.copy(alpha = 0.12f),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -295,6 +297,7 @@ fun HomeScreen(
                         title = stringResource(R.string.home_quick_action_guides),
                         icon = Icons.Default.VerifiedUser,
                         iconTint = quickActionIconColor,
+                        iconBackground = quickActionIconColor.copy(alpha = 0.12f),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -448,7 +451,8 @@ fun QuickActionCard(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
     iconTint: Color = tint,
-    containerColor: Color = MaterialTheme.colorScheme.surface
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    iconBackground: Color = Color.Transparent
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Card(
@@ -467,12 +471,20 @@ fun QuickActionCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(32.dp)
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(iconBackground)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = title,
