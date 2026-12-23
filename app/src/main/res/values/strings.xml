@@ -184,7 +184,7 @@
     <string name="hotline_red_cross">Philippine Red Cross</string>
     <string name="hotline_bfp_davao">BFP Davao City</string>
     <string name="hotline_pnp_davao">PNP Davao City</string>
-    <string name="hotline_doh">DOH Hotline</string>
+    <string name="hotline_doh">DOH Manila Office (not emergency)</string>
 
     <!-- Guides -->
     <string name="guides_screen_title">Preparedness Guide</string>
