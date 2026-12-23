@@ -448,7 +448,7 @@ async function handleSaveCenter(e) {
         status: status,
         verificationStatus: verificationStatus,
         verifiedAt: nowStamp(),
-        verifiedBy: adminLabel(),
+        verifiedBy: verifiedByLabel(),
         contactNumber: contactNumber
     };
 
@@ -580,7 +580,7 @@ async function updateCenterStatus(centerId, newStatus) {
             status: newStatus,
             verificationStatus: center && center.verificationStatus ? center.verificationStatus : "Verified",
             verifiedAt: nowStamp(),
-            verifiedBy: adminLabel()
+            verifiedBy: verifiedByLabel()
         });
     } catch (err) {
         alert(`Could not update "${label}": ${errorMessage(err)}`);
@@ -713,6 +713,10 @@ async function handleSignOut() {
 function adminLabel() {
     if (!currentAdmin) return "Administrator";
     return currentAdmin.displayName || currentAdmin.email || currentAdmin.uid;
+}
+
+function verifiedByLabel() {
+    return currentAdmin && currentAdmin.displayName ? currentAdmin.displayName : "Administrator";
 }
 
 function nowStamp() {

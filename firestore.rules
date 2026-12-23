@@ -18,7 +18,7 @@ service cloud.firestore {
     }
 
     match /evacuation_centers/{centerId} {
-      allow read: if true;
+      allow read: if resource.data.verificationStatus in ['Verified', 'Approved'] || isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
