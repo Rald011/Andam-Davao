@@ -16,7 +16,7 @@ object SampleData {
             status = "Open",
             verificationStatus = "Verified",
             verifiedAt = "Today at 08:30 AM",
-            verifiedBy = "Davao City DRRMO Inspector",
+            verifiedBy = "Sample data",
             contactNumber = "(082) 221-1247",
             distanceKm = 1.2
         ),
@@ -34,7 +34,7 @@ object SampleData {
             status = "Full",
             verificationStatus = "Verified",
             verifiedAt = "Today at 09:15 AM",
-            verifiedBy = "Barangay Disaster Response Team",
+            verifiedBy = "Sample data",
             contactNumber = "(082) 227-3105",
             distanceKm = 2.4
         ),
@@ -52,7 +52,7 @@ object SampleData {
             status = "Open",
             verificationStatus = "Verified",
             verifiedAt = "Yesterday at 04:00 PM",
-            verifiedBy = "Calinan Admin Officer",
+            verifiedBy = "Sample data",
             contactNumber = "(082) 295-0122",
             distanceKm = 15.8
         ),
@@ -70,7 +70,7 @@ object SampleData {
             status = "Closed",
             verificationStatus = "Verified",
             verifiedAt = "Today at 07:00 AM",
-            verifiedBy = "Toril DRRMO Representative",
+            verifiedBy = "Sample data",
             contactNumber = "(082) 291-0044",
             distanceKm = 12.1
         ),
@@ -88,7 +88,7 @@ object SampleData {
             status = "Status unknown",
             verificationStatus = "Awaiting Verification",
             verifiedAt = "Pending Verification",
-            verifiedBy = "Unassigned",
+            verifiedBy = "Sample data",
             contactNumber = "(082) 236-0011",
             distanceKm = 22.5
         )
