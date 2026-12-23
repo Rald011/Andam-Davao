@@ -87,7 +87,7 @@ fun HomeScreen(
     ) {
         item {
             Surface(
-                color = MaterialTheme.colorScheme.surface,
+                color = PrimaryNavy,
                 shadowElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -107,14 +107,14 @@ fun HomeScreen(
                         Column {
                             Text(
                                 text = stringResource(R.string.brand_full_name),
-                                color = CrimsonRed,
+                                color = SurfaceWhite,
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
                                 text = stringResource(R.string.brand_tagline),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = SurfaceWhite.copy(alpha = 0.8f),
                                 fontSize = 10.sp,
                                 lineHeight = 14.sp,
                                 fontWeight = FontWeight.Medium
@@ -130,7 +130,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.home_notifications_description),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = SurfaceWhite,
                                 modifier = Modifier.size(26.dp)
                             )
                         }
