@@ -99,16 +99,29 @@ class ContactRepository {
         }
     }
 
-    suspend fun deleteAll(uid: String): Result<Unit> {
+    suspend fun deleteAll(uid: String): Result<Any?> {
         val ref = contactsRef(uid)
             ?: return Result.failure(Exception(UNAVAILABLE_MESSAGE))
         return try {
+            val oldValue = ref.get().await().value
             ref.removeValue().await()
-            Result.success(Unit)
+            Result.success(oldValue)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    suspend fun restoreAll(uid: String, data: Any?) {
+        if (data == null) return
+        val ref = contactsRef(uid) ?: return
+        try {
+            ref.setValue(data).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Best effort after a failed account deletion.
         }
     }
 

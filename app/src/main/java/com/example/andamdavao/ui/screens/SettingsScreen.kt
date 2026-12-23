@@ -1,5 +1,6 @@
 package com.example.andamdavao.ui.screens
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -28,6 +30,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.andamdavao.BuildConfig
@@ -36,6 +44,9 @@ import com.example.andamdavao.data.local.ThemeMode
 import com.example.andamdavao.ui.AppViewModel
 import com.example.andamdavao.ui.AuthState
 import com.example.andamdavao.ui.theme.*
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -54,6 +65,22 @@ fun SettingsScreen(
     val accountActionInProgress by viewModel.accountActionInProgress.collectAsStateWithLifecycle()
     val accountMessage by viewModel.accountMessage.collectAsStateWithLifecycle()
     val accountMessageIsError by viewModel.accountMessageIsError.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    @Suppress("LocalContextGetResourceValueCall")
+    val webClientId = remember(context) {
+        context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+            .takeIf { it != 0 }
+            ?.let { context.getString(it) }
+            .orEmpty()
+    }
+
+    val googleNotSetUp = stringResource(R.string.sign_in_google_not_set_up)
+    val googleNoIdToken = stringResource(R.string.sign_in_google_no_id_token)
+    val googleNoAccount = stringResource(R.string.sign_in_google_no_account)
+    val googleFailed = stringResource(R.string.sign_in_google_failed)
 
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var deletePassword by remember { mutableStateOf("") }
@@ -88,6 +115,48 @@ fun SettingsScreen(
             showSetPasswordDialog = false
             newPassword = ""
             confirmPassword = ""
+        }
+    }
+
+    val startGoogleDelete: () -> Unit = {
+        if (webClientId.isBlank()) {
+            viewModel.showAccountError(googleNotSetUp)
+        } else {
+            val activity = context as? Activity
+            if (activity == null) {
+                viewModel.showAccountError(googleNotSetUp)
+            } else {
+                scope.launch {
+                    try {
+                        val request = GetCredentialRequest.Builder()
+                            .addCredentialOption(
+                                GetGoogleIdOption.Builder()
+                                    .setFilterByAuthorizedAccounts(false)
+                                    .setServerClientId(webClientId)
+                                    .setAutoSelectEnabled(false)
+                                    .build()
+                            )
+                            .build()
+                        val credential = credentialManager.getCredential(activity, request).credential
+                        if (credential is CustomCredential &&
+                            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                        ) {
+                            val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                            viewModel.deleteAccount(googleIdToken = googleCredential.idToken)
+                        } else {
+                            viewModel.showAccountError(googleNoIdToken)
+                        }
+                    } catch (e: GetCredentialCancellationException) {
+                        // User closed the account picker. Nothing to report.
+                    } catch (e: NoCredentialException) {
+                        viewModel.showAccountError(googleNoAccount)
+                    } catch (e: GetCredentialException) {
+                        viewModel.showAccountError(googleFailed)
+                    } catch (e: Exception) {
+                        viewModel.showAccountError(googleFailed)
+                    }
+                }
+            }
         }
     }
 
@@ -335,7 +404,11 @@ fun SettingsScreen(
                 TextButton(
                     onClick = {
                         showDeleteConfirmation = false
-                        viewModel.deleteAccount()
+                        if (hasPassword) {
+                            viewModel.requestDeletePassword()
+                        } else {
+                            startGoogleDelete()
+                        }
                     },
                     colors = dialogButtonColors
                 ) {
