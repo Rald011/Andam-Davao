@@ -57,7 +57,7 @@
     <string name="weather_summary">Davao City  %1$d°C  %2$s</string>
     <string name="weather_wind">Wind %1$d km/h</string>
     <string name="weather_humidity">Humidity %1$d%%</string>
-    <string name="weather_rain_chance">Rain chance %1$d%%</string>
+    <string name="weather_rain_chance">Rain this hour %1$d%%</string>
     <string name="weather_saved_stale">Saved %1$s (can\'t refresh)</string>
     <string name="weather_updated">Updated %1$s</string>
     <string name="forecast_title">7-day forecast • Davao City</string>
