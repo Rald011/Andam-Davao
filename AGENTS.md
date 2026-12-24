@@ -17,7 +17,7 @@
 - App view model: `ui/AppViewModel.kt`.
 - Data code: `data/local/`, `data/model/`, and `data/repository/`.
 - Navigation: `androidx.navigation.compose` is used; no separate navigation package is listed in the source tree.
-- Firebase code: repositories under `data/repository/` and messaging code under `service/`.
+- Firebase data code is in repositories under `data/repository/`; the messaging service is in `service/`, and FCM topic subscription is in `MainActivity.kt`.
 
 ## Build
 - GitHub Actions builds this repository in `.github/workflows/android.yml` (`Android CI`).
