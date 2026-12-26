@@ -1,4 +1,5 @@
 const DAVAO_CITY_NAMES = new Set(["davao city", "city of davao"]);
+// PSA: City of Davao 1130700000, correspondence code 112402000.
 const DAVAO_CITY_GEOCODES = new Set(["112402000", "1130700000"]);
 
 const SEVERITY_ORDER = ["Advisory", "Urgent", "Emergency"];
@@ -51,7 +52,7 @@ export function isDavaoCityInfo(info) {
     if (!area || typeof area !== "object" || Array.isArray(area)) return false;
 
     const parts = String(area.desc ?? "")
-      .split(/[,;|/]+|\s+and\s+/i)
+      .split(/[,;|/()]+|\s+and\s+/i)
       .map(normalizeAreaPart)
       .filter(Boolean);
     if (parts.some((part) => DAVAO_CITY_NAMES.has(part))) return true;
@@ -117,7 +118,7 @@ export function mapSeverity(info) {
   return explicit ? stronger(generic, explicit) : generic;
 }
 
-export function mapPagasaInfo(info, { msgType = "Alert", now = new Date() } = {}) {
+export function mapPagasaInfo(info, { msgType = "Alert", status = "", now = new Date() } = {}) {
   const nowDate = parseTime(now, "now value");
   const lifecycle =
     normalizedText(msgType) === "cancel"
@@ -130,7 +131,10 @@ export function mapPagasaInfo(info, { msgType = "Alert", now = new Date() } = {}
   const expired = expires === null || expires.getTime() <= nowDate.getTime();
   const relevant = isDavaoCityInfo(info);
   const severity = lifecycle === "active" ? mapSeverity(info) : "Advisory";
+  const allowedMessage = ["alert", "update"].includes(normalizedText(msgType));
   const notifyEligible =
+    normalizedText(status) === "actual" &&
+    allowedMessage &&
     lifecycle === "active" &&
     relevant &&
     !expired &&

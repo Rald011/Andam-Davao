@@ -35,7 +35,7 @@ const syntheticInfo = (overrides = {}) => ({
 
 test("the real PAGASA flood sample does not match Davao City", () => {
   const [info] = parsePagasaCap(capSample).infos;
-  const mapped = mapPagasaInfo(info, { msgType: "Update", now });
+  const mapped = mapPagasaInfo(info, { msgType: "Update", status: "Actual", now });
 
   assert.equal(isDavaoCityInfo(info), false);
   assert.equal(mapped.relevant, false);
@@ -48,6 +48,8 @@ test("SYNTHETIC area names match explicit city forms only", () => {
 
   assert.equal(isDavaoCityInfo(info("Davao City")), true);
   assert.equal(isDavaoCityInfo(info("City of Davao")), true);
+  assert.equal(isDavaoCityInfo(info("Davao City (Davao del Sur)")), true);
+  assert.equal(isDavaoCityInfo(info("Davao (Davao City)")), true);
   assert.equal(isDavaoCityInfo(info("Davao City, Davao del Sur")), true);
   assert.equal(isDavaoCityInfo(info("Davao City and Davao del Sur")), true);
 
@@ -86,21 +88,21 @@ test("expiry parses only timed values and an already past expiry never notifies"
 
   const valid = mapPagasaInfo(
     syntheticInfo({ expires: "2026-12-26T12:00:00+08:00" }),
-    { now, msgType: "Alert" },
+    { now, status: "Actual", msgType: "Alert" },
   );
   assert.equal(valid.expired, false);
   assert.equal(valid.notifyEligible, true);
 
   const expired = mapPagasaInfo(
     syntheticInfo({ expires: "2026-12-26T00:00:00+08:00" }),
-    { now, msgType: "Alert" },
+    { now, status: "Actual", msgType: "Alert" },
   );
   assert.equal(expired.expired, true);
   assert.equal(expired.notifyEligible, false);
 
   const missing = mapPagasaInfo(
     syntheticInfo({ expires: "" }),
-    { now, msgType: "Alert" },
+    { now, status: "Actual", msgType: "Alert" },
   );
   assert.equal(missing.expires, null);
   assert.equal(missing.expired, true);
@@ -109,7 +111,7 @@ test("expiry parses only timed values and an already past expiry never notifies"
 
 test("the mapper throws a clear error for an invalid now value", () => {
   assert.throws(
-    () => mapPagasaInfo(syntheticInfo(), { now: "invalid", msgType: "Alert" }),
+    () => mapPagasaInfo(syntheticInfo(), { now: "invalid", status: "Actual", msgType: "Alert" }),
     /Invalid now value/,
   );
 });
@@ -163,12 +165,30 @@ test("the generic severity table uses response evidence, not severity alone", ()
 test("Updates receive the same severity as Alerts", () => {
   const info = syntheticInfo({ severity: "Severe", responseType: "Prepare" });
 
-  const alert = mapPagasaInfo(info, { msgType: "Alert", now });
-  const update = mapPagasaInfo(info, { msgType: "Update", now });
+  const alert = mapPagasaInfo(info, { msgType: "Alert", status: "Actual", now });
+  const update = mapPagasaInfo(info, { msgType: "Update", status: "Actual", now });
 
   assert.equal(alert.severity, "Urgent");
   assert.equal(update.severity, alert.severity);
   assert.equal(update.notifyEligible, true);
+});
+
+test("Status and message type are required for notification", () => {
+  const notificationCases = [
+    { status: "Actual", msgType: "Alert", expected: true },
+    { status: "ACTUAL", msgType: "update", expected: true },
+    { status: "Test", msgType: "Alert", expected: false },
+    { status: "Exercise", msgType: "Alert", expected: false },
+    { status: "Draft", msgType: "Alert", expected: false },
+    { status: "", msgType: "Alert", expected: false },
+    { status: "Actual", msgType: "Ack", expected: false },
+    { status: "Actual", msgType: "Error", expected: false },
+  ];
+
+  for (const { status, msgType, expected } of notificationCases) {
+    const mapped = mapPagasaInfo(syntheticInfo(), { status, msgType, now });
+    assert.equal(mapped.notifyEligible, expected, `${status || "<missing>"} / ${msgType}`);
+  }
 });
 
 test("narrative description text cannot create a warning-scale severity", () => {
@@ -184,10 +204,10 @@ test("narrative description text cannot create a warning-scale severity", () => 
 });
 
 test("relevant urgent and emergency alerts are eligible for notification", () => {
-  const urgent = mapPagasaInfo(syntheticInfo(), { now, msgType: "Alert" });
+  const urgent = mapPagasaInfo(syntheticInfo(), { now, status: "Actual", msgType: "Alert" });
   const emergency = mapPagasaInfo(
     syntheticInfo({ headline: "Wind Signal No. 4", severity: "Moderate" }),
-    { now, msgType: "Alert" },
+    { now, status: "Actual", msgType: "Alert" },
   );
 
   assert.equal(urgent.lifecycle, "active");
@@ -206,7 +226,7 @@ test("Expired, AllClear and Cancel notifications never notify", () => {
       event: "SYNTHETIC General Flood Advisory (Final)",
       headline: "Wind Signal No. 4",
     }),
-    { now, msgType: "Update" },
+    { now, status: "Actual", msgType: "Update" },
   );
   assert.equal(allClear.lifecycle, "allClear");
   assert.equal(allClear.severity, "Advisory");
@@ -214,7 +234,7 @@ test("Expired, AllClear and Cancel notifications never notify", () => {
 
   const cancel = mapPagasaInfo(
     syntheticInfo({ responseType: "Prepare" }),
-    { now, msgType: "Cancel" },
+    { now, status: "Actual", msgType: "Cancel" },
   );
   assert.equal(cancel.lifecycle, "cancel");
   assert.equal(cancel.severity, "Advisory");
@@ -222,16 +242,16 @@ test("Expired, AllClear and Cancel notifications never notify", () => {
 
   const expired = mapPagasaInfo(
     syntheticInfo({ expires: "2026-12-26T00:00:00+08:00" }),
-    { now, msgType: "Alert" },
+    { now, status: "Actual", msgType: "Alert" },
   );
   assert.equal(expired.expired, true);
   assert.equal(expired.notifyEligible, false);
 });
 
 test("a Cancel without an info block does not crash the mapper", () => {
-  assert.doesNotThrow(() => mapPagasaInfo(null, { msgType: "Cancel", now }));
+  assert.doesNotThrow(() => mapPagasaInfo(null, { msgType: "Cancel", status: "Actual", now }));
 
-  const mapped = mapPagasaInfo(null, { msgType: "Cancel", now });
+  const mapped = mapPagasaInfo(null, { msgType: "Cancel", status: "Actual", now });
   assert.equal(mapped.lifecycle, "cancel");
   assert.equal(mapped.relevant, false);
   assert.equal(mapped.expires, null);
