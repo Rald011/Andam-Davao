@@ -118,7 +118,7 @@ export function mapSeverity(info) {
   return explicit ? stronger(generic, explicit) : generic;
 }
 
-export function mapPagasaInfo(info, { msgType = "Alert", status = "", now = new Date() } = {}) {
+export function mapPagasaInfo(info, { msgType, status = "", now = new Date() } = {}) {
   const nowDate = parseTime(now, "now value");
   const lifecycle =
     normalizedText(msgType) === "cancel"
