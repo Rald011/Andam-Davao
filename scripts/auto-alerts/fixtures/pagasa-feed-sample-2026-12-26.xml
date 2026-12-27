@@ -1,0 +1,665 @@
+<?xml version = '1.0' encoding = 'UTF-8' standalone = 'yes'?>
+<feed xmlns='http://www.w3.org/2005/Atom'>
+<id>http://www.pagasa.dost.gov.ph/</id>
+<title>PAGASA CAP FEED</title>
+<updated>2026-12-13T17:24:39+08:00</updated>
+<author><name>PAGASA DOST</name></author>
+<entry>
+  <id>urn:uuid:9951107c-b674-4ae1-bfb6-89036333e75d</id>
+  <title>GFA #3 (Final) - Region 13 (Caraga)</title>
+  <updated>2026-12-13T17:24:39+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/9951107c-b674-4ae1-bfb6-89036333e75d.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b5790300-623f-4b7e-b6d8-9562b7132104</id>
+  <title>GFA #2 - Region 13 (Caraga)</title>
+  <updated>2026-12-13T05:18:15+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b5790300-623f-4b7e-b6d8-9562b7132104.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:52f42599-2734-4069-8b3f-460cfdc62055</id>
+  <title>Cancellation of GFA #2 - Region 13 (Caraga)</title>
+  <updated>2026-12-13T05:14:58+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/52f42599-2734-4069-8b3f-460cfdc62055.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:3d343ef0-fb58-4fef-bee2-8fab3b21d5a8</id>
+  <title>GFA #2 - Region 13 (Caraga)</title>
+  <updated>2026-12-13T05:09:16+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/3d343ef0-fb58-4fef-bee2-8fab3b21d5a8.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:572bfc28-415d-48f1-b24d-6c4ba5f56c44</id>
+  <title>GFA #1 - Region 13 (Caraga)</title>
+  <updated>2026-12-12T17:33:29+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/572bfc28-415d-48f1-b24d-6c4ba5f56c44.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:8bc8794d-aebf-41fd-913a-82acce592bd0</id>
+  <title>GFA #11 (Final) - Region 13 (Caraga)</title>
+  <updated>2026-12-07T04:34:12+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/8bc8794d-aebf-41fd-913a-82acce592bd0.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:bdb78fc1-0994-44b4-b197-05f090b8cd1b</id>
+  <title>GFA #11 (Final) - Region 11 (Davao Region)</title>
+  <updated>2026-12-07T04:32:38+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/bdb78fc1-0994-44b4-b197-05f090b8cd1b.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:45846fad-9731-4a9a-9b02-5110f301e746</id>
+  <title>GFA #3 (Final) - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-07T04:31:19+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/45846fad-9731-4a9a-9b02-5110f301e746.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:a9c80600-93bb-4169-8cd6-03e352d9f31e</id>
+  <title>GFA #10 - Region 11 (Davao Region)</title>
+  <updated>2026-12-06T17:46:24+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/a9c80600-93bb-4169-8cd6-03e352d9f31e.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:09090dd2-b21c-4c28-aa8f-3b59ced2b1e6</id>
+  <title>GFA #2 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-06T17:29:57+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/09090dd2-b21c-4c28-aa8f-3b59ced2b1e6.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:82aa2b2a-218f-4630-bdf4-e457dbf4fa9a</id>
+  <title>GFA #2 (Final) - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-06T17:13:29+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/82aa2b2a-218f-4630-bdf4-e457dbf4fa9a.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:a54d1a7f-60a3-44b2-aa6d-19d62901428e</id>
+  <title>GFA #2 (Final) - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-06T17:11:41+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/a54d1a7f-60a3-44b2-aa6d-19d62901428e.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ff613484-950b-4ae2-97c8-1bef1cca2852</id>
+  <title>GFA #10 - Region 13 (Caraga)</title>
+  <updated>2026-12-06T17:09:08+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ff613484-950b-4ae2-97c8-1bef1cca2852.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:64838ec5-c633-464b-a2dd-1467e481e255</id>
+  <title>GFA #10 - Region 11 (Davao Region)</title>
+  <updated>2026-12-06T17:05:05+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/64838ec5-c633-464b-a2dd-1467e481e255.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:120ea07a-52d1-4e20-9866-32a96d902d04</id>
+  <title>GFA #2 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-06T17:02:05+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/120ea07a-52d1-4e20-9866-32a96d902d04.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b004a9c5-2d77-4c03-b60e-8b6674275c6f</id>
+  <title>GFA #1 - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-06T05:30:12+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b004a9c5-2d77-4c03-b60e-8b6674275c6f.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:fa187f0c-ee30-4cb6-897c-d7d42b5062ac</id>
+  <title>GFA #1 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-06T05:23:40+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/fa187f0c-ee30-4cb6-897c-d7d42b5062ac.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:08856ac7-6122-477b-ad3e-e73847754d57</id>
+  <title>GFA #1 - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-06T05:19:52+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/08856ac7-6122-477b-ad3e-e73847754d57.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:3a63fd52-687f-4117-bbd2-4a7347220f52</id>
+  <title>GFA #9 - Region 11 (Davao Region)</title>
+  <updated>2026-12-06T05:07:36+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/3a63fd52-687f-4117-bbd2-4a7347220f52.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:d6cbae23-28cb-465b-bfb8-b9c9b4c1ed32</id>
+  <title>GFA #12 (Final) - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-06T05:02:50+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/d6cbae23-28cb-465b-bfb8-b9c9b4c1ed32.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:12607aa2-3572-4e34-ae77-e06894da9fb5</id>
+  <title>GFA #9 - Region 13 (Caraga)</title>
+  <updated>2026-12-06T04:59:40+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/12607aa2-3572-4e34-ae77-e06894da9fb5.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:6b2515d7-4fe0-424c-91fa-5da6b1c173bc</id>
+  <title>GFA #3 (Final) - Region 4-B (MIMAROPA)</title>
+  <updated>2026-12-05T16:54:08+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/6b2515d7-4fe0-424c-91fa-5da6b1c173bc.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:8c26d41b-0505-45e2-9811-e8e31ed65933</id>
+  <title>GFA #11 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-05T16:51:58+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/8c26d41b-0505-45e2-9811-e8e31ed65933.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:76ee3028-fc47-4dbf-924e-6c78db91745f</id>
+  <title>GFA #11 (Final) - Region 5 (Bicol Region)</title>
+  <updated>2026-12-05T16:49:35+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/76ee3028-fc47-4dbf-924e-6c78db91745f.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:a723699d-f524-4f5d-ae01-026f08fa03a0</id>
+  <title>GFA #8 - Region 13 (Caraga)</title>
+  <updated>2026-12-05T16:47:12+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/a723699d-f524-4f5d-ae01-026f08fa03a0.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:33e86a7a-058e-4071-b01f-d1f030c8f4b9</id>
+  <title>GFA #8 - Region 11 (Davao Region)</title>
+  <updated>2026-12-05T16:45:01+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/33e86a7a-058e-4071-b01f-d1f030c8f4b9.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:f1800979-5f16-4e22-835c-118b41fce383</id>
+  <title>GFA #7 - Region 11 (Davao Region)</title>
+  <updated>2026-12-05T05:18:00+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/f1800979-5f16-4e22-835c-118b41fce383.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:2e765af4-e1d4-4d73-af04-de87b0e284c0</id>
+  <title>GFA #4 (Final) - Region 9 (Zamboanga Peninsula)</title>
+  <updated>2026-12-05T05:14:43+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/2e765af4-e1d4-4d73-af04-de87b0e284c0.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:2d42b8a7-4f82-4ea9-898b-fe9016db516f</id>
+  <title>GFA #10 (Final) - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-05T05:11:20+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/2d42b8a7-4f82-4ea9-898b-fe9016db516f.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:7d95628d-5f5f-4a95-b571-b943f408b466</id>
+  <title>GFA #7 - Region 13 (Caraga)</title>
+  <updated>2026-12-05T05:09:34+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/7d95628d-5f5f-4a95-b571-b943f408b466.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ad42521e-77a1-4323-9ef1-89e34cd4bf07</id>
+  <title>GFA #10   - Region 5 (Bicol Region)</title>
+  <updated>2026-12-05T05:06:04+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ad42521e-77a1-4323-9ef1-89e34cd4bf07.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:5047850b-b6d3-46c8-9bc0-3cb10eb618c8</id>
+  <title>GFA #10 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-05T05:02:35+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/5047850b-b6d3-46c8-9bc0-3cb10eb618c8.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:92efbcf5-c5e0-4671-a546-fb245a3da1c2</id>
+  <title>GFA #2 - Region 4-B (MIMAROPA)</title>
+  <updated>2026-12-05T04:54:52+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/92efbcf5-c5e0-4671-a546-fb245a3da1c2.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:5998e690-b0ae-40a3-88fb-49f8beb68b3d</id>
+  <title>GFA #1 - Region 4-B (MIMAROPA)</title>
+  <updated>2026-12-04T17:35:47+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/5998e690-b0ae-40a3-88fb-49f8beb68b3d.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:2b85f161-e2c2-4cb2-ba03-17ff7d81f88f</id>
+  <title>GFA #9 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-04T17:33:25+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/2b85f161-e2c2-4cb2-ba03-17ff7d81f88f.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:e9fd1aed-82b1-4247-bee2-94d99d2c01dd</id>
+  <title>GFA #9 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-04T17:31:07+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/e9fd1aed-82b1-4247-bee2-94d99d2c01dd.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:c7826c78-33ba-43f1-af28-50396e859a67</id>
+  <title>GFA #3 - Region 9 (Zamboanga Peninsula)</title>
+  <updated>2026-12-04T17:25:58+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/c7826c78-33ba-43f1-af28-50396e859a67.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:cf136072-3210-43a7-82d5-7922996afa4e</id>
+  <title>GFA #5 (Final) - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-04T17:22:41+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/cf136072-3210-43a7-82d5-7922996afa4e.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:4a1ea941-5214-4b9c-b651-efba6566e89b</id>
+  <title>GFA #5 (Final) - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-04T17:17:19+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/4a1ea941-5214-4b9c-b651-efba6566e89b.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:f1d10f4e-1be9-4eb4-ac0c-0d11e456b56c</id>
+  <title>GFA #5 (Final) - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-04T17:15:39+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/f1d10f4e-1be9-4eb4-ac0c-0d11e456b56c.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:aa03f90b-9790-4341-8237-ae5430a9dc1b</id>
+  <title>GFA #9 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-04T17:12:54+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/aa03f90b-9790-4341-8237-ae5430a9dc1b.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:e25a258f-1172-4081-af04-f901b1bff412</id>
+  <title>GFA #9 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-04T17:08:05+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/e25a258f-1172-4081-af04-f901b1bff412.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:4b62d03d-8d2b-43dc-9eb3-dfa10f375c14</id>
+  <title>GFA #6 - Region 13 (Caraga)</title>
+  <updated>2026-12-04T16:58:42+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/4b62d03d-8d2b-43dc-9eb3-dfa10f375c14.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:6b5d442a-826b-46a3-ab07-e5a4cf64d995</id>
+  <title>GFA #6 - Region 11 (Davao Region)</title>
+  <updated>2026-12-04T16:57:01+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/6b5d442a-826b-46a3-ab07-e5a4cf64d995.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b3c82778-86d9-4a1e-8ac3-b89d66b91899</id>
+  <title>GFA #5 - Region 11 (Davao Region)</title>
+  <updated>2026-12-04T05:38:10+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b3c82778-86d9-4a1e-8ac3-b89d66b91899.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:c60ab381-0ed9-4bb4-9ff6-0d84c147e5b5</id>
+  <title>GFA #5 - Region 13 (Caraga)</title>
+  <updated>2026-12-04T05:37:14+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/c60ab381-0ed9-4bb4-9ff6-0d84c147e5b5.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:9e211796-2e7d-45af-8575-46efb643c9bd</id>
+  <title>GFA #8 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-04T05:35:53+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/9e211796-2e7d-45af-8575-46efb643c9bd.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:3b4f1e5c-f5c3-4882-997c-a27b24e77028</id>
+  <title>GFA #8 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-04T05:34:56+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/3b4f1e5c-f5c3-4882-997c-a27b24e77028.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:358754d7-4e5d-473d-bb04-050e5dc8fa4c</id>
+  <title>GFA #4 - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-04T05:34:00+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/358754d7-4e5d-473d-bb04-050e5dc8fa4c.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:2414ca7c-eb24-48a8-b592-cd8e18c26b71</id>
+  <title>GFA #4 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-04T05:32:25+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/2414ca7c-eb24-48a8-b592-cd8e18c26b71.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:f62124f6-370c-40b7-a608-9add46b60891</id>
+  <title>GFA #4 - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-04T05:31:10+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/f62124f6-370c-40b7-a608-9add46b60891.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ccef3cf7-c746-4fac-8b94-3590bd0977bc</id>
+  <title>GFA #2 - Region 9 (Zamboanga Peninsula)</title>
+  <updated>2026-12-04T05:29:46+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ccef3cf7-c746-4fac-8b94-3590bd0977bc.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:0710860c-7601-42e7-9d4a-11d9b1059974</id>
+  <title>GFA #8 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-04T05:28:46+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/0710860c-7601-42e7-9d4a-11d9b1059974.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b9339a8b-0624-4be1-92de-e9e239e2c247</id>
+  <title>GFA #7 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-03T17:44:46+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b9339a8b-0624-4be1-92de-e9e239e2c247.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:d1d0cf01-6a49-48b2-b447-d067cb1e1e89</id>
+  <title>GFA #1 - Region 9 (Zamboanga Peninsula)</title>
+  <updated>2026-12-03T17:42:14+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/d1d0cf01-6a49-48b2-b447-d067cb1e1e89.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:6905a021-99be-4202-aa8f-adf599e7494d</id>
+  <title>GFA #3 - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-03T17:39:26+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/6905a021-99be-4202-aa8f-adf599e7494d.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:fb9cddda-25a5-4d81-8df0-fca1e2353d7d</id>
+  <title>GFA #3 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-03T17:37:48+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/fb9cddda-25a5-4d81-8df0-fca1e2353d7d.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ffae7c25-043e-435c-a1df-ba597cc7ab16</id>
+  <title>GFA #3 - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-03T17:33:44+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ffae7c25-043e-435c-a1df-ba597cc7ab16.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b71789d5-5328-40ac-b873-4f0dd4a0997c</id>
+  <title>GFA #7 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-03T17:30:06+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b71789d5-5328-40ac-b873-4f0dd4a0997c.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b1a0b781-230a-4692-9408-4e6842954446</id>
+  <title>GFA #7 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-03T17:28:09+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b1a0b781-230a-4692-9408-4e6842954446.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ed0b25bd-72f1-4076-ba61-305300522fd6</id>
+  <title>GFA #7 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-03T17:26:15+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ed0b25bd-72f1-4076-ba61-305300522fd6.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:4f59f12e-5e89-416b-8a61-47cbd30bc000</id>
+  <title>GFA #4 - Region 13 (Caraga)</title>
+  <updated>2026-12-03T17:23:54+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/4f59f12e-5e89-416b-8a61-47cbd30bc000.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:5f1a78cb-5822-40d0-a8fa-839fb1912350</id>
+  <title>GFA #4 - Region 11 (Davao Region)</title>
+  <updated>2026-12-03T17:22:21+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/5f1a78cb-5822-40d0-a8fa-839fb1912350.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:3c4b705b-af6a-4fd3-a181-3cc7d28a161e</id>
+  <title>GFA #3 - Region 11 (Davao Region)</title>
+  <updated>2026-12-03T04:57:45+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/3c4b705b-af6a-4fd3-a181-3cc7d28a161e.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:fe571e89-7ea9-4703-9aa0-b48dfd2cdace</id>
+  <title>GFA #3 - Region 13 (Caraga)</title>
+  <updated>2026-12-03T04:57:05+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/fe571e89-7ea9-4703-9aa0-b48dfd2cdace.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:d15d6770-f9e7-4a7c-8e78-53e49cbc3cfb</id>
+  <title>GFA #6 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-03T04:56:17+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/d15d6770-f9e7-4a7c-8e78-53e49cbc3cfb.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:a0bfe93c-6a5e-4990-a69b-9232d838b77a</id>
+  <title>GFA #6 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-03T04:55:16+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/a0bfe93c-6a5e-4990-a69b-9232d838b77a.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:3ffe955a-b9e5-477f-bb84-c22794121a84</id>
+  <title>GFA #6 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-03T04:54:21+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/3ffe955a-b9e5-477f-bb84-c22794121a84.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:4f41940e-0bed-4464-82d7-28fdee204679</id>
+  <title>GFA #2 - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-03T04:53:13+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/4f41940e-0bed-4464-82d7-28fdee204679.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:524104e7-b791-4830-b538-f04bbf6afab7</id>
+  <title>GFA #2 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-03T04:52:29+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/524104e7-b791-4830-b538-f04bbf6afab7.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:64ba238b-9acb-4a5c-994d-e5ca56cb023c</id>
+  <title>GFA #2 - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-03T04:51:46+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/64ba238b-9acb-4a5c-994d-e5ca56cb023c.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:d110c3cd-31bb-4d80-8de6-3620916307dc</id>
+  <title>GFA #1 - BARMM (Bangsamoro Autonomous Region of Muslim Mindanao)</title>
+  <updated>2026-12-02T17:00:40+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/d110c3cd-31bb-4d80-8de6-3620916307dc.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ffb4d60b-f224-40f0-aeb1-33e674ae125a</id>
+  <title>GFA #1 - Region 10 (Northern Mindanao)</title>
+  <updated>2026-12-02T16:57:16+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ffb4d60b-f224-40f0-aeb1-33e674ae125a.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:dc9d63ec-d0d9-4e27-8c3e-ccbf30ecb248</id>
+  <title>GFA #1 - Region 12 (SOCCSKSARGEN)</title>
+  <updated>2026-12-02T16:55:36+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/dc9d63ec-d0d9-4e27-8c3e-ccbf30ecb248.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:4e1f3ed3-8c81-41ac-884d-cfa617c9d40a</id>
+  <title>GFA #3 (Final) - Region 3 (Central Luzon)</title>
+  <updated>2026-12-02T16:53:24+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/4e1f3ed3-8c81-41ac-884d-cfa617c9d40a.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:9ba64ee6-2d8c-44fa-979a-d68138cd8581</id>
+  <title>GFA #5 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-02T16:52:11+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/9ba64ee6-2d8c-44fa-979a-d68138cd8581.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:7a2d9474-c278-48a1-9b38-4a1034b0fd17</id>
+  <title>GFA #5 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-02T16:50:50+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/7a2d9474-c278-48a1-9b38-4a1034b0fd17.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:c1f2f36d-1e40-470e-9172-aea176e316c8</id>
+  <title>GFA #5 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-02T16:43:45+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/c1f2f36d-1e40-470e-9172-aea176e316c8.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:d66f2c1e-431c-42b0-a671-2a7f3804eb78</id>
+  <title>GFA #2 - Region 13 (Caraga)</title>
+  <updated>2026-12-02T16:41:47+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/d66f2c1e-431c-42b0-a671-2a7f3804eb78.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:1e72dd9f-7204-4b28-9751-743a725466a2</id>
+  <title>GFA #2 - Region 11 (Davao Region)</title>
+  <updated>2026-12-02T16:40:48+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/1e72dd9f-7204-4b28-9751-743a725466a2.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:5855e312-07dd-4656-acc2-eb598b96c8ed</id>
+  <title>GFA #1 - Region 11 (Davao Region)</title>
+  <updated>2026-12-02T05:00:32+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/5855e312-07dd-4656-acc2-eb598b96c8ed.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:9c97d70c-71b5-4f26-a9eb-b62fa7053476</id>
+  <title>GFA #1 - Region 13 (Caraga)</title>
+  <updated>2026-12-02T04:59:19+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/9c97d70c-71b5-4f26-a9eb-b62fa7053476.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:1913955c-1e51-4777-a1d2-d4e992d15a70</id>
+  <title>GFA #4 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-02T04:58:05+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/1913955c-1e51-4777-a1d2-d4e992d15a70.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:5fea6b41-8e48-4b3f-a2cf-cbeffc326e0f</id>
+  <title>GFA #4 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-02T04:56:34+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/5fea6b41-8e48-4b3f-a2cf-cbeffc326e0f.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:dc373c91-fd18-46d6-b7cb-955d6b514d9f</id>
+  <title>GFA #4 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-02T04:55:15+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/dc373c91-fd18-46d6-b7cb-955d6b514d9f.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:5ccede20-3109-4194-8bc5-d382f9e8ab60</id>
+  <title>GFA #2 - Region 3 (Central Luzon)</title>
+  <updated>2026-12-02T04:53:20+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/5ccede20-3109-4194-8bc5-d382f9e8ab60.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b9fbcbbe-9ddd-476c-adac-31f331c5a954</id>
+  <title>GFA #1 - Region 3 (Central Luzon)</title>
+  <updated>2026-12-01T17:18:40+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b9fbcbbe-9ddd-476c-adac-31f331c5a954.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:1b543f30-9cbe-4b25-9450-c12b75b66620</id>
+  <title>GFA #1 - Region 3 (Central Luzon)</title>
+  <updated>2026-12-01T17:16:18+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/1b543f30-9cbe-4b25-9450-c12b75b66620.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:ab1229fe-3fca-4903-8a4e-5e46ddcf9c6c</id>
+  <title>GFA #3 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-01T17:13:47+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/ab1229fe-3fca-4903-8a4e-5e46ddcf9c6c.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:92967f46-29da-4b7e-955e-720f05c1af33</id>
+  <title>GFA #3 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-01T17:12:03+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/92967f46-29da-4b7e-955e-720f05c1af33.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:3acee573-2968-49fd-9ec7-26c0fda2c286</id>
+  <title>GFA #3 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-01T17:10:10+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/3acee573-2968-49fd-9ec7-26c0fda2c286.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:0781b856-1bf7-4977-b200-0434498181fb</id>
+  <title>GFA #2 - Region 8 (Eastern Visayas)</title>
+  <updated>2026-12-01T15:48:28+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/0781b856-1bf7-4977-b200-0434498181fb.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:b1921f55-4d1c-4941-a931-6638614362a4</id>
+  <title>GFA #2 - Region 5 (Bicol Region)</title>
+  <updated>2026-12-01T15:46:04+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/b1921f55-4d1c-4941-a931-6638614362a4.cap"/>
+</entry>
+<entry>
+  <id>urn:uuid:2c00d5e6-c5dd-49b0-a8a4-428ce8bce46d</id>
+  <title>GFA #1 - Region 4-A (CALABARZON)</title>
+  <updated>2026-12-01T15:42:59+08:00</updated>
+  <author><name>PAGASA DOST</name></author>
+  <link type="application/cap+xml" href="https://src.panahon.gov.ph/cap-tool/output/gfa/2c00d5e6-c5dd-49b0-a8a4-428ce8bce46d.cap"/>
+</entry>
+</feed>

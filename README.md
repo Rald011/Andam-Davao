@@ -30,7 +30,7 @@ Later work on this fork includes dark mode, a redesigned Home screen, updated ho
 
 ## Admin dashboard and auto-alerts
 
-`admin-dashboard/` is a web dashboard for publishing announcements and managing evacuation centers, with a mobile layout. `scripts/auto-alerts/` is a Node.js job run by GitHub Actions that reads GDACS alerts and pushes announcements. Scheduled runs can be delayed or skipped.
+`admin-dashboard/` is a web dashboard for publishing announcements and managing evacuation centers, with a mobile layout. `scripts/auto-alerts/` is a Node.js job run by GitHub Actions that reads GDACS and PAGASA alerts and pushes announcements. `AUTO_ALERTS_MODE` sets the job mode to `off`, `draft`, or `publish`; `AUTO_ALERTS_PAGASA_MODE` sets the PAGASA mode and is capped by `AUTO_ALERTS_MODE`. The workflow sets `NODE_EXTRA_CA_CERTS` to the bundled GlobalSign GCC R46 OV TLS CA 2025 intermediate at `scripts/auto-alerts/certs/gsgccr46ovtlsca2025.pem` so PAGASA CAP fetches validate. Scheduled runs can be delayed or skipped.
 
 ## Firebase setup
 
@@ -88,7 +88,6 @@ Do not add a `notification` payload. Android displays those automatically while 
 
 ## Known limitations
 
-- PAGASA is not an automatic alert source.
 - A real GDACS Orange or Red alert for the Philippines has not been tested end to end.
 
 ## Contact

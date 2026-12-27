@@ -22,6 +22,7 @@ function publishedAtMs(value) {
 
 export function isDashboardPushCandidate(data, now, windowMs = DASHBOARD_PUSH_WINDOW_MS) {
   if (!data || data.status !== "published") return false;
+  if (String(data.owner ?? "").trim().toLowerCase() === "pagasa") return false;
   if (data.isHistory === true) return false;
   if (data.pushedAt !== undefined && data.pushedAt !== null) return false;
   const publishedMs = publishedAtMs(data.publishedAt);

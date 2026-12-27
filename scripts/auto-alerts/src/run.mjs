@@ -5,6 +5,13 @@ import { manilaStamp, toAnnouncement } from "./map.mjs";
 import { validateAnnouncement } from "./validate.mjs";
 import { connectFirestore, writeAnnouncement, SELFTEST_DOC_ID } from "./write.mjs";
 import { pushDashboardAnnouncements } from "./dashboard.mjs";
+import {
+  effectivePagasaMode,
+  readPagasaMode,
+  runPagasaAlerts,
+} from "./pagasa/run.mjs";
+
+export { effectivePagasaMode, readPagasaMode };
 
 const FEED_URL = "https://www.gdacs.org/xml/gdacs_cap.xml";
 const MODES = ["off", "draft", "publish"];
@@ -120,11 +127,13 @@ export async function run({
   messaging,
   log = console.log,
   sleep,
+  pagasa = {},
 } = {}) {
   const mode = readMode(env.AUTO_ALERTS_MODE);
   if (mode === "off") {
     return { mode, fetched: 0, relevant: 0, written: 0, skipped: 0 };
   }
+  const pagasaMode = effectivePagasaMode(mode, env.AUTO_ALERTS_PAGASA_MODE);
 
   let gdacsError;
   let alerts = [];
@@ -183,10 +192,50 @@ export async function run({
     else skipped += 1;
   }
 
-  // Announcements published from the dashboard are pushed after the GDACS work,
-  // even when the GDACS fetch has failed. Push failures are logged and never fail
-  // the run. A pushedAt write failure after retries fails the job after the
-  // dashboard step finishes; a GDACS failure fails the job with the GDACS error.
+  let pagasaError;
+  let pagasaSummary = {
+    mode: "off",
+    feedEntries: 0,
+    recentEntries: 0,
+    fetched: 0,
+    capSkipped: 0,
+    capFailed: 0,
+    written: 0,
+    skipped: 0,
+    pushed: 0,
+    failed: 0,
+  };
+  if (pagasaMode !== "off") {
+    try {
+      pagasaSummary = await runPagasaAlerts(db, {
+        env,
+        fetchImpl,
+        now,
+        log,
+        messaging,
+        sleep,
+        serverTimestamp,
+        sentIds,
+        ...pagasa,
+        mode: pagasaMode,
+      });
+      if (pagasaSummary.failed > 0) {
+        pagasaError = new Error(
+          `PAGASA alerts failed: ${pagasaSummary.failed} item(s) failed`,
+        );
+        log(`pagasa failed: ${pagasaError.message}`);
+      }
+    } catch (error) {
+      pagasaError = error;
+      log(`pagasa failed: ${error.message}`);
+    }
+  }
+
+  // Announcements published from the dashboard are pushed after the GDACS and
+  // PAGASA work, even when a feed fetch has failed. Push failures are logged and
+  // never fail the run. A pushedAt write failure after retries fails the job after
+  // the dashboard step finishes; a GDACS or PAGASA failure fails the job after
+  // the other work and dashboard step finish.
   let dashboard = { checked: 0, pushed: 0, failed: 0 };
   try {
     dashboard = await pushDashboardAnnouncements(db, {
@@ -204,8 +253,17 @@ export async function run({
   }
 
   if (gdacsError) throw gdacsError;
+  if (pagasaError) throw pagasaError;
   if (stampFailure) throw stampFailure;
-  return { mode, fetched: alerts.length, relevant: relevant.length, written, skipped, dashboard };
+  return {
+    mode,
+    fetched: alerts.length,
+    relevant: relevant.length,
+    written,
+    skipped,
+    dashboard,
+    pagasa: pagasaSummary,
+  };
 }
 
 async function main() {
