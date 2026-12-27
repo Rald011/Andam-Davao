@@ -13,6 +13,7 @@ const info = ({
   headline = "SYNTHETIC warning",
   event = "SYNTHETIC flood advisory",
   description = "Synthetic description.",
+  instruction = "",
   responseType = "Prepare",
 } = {}) => ({
   category: "Met",
@@ -25,7 +26,7 @@ const info = ({
   senderName: "PAGASA-DOST",
   headline,
   description,
-  instruction: "",
+  instruction,
   web: "https://www.pagasa.dost.gov.ph/",
   contact: "PAGASA-DOST",
   parameters: [],
@@ -443,6 +444,25 @@ test("long PAGASA titles and bodies are truncated to fit validation", async () =
   const stored = db.docs.get("pagasa-long-1");
   assert.ok(stored.title.length > 0 && stored.title.length <= 200);
   assert.ok(stored.body.length > 0 && stored.body.length <= 4000);
+  assert.doesNotThrow(() => validateAnnouncement(stored));
+});
+
+test("a long description is trimmed so the instruction stays whole", async () => {
+  const db = fakeDb();
+  const description = "D".repeat(3000);
+  const instruction = "Evacuate to higher ground immediately.";
+  const longAlert = alert("long-instruction-1", {
+    infos: [info({ description, instruction })],
+  });
+
+  const summary = await writePagasaAlerts(db, [longAlert], "draft", options());
+
+  assert.equal(summary.written, 1);
+  const stored = db.docs.get("pagasa-long-instruction-1");
+  assert.ok(stored.body.length <= 2000);
+  assert.ok(stored.body.startsWith("DDDD"));
+  assert.ok(stored.body.endsWith(`\n\n${instruction}`));
+  assert.ok(!stored.body.includes("D".repeat(2000)));
   assert.doesNotThrow(() => validateAnnouncement(stored));
 });
 

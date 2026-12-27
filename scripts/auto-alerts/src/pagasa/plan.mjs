@@ -1,8 +1,14 @@
 import { isDavaoCityInfo, mapPagasaInfo, mapSeverity } from "./map.mjs";
 
 const SEVERITY_ORDER = ["Advisory", "Urgent", "Emergency"];
+const ALLOWED_MESSAGE_TYPES = new Set(["alert", "update", "cancel"]);
 
 const normalizedText = (value) => String(value ?? "").trim().toLowerCase();
+const isAllowedMessage = (alert) =>
+  Boolean(alert) &&
+  typeof alert === "object" &&
+  normalizedText(alert.status) === "actual" &&
+  ALLOWED_MESSAGE_TYPES.has(normalizedText(alert.msgType));
 const referenceIds = (references) => {
   if (typeof references !== "string" || references.trim() === "") return [];
   return references
@@ -214,8 +220,9 @@ export function planPagasaAlerts(
     }
   }
 
+  const allowedAlerts = (Array.isArray(alerts) ? alerts : []).filter(isAllowedMessage);
   const decisions = [];
-  for (const { eventId, alert, resolution, alerts: eventAlerts } of newestByEvent(alerts, storedEvents)) {
+  for (const { eventId, alert, resolution, alerts: eventAlerts } of newestByEvent(allowedAlerts, storedEvents)) {
     if (resolution.missingReference) {
       log(`pagasa: missing reference ${resolution.missingReference} in ${alert.identifier}`);
     }

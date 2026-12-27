@@ -12,11 +12,28 @@ export const PAGASA_ADMIN_NAME = "PAGASA auto-alerts";
 const SEVERITY_ORDER = ["Advisory", "Urgent", "Emergency"];
 const MAX_PAGASA_TITLE_LENGTH = 120;
 const MAX_PAGASA_BODY_LENGTH = 2000;
+const BODY_SEPARATOR = "\n\n";
 const ALLOWED_MESSAGE_TYPES = new Set(["alert", "update", "cancel"]);
 
 const normalizedText = (value) => String(value ?? "").trim().toLowerCase();
 const text = (value) => String(value ?? "").trim();
 const fitText = (value, max) => value.length <= max ? value : value.slice(0, max);
+
+function buildBody(description, instruction, fallback) {
+  const parts = [description, instruction].filter(Boolean);
+  if (parts.length === 0) return fitText(fallback, MAX_PAGASA_BODY_LENGTH);
+  const full = parts.join(BODY_SEPARATOR);
+  if (full.length <= MAX_PAGASA_BODY_LENGTH) return full;
+  if (instruction && instruction.length <= MAX_PAGASA_BODY_LENGTH) {
+    if (!description) return instruction;
+    const room = MAX_PAGASA_BODY_LENGTH - instruction.length - BODY_SEPARATOR.length;
+    if (room > 0) {
+      return `${description.slice(0, room).trimEnd()}${BODY_SEPARATOR}${instruction}`;
+    }
+    return instruction;
+  }
+  return fitText(full, MAX_PAGASA_BODY_LENGTH);
+}
 
 export function pagasaDocId(eventId) {
   if (eventId === null || eventId === undefined || String(eventId).trim() === "") {
@@ -91,11 +108,11 @@ function buildAnnouncement(alert, decision, existing, mode, serverTimestamp, { r
     text(existing?.title) || text(alert?.identifier), MAX_PAGASA_TITLE_LENGTH);
   const description = text(info?.description);
   const instruction = text(info?.instruction);
-  const bodyText = [description, instruction].filter(Boolean).join("\n\n") ||
+  const fallbackBody =
     [text(info?.event), text(info?.headline)].filter(Boolean).join(": ") ||
     text(existing?.body) ||
     title;
-  const body = fitText(bodyText, MAX_PAGASA_BODY_LENGTH);
+  const body = buildBody(description, instruction, fallbackBody);
   const web = text(info?.web);
   const sourceUrl = /^https?:\/\//i.test(web) ? web : (existing?.sourceUrl ?? "");
   const expiresAt = decision.expires

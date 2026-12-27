@@ -331,8 +331,29 @@ test("expires, missing status and non-Alert or Update messages never notify", ()
   assert.equal(expiredDecision.expired, true);
 
   for (const message of [testStatus, ack, error]) {
-    const [decision] = planPagasaAlerts([message], [], { now });
-    assert.equal(decision.notify, false, `${message.status}/${message.msgType}`);
+    const decisions = planPagasaAlerts([message], [], { now });
+    assert.equal(decisions.length, 0, `${message.status}/${message.msgType}`);
+  }
+});
+
+test("a newer Test message referencing a real warning is ignored before grouping", () => {
+  const warning = alert("real-1", {
+    sent: "2026-12-26T01:00:00+08:00",
+  });
+  const testMessage = alert("test-1", {
+    status: "Test",
+    msgType: "Update",
+    sent: "2026-12-26T02:00:00+08:00",
+    references: ref("real-1"),
+  });
+
+  for (const input of [[testMessage, warning], [warning, testMessage]]) {
+    const decisions = planPagasaAlerts(input, [], { now });
+
+    assert.equal(decisions.length, 1);
+    assert.equal(decisions[0].eventId, "real-1");
+    assert.equal(decisions[0].latestMessageId, "real-1");
+    assert.equal(decisions[0].notify, true);
   }
 });
 
