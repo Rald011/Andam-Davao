@@ -79,7 +79,7 @@ test("the stored event ID beats a current message ID", () => {
     {
       eventId: "stored-root",
       messageIds: ["old-message", "current-update"],
-      severity: "Advisory",
+      notifiedSeverity: "Advisory",
       history: false,
       latestSent: "2026-12-26T01:00:00+08:00",
       pushPending: false,
@@ -124,7 +124,7 @@ test("a repeat run does not re-notify the same sent alert", () => {
   const stored = [{
     eventId: "alert-1",
     messageIds: ["alert-1"],
-    severity: "Urgent",
+    notifiedSeverity: "Urgent",
     history: false,
     latestSent: "2026-12-25T10:00:00+08:00",
     pushPending: false,
@@ -146,7 +146,7 @@ test("a failed send stays retryable through stored pushPending", () => {
     {
       eventId: "alert-1",
       messageIds: ["alert-1"],
-      severity: "Urgent",
+      notifiedSeverity: "Urgent",
       history: false,
       latestSent: "2026-12-25T10:00:00+08:00",
       pushPending: true,
@@ -166,13 +166,13 @@ test("a rise to Emergency notifies again, but same Urgent or Emergency does not"
   });
 
   for (const previous of [
-    { severity: "Advisory", pushPending: false },
-    { severity: "Urgent", pushPending: false },
+    { notifiedSeverity: "Advisory", pushPending: false },
+    { notifiedSeverity: "Urgent", pushPending: false },
   ]) {
     const stored = [{
       eventId: "root-1",
       messageIds: ["root-1", "update-1"],
-      severity: previous.severity,
+      notifiedSeverity: previous.notifiedSeverity,
       history: false,
       latestSent: "2026-12-26T01:00:00+08:00",
       pushPending: previous.pushPending,
@@ -180,7 +180,7 @@ test("a rise to Emergency notifies again, but same Urgent or Emergency does not"
 
     const [decision] = planPagasaAlerts([emergency], stored, { now });
 
-    assert.equal(decision.notify, true, `${previous.severity} should notify on rise`);
+    assert.equal(decision.notify, true, `${previous.notifiedSeverity} should notify on rise`);
     assert.equal(decision.reason, "riseToEmergency");
   }
 
@@ -201,7 +201,7 @@ test("a rise to Emergency notifies again, but same Urgent or Emergency does not"
     const stored = [{
       eventId: "root-1",
       messageIds: ["root-1", message.identifier],
-      severity: same.severity,
+      notifiedSeverity: same.severity,
       history: false,
       latestSent: "2026-12-26T01:00:00+08:00",
       pushPending: false,
@@ -225,7 +225,7 @@ test("an Update becomes Urgent on its own and notifies if first time", () => {
     {
       eventId: "root-1",
       messageIds: ["root-1", "update-1"],
-      severity: "Advisory",
+      notifiedSeverity: "Advisory",
       history: false,
       latestSent: "2026-12-26T01:00:00+08:00",
       pushPending: false,
@@ -242,7 +242,7 @@ test("Updates receive the same notification semantics as Alerts", () => {
       ? [{
           eventId: "root-1",
           messageIds: ["root-1", "message-1"],
-          severity: "Advisory",
+          notifiedSeverity: "Advisory",
           history: false,
           latestSent: "2026-12-26T01:00:00+08:00",
           pushPending: false,
@@ -280,7 +280,7 @@ test("Cancel and AllClear never notify and move the event to history", () => {
       {
         eventId: "root-1",
         messageIds: ["root-1", message.identifier],
-        severity: "Urgent",
+        notifiedSeverity: "Urgent",
         history: false,
         latestSent: "2026-12-26T01:00:00+08:00",
         pushPending: false,
@@ -305,7 +305,7 @@ test("a stale message cannot overwrite an existing event or reopen cancellation"
     {
       eventId: "root-1",
       messageIds: ["root-1", "cancel-1"],
-      severity: "Urgent",
+      notifiedSeverity: "Urgent",
       history: true,
       latestSent: "2026-12-26T01:00:00+08:00",
       pushPending: false,
@@ -334,4 +334,250 @@ test("expires, missing status and non-Alert or Update messages never notify", ()
     const [decision] = planPagasaAlerts([message], [], { now });
     assert.equal(decision.notify, false, `${message.status}/${message.msgType}`);
   }
+});
+
+test("a missing ancestor still keeps referenced messages in one event", () => {
+  const b = alert("B", {
+    sent: "2026-12-25T10:00:00+08:00",
+    references: ref("A"),
+    infos: [info()],
+  });
+  const c = alert("C", {
+    sent: "2026-12-25T11:00:00+08:00",
+    references: ref("B"),
+    msgType: "Cancel",
+    infos: [],
+  });
+
+  for (const input of [[b, c], [c, b]]) {
+    const decisions = planPagasaAlerts(input, [], { now });
+
+    assert.equal(decisions.length, 1);
+    const [decision] = decisions;
+    assert.equal(decision.eventId, "B");
+    assert.equal(decision.action, "history");
+    assert.equal(decision.notify, false);
+  }
+});
+
+test("all references are checked when resolving an event", () => {
+  const root = alert("root-1", {
+    sent: "2026-12-25T10:00:00+08:00",
+    infos: [info()],
+  });
+  const update = alert("update-1", {
+    msgType: "Update",
+    references: `${ref("missing-root")} ${ref("root-1")}`,
+    sent: "2026-12-25T12:00:00+08:00",
+    infos: [info()],
+  });
+
+  const decisions = planPagasaAlerts([update, root], [], { now });
+
+  assert.equal(decisions.length, 1);
+  assert.equal(decisions[0].eventId, "root-1");
+  assert.equal(decisions[0].latestMessageId, "update-1");
+});
+
+test("a message older than latestSent is stale even when a push is pending", () => {
+  const older = alert("alert-1", {
+    sent: "2026-12-25T09:00:00+08:00",
+    infos: [info()],
+  });
+  const [decision] = planPagasaAlerts([older], [{
+    eventId: "alert-1",
+    messageIds: ["alert-1"],
+    notifiedSeverity: "Urgent",
+    history: false,
+    latestSent: "2026-12-25T10:00:00+08:00",
+    pushPending: true,
+  }], { now });
+
+  assert.equal(decision.action, "stale");
+  assert.equal(decision.stale, true);
+  assert.equal(decision.notify, false);
+  assert.equal(decision.reason, "stale");
+});
+
+test("an older history message is stale and never retries a pending push", () => {
+  const cancel = alert("cancel-1", {
+    msgType: "Cancel",
+    references: ref("root-1"),
+    sent: "2026-12-25T09:00:00+08:00",
+    infos: [],
+  });
+  const [decision] = planPagasaAlerts([cancel], [{
+    eventId: "root-1",
+    messageIds: ["root-1", "cancel-1"],
+    notifiedSeverity: "Urgent",
+    history: false,
+    latestSent: "2026-12-25T10:00:00+08:00",
+    pushPending: true,
+  }], { now });
+
+  assert.equal(decision.action, "stale");
+  assert.equal(decision.history, true);
+  assert.equal(decision.notify, false);
+  assert.equal(decision.reason, "stale");
+});
+
+test("a same-latest history message never retries a pending push", () => {
+  const cancel = alert("cancel-1", {
+    msgType: "Cancel",
+    references: ref("root-1"),
+    sent: "2026-12-25T10:00:00+08:00",
+    infos: [],
+  });
+  const [decision] = planPagasaAlerts([cancel], [{
+    eventId: "root-1",
+    messageIds: ["root-1", "cancel-1"],
+    notifiedSeverity: "Urgent",
+    history: false,
+    latestSent: "2026-12-25T10:00:00+08:00",
+    pushPending: true,
+  }], { now });
+
+  assert.equal(decision.action, "history");
+  assert.equal(decision.notify, false);
+  assert.equal(decision.reason, "history");
+});
+
+test("pushPending retries only the same latest message", () => {
+  const newer = alert("update-2", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T02:00:00+08:00",
+    infos: [info()],
+  });
+  const [decision] = planPagasaAlerts([newer], [{
+    eventId: "root-1",
+    messageIds: ["root-1", "update-1"],
+    notifiedSeverity: "Emergency",
+    history: false,
+    latestSent: "2026-12-26T01:00:00+08:00",
+    pushPending: true,
+  }], { now });
+
+  assert.equal(decision.notify, false);
+  assert.equal(decision.reason, "unchanged");
+});
+
+test("notifiedSeverity keeps the highest notified level and only a rise pushes", () => {
+  const storedFor = (notifiedSeverity, latestSent) => [{
+    eventId: "root-1",
+    messageIds: ["root-1", "next"],
+    notifiedSeverity,
+    history: false,
+    latestSent,
+    pushPending: false,
+  }];
+  const first = alert("root-1", {
+    sent: "2026-12-26T01:00:00+08:00",
+    infos: [info()],
+  });
+  const [firstDecision] = planPagasaAlerts([first], [], { now });
+  assert.equal(firstDecision.notify, true);
+  assert.equal(firstDecision.reason, "firstUrgentOrEmergency");
+
+  const advisory = alert("next", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T02:00:00+08:00",
+    infos: [info({ severity: "Moderate", responseType: "Monitor" })],
+  });
+  const [advisoryDecision] = planPagasaAlerts(
+    [advisory],
+    storedFor("Urgent", "2026-12-26T01:00:00+08:00"),
+    { now },
+  );
+  assert.equal(advisoryDecision.notify, false);
+
+  const urgent = alert("next", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T02:00:00+08:00",
+    infos: [info()],
+  });
+  const [urgentDecision] = planPagasaAlerts(
+    [urgent],
+    storedFor("Urgent", "2026-12-26T01:00:00+08:00"),
+    { now },
+  );
+  assert.equal(urgentDecision.notify, false);
+
+  const emergency = alert("next", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T02:00:00+08:00",
+    infos: [info({ headline: "Wind Signal No. 4", severity: "Moderate" })],
+  });
+  const [emergencyDecision] = planPagasaAlerts(
+    [emergency],
+    storedFor("Urgent", "2026-12-26T01:00:00+08:00"),
+    { now },
+  );
+  assert.equal(emergencyDecision.notify, true);
+  assert.equal(emergencyDecision.reason, "riseToEmergency");
+
+  const laterEmergency = alert("next", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T03:00:00+08:00",
+    infos: [info({ headline: "Wind Signal No. 4", severity: "Moderate" })],
+  });
+  const [laterDecision] = planPagasaAlerts(
+    [laterEmergency],
+    storedFor("Emergency", "2026-12-26T02:00:00+08:00"),
+    { now },
+  );
+  assert.equal(laterDecision.notify, false);
+});
+
+test("each decision returns all stored, batch and referenced message IDs", () => {
+  const stored = [{
+    eventId: "root-1",
+    messageIds: ["stored-old", "root-1"],
+    notifiedSeverity: "Advisory",
+    history: false,
+    latestSent: "2026-12-25T10:00:00+08:00",
+    pushPending: false,
+  }];
+  const b = alert("B", {
+    msgType: "Update",
+    references: `${ref("A")} ${ref("root-1")}`,
+    sent: "2026-12-25T12:00:00+08:00",
+  });
+  const c = alert("C", {
+    msgType: "Update",
+    references: ref("B"),
+    sent: "2026-12-25T13:00:00+08:00",
+  });
+
+  const [decision] = planPagasaAlerts([c, b], stored, { now });
+
+  assert.equal(decision.eventId, "root-1");
+  assert.deepEqual(
+    [...decision.messageIds].sort(),
+    ["A", "B", "C", "root-1", "stored-old"],
+  );
+  assert.equal(decision.messageIds.length, 5);
+});
+
+test("an identifier is not treated as its own cycle through its characters", () => {
+  const root = alert("a", {
+    sent: "2026-12-25T10:00:00+08:00",
+    infos: [info()],
+  });
+  const update = alert("alpha", {
+    msgType: "Update",
+    references: ref("a"),
+    sent: "2026-12-25T12:00:00+08:00",
+    infos: [info()],
+  });
+
+  const decisions = planPagasaAlerts([update, root], [], { now });
+
+  assert.equal(decisions.length, 1);
+  assert.equal(decisions[0].eventId, "a");
+  assert.equal(decisions[0].latestMessageId, "alpha");
 });
