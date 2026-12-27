@@ -24,7 +24,7 @@ test("only recent feed entries are fetched and a bad CAP is skipped", async () =
   const feed = feedXml([
     feedEntry({ id: "cap-1" }),
     feedEntry({ id: "cap-2", updated: "2026-12-26T01:30:00+08:00", url: badUrl }),
-    feedEntry({ id: "old", updated: "2026-12-20T01:00:00+08:00", url: oldUrl }),
+    feedEntry({ id: "old", updated: "2026-12-18T01:00:00+08:00", url: oldUrl }),
     feedEntry({ id: "insecure", updated: "2026-12-26T01:40:00+08:00", url: insecureUrl }),
   ]);
   const fetchImpl = fakeFetch({
@@ -44,6 +44,7 @@ test("only recent feed entries are fetched and a bad CAP is skipped", async () =
   assert.equal(result.alerts.length, 1);
   assert.equal(result.alerts[0].identifier, "cap-1");
   assert.equal(result.capSkipped, 2);
+  assert.equal(result.capFailed, 2);
   assert.equal(fetchImpl.calls.some((call) => call.url === oldUrl), false);
   assert.equal(fetchImpl.calls.some((call) => call.url === insecureUrl), false);
   assert.ok(logs.some((line) => line.includes("cap-2.cap")));
@@ -117,6 +118,7 @@ test("PAGASA fetch timeouts abort requests and a hanging CAP is skipped", async 
 
   assert.equal(result.alerts.length, 0);
   assert.equal(result.capSkipped, 1);
+  assert.equal(result.capFailed, 1);
   assert.equal(capSignal.aborted, true);
   assert.ok(logs.some((line) => line.includes("timed out after 10ms")));
 
@@ -156,16 +158,61 @@ test("PAGASA CAP fetches are concurrency limited", async () => {
   assert.equal(maxActive, 4);
 });
 
-test("recent entry selection keeps entries inside the window and ignores invalid dates", () => {
+test("recent entry selection keeps entries inside the 7 day window and ignores invalid dates", () => {
   const entries = [
     { id: "recent", updated: "2026-12-25T20:00:00Z" },
-    { id: "edge", updated: "2026-12-23T00:00:00Z" },
-    { id: "old", updated: "2026-12-22T23:59:59Z" },
+    { id: "week", updated: "2026-12-20T00:00:00Z" },
+    { id: "edge", updated: "2026-12-19T00:00:00Z" },
+    { id: "old", updated: "2026-12-18T23:59:59Z" },
     { id: "bad", updated: "not a date" },
   ];
 
   assert.deepEqual(
     selectRecentEntries(entries, { now: PAGASA_NOW }).map((entry) => entry.id),
-    ["recent", "edge"],
+    ["recent", "week", "edge"],
   );
+});
+
+test("every recent CAP failing with a certificate error is attempted and counted", async () => {
+  const urls = [1, 2, 3].map(
+    (index) => `https://src.panahon.gov.ph/cap-tool/output/gfa/cert-${index}.cap`,
+  );
+  const feed = feedXml(
+    urls.map((url, index) =>
+      feedEntry({
+        id: `cert-${index + 1}`,
+        updated: `2026-12-26T01:0${index}:00+08:00`,
+        url,
+      }),
+    ),
+  );
+  const calls = [];
+  const fetchWithCertErrors = async (url) => {
+    calls.push(url);
+    if (url === PAGASA_FEED_URL) return okResponse(feed);
+    const error = new TypeError("fetch failed");
+    error.cause = Object.assign(new Error("certificate has expired"), {
+      code: "CERT_HAS_EXPIRED",
+    });
+    throw error;
+  };
+  const logs = [];
+
+  const result = await fetchPagasaAlerts(fetchWithCertErrors, {
+    now: PAGASA_NOW,
+    log: (line) => logs.push(line),
+  });
+
+  assert.equal(result.recentEntries, 3);
+  assert.equal(result.alerts.length, 0);
+  assert.equal(result.capFailed, 3);
+  assert.equal(result.capSkipped, 3);
+  assert.deepEqual(
+    calls.filter((url) => url !== PAGASA_FEED_URL).sort(),
+    [...urls].sort(),
+  );
+  for (const url of urls) {
+    assert.ok(logs.some((line) => line.includes(url)));
+  }
+  assert.ok(logs.some((line) => line.includes("CERT_HAS_EXPIRED")));
 });

@@ -199,6 +199,7 @@ export async function run({
     recentEntries: 0,
     fetched: 0,
     capSkipped: 0,
+    capFailed: 0,
     written: 0,
     skipped: 0,
     pushed: 0,

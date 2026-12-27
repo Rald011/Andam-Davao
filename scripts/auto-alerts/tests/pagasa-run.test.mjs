@@ -152,7 +152,7 @@ test("AUTO_ALERTS_MODE caps the PAGASA publish mode", async () => {
   }
 });
 
-test("one bad PAGASA CAP file is skipped and the rest of the batch still writes", async () => {
+test("one bad PAGASA CAP file fails the run after the rest of the batch still writes", async () => {
   const badUrl = "https://src.panahon.gov.ph/cap-tool/output/gfa/bad.cap";
   const fetchImpl = async (url) => {
     if (url.includes("gdacs")) return okResponse(synthetic.greenPhilippinesEarthquake);
@@ -175,22 +175,95 @@ test("one bad PAGASA CAP file is skipped and the rest of the batch still writes"
   const db = fakeDb();
   const logs = [];
 
-  const result = await run({
-    env: {
-      AUTO_ALERTS_MODE: "draft",
-      AUTO_ALERTS_PAGASA_MODE: "draft",
-    },
-    fetchImpl,
-    connect: () => ({ db, serverTimestamp: () => "server-timestamp" }),
-    now: PAGASA_NOW,
-    log: (line) => logs.push(line),
-  });
+  await assert.rejects(
+    () =>
+      run({
+        env: {
+          AUTO_ALERTS_MODE: "draft",
+          AUTO_ALERTS_PAGASA_MODE: "draft",
+        },
+        fetchImpl,
+        connect: () => ({ db, serverTimestamp: () => "server-timestamp" }),
+        now: PAGASA_NOW,
+        log: (line) => logs.push(line),
+      }),
+    /PAGASA alerts failed: 1 item\(s\) failed/,
+  );
 
-  assert.equal(result.pagasa.capSkipped, 1);
-  assert.equal(result.pagasa.written, 1);
-  assert.equal(result.pagasa.failed, 0);
   assert.equal(db.docs.has("pagasa-cap-1"), true);
   assert.ok(logs.some((line) => line.includes("bad.cap")));
+  assert.ok(logs.some((line) => line.includes("pagasa failed")));
+});
+
+test("every PAGASA CAP failing with a certificate error still finishes GDACS and dashboard work", async () => {
+  const urls = [1, 2].map(
+    (index) => `https://src.panahon.gov.ph/cap-tool/output/gfa/cert-${index}.cap`,
+  );
+  const db = fakeDb();
+  db.docs.set("dash-1", {
+    title: "Flood advisory",
+    body: "Avoid the riverbank.",
+    severity: "Urgent",
+    affectedAreas: "Davao City",
+    issuingAgency: "Davao CDRRMO",
+    status: "published",
+    publishedAt: new Date("2026-12-09T11:00:00Z"),
+  });
+  const sent = [];
+  const logs = [];
+  const now = new Date("2026-12-09T12:00:00Z");
+  const fetchImpl = async (url) => {
+    if (url.includes("gdacs")) return okResponse(synthetic.orangePhilippinesEarthquake);
+    if (url === PAGASA_FEED_URL) {
+      return okResponse(
+        feedXml(
+          urls.map((url, index) =>
+            feedEntry({
+              id: `cert-${index + 1}`,
+              updated: `2026-12-09T01:0${index}:00+08:00`,
+              url,
+            }),
+          ),
+        ),
+      );
+    }
+    if (urls.includes(url)) {
+      const error = new TypeError("fetch failed");
+      error.cause = Object.assign(new Error("unable to verify the first certificate"), {
+        code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+      });
+      throw error;
+    }
+    throw new Error(`unexpected fetch: ${url}`);
+  };
+
+  await assert.rejects(
+    () =>
+      run({
+        env: {
+          AUTO_ALERTS_MODE: "publish",
+          AUTO_ALERTS_PAGASA_MODE: "publish",
+          AUTO_ALERTS_PUSH_TOPIC: "alerts",
+        },
+        fetchImpl,
+        connect: () => ({ db, serverTimestamp: () => "server-timestamp" }),
+        messaging: {
+          async send(message) {
+            sent.push(structuredClone(message));
+          },
+        },
+        now,
+        log: (line) => logs.push(line),
+        sleep: async () => {},
+      }),
+    /PAGASA alerts failed: 2 item\(s\) failed/,
+  );
+
+  assert.equal(db.docs.has("gdacs-EQ-9101"), true);
+  assert.deepEqual(db.docs.get("dash-1").pushedAt, "server-timestamp");
+  assert.equal(sent.length, 2);
+  assert.ok(logs.some((line) => line.includes("UNABLE_TO_VERIFY_LEAF_SIGNATURE")));
+  assert.ok(logs.some((line) => line.includes("pagasa failed")));
 });
 
 test("PAGASA failure fails the run after GDACS writes and the dashboard push finish", async () => {

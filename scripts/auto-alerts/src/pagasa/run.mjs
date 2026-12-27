@@ -41,6 +41,7 @@ export async function runPagasaAlerts(
       recentEntries: 0,
       fetched: 0,
       capSkipped: 0,
+      capFailed: 0,
       written: 0,
       skipped: 0,
       pushed: 0,
@@ -71,9 +72,10 @@ export async function runPagasaAlerts(
     recentEntries: fetched.recentEntries,
     fetched: fetched.alerts.length,
     capSkipped: fetched.capSkipped,
+    capFailed: fetched.capFailed,
     written: summary.written,
     skipped: summary.skipped,
     pushed: summary.pushed,
-    failed: summary.failed,
+    failed: fetched.capFailed + summary.failed,
   };
 }

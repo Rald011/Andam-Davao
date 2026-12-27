@@ -8,8 +8,8 @@ export const PAGASA_ALLOWED_HOSTS = new Set([
 export const PAGASA_FETCH_TIMEOUT_MS = 15000;
 export const PAGASA_CONCURRENCY = 4;
 // PAGASA CAP advisories expire within 24h of issue (12h in the GFA sample), so a
-// warning still valid now was sent well inside 72h; the extra time covers two missed run days.
-export const PAGASA_RECENT_WINDOW_MS = 72 * 60 * 60 * 1000;
+// warning still valid now was sent well inside 7 days; the extra time covers missed run days.
+export const PAGASA_RECENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
@@ -143,17 +143,23 @@ export async function fetchPagasaAlerts(
       const capXml = await fetchPagasaText(fetchImpl, entry.url, { timeoutMs });
       return { alert: parsePagasaCap(capXml) };
     } catch (error) {
+      const cause = error?.cause;
+      const causeDetail = cause
+        ? ` (${[cause.code, cause.message].filter(Boolean).join(" ")})`
+        : "";
       log(
-        `pagasa: skipped CAP ${entry.url || entry.id || "(no url)"}: ${error?.message ?? error}`,
+        `pagasa: CAP failed ${entry.url || entry.id || "(no url)"}: ${error?.message ?? error}${causeDetail}`,
       );
-      return { skipped: true };
+      return { failed: true };
     }
   });
   const alerts = results.filter((result) => result.alert).map((result) => result.alert);
+  const capFailed = results.filter((result) => result.failed).length;
   return {
     alerts,
     feedEntries: feed.entries.length,
     recentEntries: recent.length,
-    capSkipped: results.length - alerts.length,
+    capSkipped: capFailed,
+    capFailed,
   };
 }
