@@ -313,3 +313,83 @@ test("PAGASA failure fails the run after GDACS writes and the dashboard push fin
   assert.equal(sent.length, 2);
   assert.ok(logs.some((line) => line.includes("pagasa failed")));
 });
+
+test("PAGASA summary line logs counts on successful and partial-failure runs", async () => {
+  const successLogs = [];
+  const successFetch = async (url) => {
+    if (url.includes("gdacs")) return okResponse(synthetic.greenPhilippinesEarthquake);
+    if (url === PAGASA_FEED_URL) return okResponse(feedXml([feedEntry()]));
+    if (url === PAGASA_CAP_URL) return okResponse(capXml());
+    throw new Error(`unexpected fetch: ${url}`);
+  };
+  const successDb = fakeDb();
+  const sent = [];
+  await run({
+    env: {
+      AUTO_ALERTS_MODE: "publish",
+      AUTO_ALERTS_PAGASA_MODE: "publish",
+      AUTO_ALERTS_PUSH_TOPIC: "alerts",
+    },
+    fetchImpl: successFetch,
+    connect: () => ({ db: successDb, serverTimestamp: () => "server-timestamp" }),
+    messaging: {
+      async send(message) {
+        sent.push(structuredClone(message));
+      },
+    },
+    now: PAGASA_NOW,
+    log: (line) => successLogs.push(line),
+  });
+
+  assert.ok(
+    successLogs.includes(
+      "pagasa-summary: mode=publish feedEntries=1 recentEntries=1 parsed=1 capFailed=0 written=1 pushed=1 failed=0",
+    ),
+  );
+
+  const badUrl = "https://src.panahon.gov.ph/cap-tool/output/gfa/bad.cap";
+  const failureLogs = [];
+  const failureFetch = async (url) => {
+    if (url.includes("gdacs")) return okResponse(synthetic.greenPhilippinesEarthquake);
+    if (url === PAGASA_FEED_URL) {
+      return okResponse(
+        feedXml([
+          feedEntry({ id: "cap-1" }),
+          feedEntry({
+            id: "bad",
+            updated: "2026-12-26T01:10:00+08:00",
+            url: badUrl,
+          }),
+        ]),
+      );
+    }
+    if (url === PAGASA_CAP_URL) return okResponse(capXml({ id: "cap-1" }));
+    if (url === badUrl) return okResponse("<alert>broken");
+    throw new Error(`unexpected fetch: ${url}`);
+  };
+  const failureDb = fakeDb();
+
+  await assert.rejects(
+    () =>
+      run({
+        env: {
+          AUTO_ALERTS_MODE: "draft",
+          AUTO_ALERTS_PAGASA_MODE: "draft",
+        },
+        fetchImpl: failureFetch,
+        connect: () => ({
+          db: failureDb,
+          serverTimestamp: () => "server-timestamp",
+        }),
+        now: PAGASA_NOW,
+        log: (line) => failureLogs.push(line),
+      }),
+    /PAGASA alerts failed: 1 item\(s\) failed/,
+  );
+
+  assert.ok(
+    failureLogs.includes(
+      "pagasa-summary: mode=draft feedEntries=2 recentEntries=2 parsed=1 capFailed=1 written=1 pushed=0 failed=1",
+    ),
+  );
+});

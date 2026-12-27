@@ -194,7 +194,7 @@ export async function run({
 
   let pagasaError;
   let pagasaSummary = {
-    mode: "off",
+    mode: pagasaMode,
     feedEntries: 0,
     recentEntries: 0,
     fetched: 0,
@@ -229,6 +229,9 @@ export async function run({
       pagasaError = error;
       log(`pagasa failed: ${error.message}`);
     }
+    log(
+      `pagasa-summary: mode=${pagasaSummary.mode} feedEntries=${pagasaSummary.feedEntries} recentEntries=${pagasaSummary.recentEntries} parsed=${pagasaSummary.fetched} capFailed=${pagasaSummary.capFailed} written=${pagasaSummary.written} pushed=${pagasaSummary.pushed} failed=${pagasaSummary.failed}`,
+    );
   }
 
   // Announcements published from the dashboard are pushed after the GDACS and
