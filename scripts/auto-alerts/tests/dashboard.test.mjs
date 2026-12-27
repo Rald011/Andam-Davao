@@ -146,6 +146,18 @@ test("skips drafts, the self-test document and history entries", async () => {
   assert.equal(db.docs.get("old").pushedAt, undefined);
 });
 
+test("skips PAGASA-owned documents", async () => {
+  const db = fakeDb({ "pagasa-1": doc({ owner: "pagasa" }) });
+  const opts = options();
+
+  const summary = await pushDashboardAnnouncements(db, opts);
+
+  assert.deepEqual(summary, { checked: 0, pushed: 0, failed: 0 });
+  assert.equal(opts.messaging.sent.length, 0);
+  assert.equal(db.docs.get("pagasa-1").pushedAt, undefined);
+  assert.equal(isDashboardPushCandidate(doc({ owner: "pagasa" }), NOW), false);
+});
+
 test("a failed send leaves pushedAt unset and logs the failure", async () => {
   const db = fakeDb({ "dash-1": doc() });
   const opts = options({
