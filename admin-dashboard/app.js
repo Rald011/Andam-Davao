@@ -11,6 +11,9 @@ let centers = [];
 let announcements = [];
 let auditLogs = [];
 let currentAdmin = null;
+let isSuperAdmin = false;
+let adminRoleCheck = Promise.resolve(false);
+let authGeneration = 0;
 let editingAnnouncementId = null;
 let announcementSaveInFlight = false;
 let announcementRowActionInFlight = false;
@@ -27,7 +30,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.auth.onAuthStateChanged(user => {
         currentAdmin = user;
-        renderAdminProfile(user);
+        const generation = ++authGeneration;
+        isSuperAdmin = false;
+        applyAuditLogVisibility();
+        adminRoleCheck = renderAdminProfile(user, generation);
         if (user) {
             setSignedInState(true);
             refreshAll();
@@ -66,29 +72,50 @@ function setSignedInState(signedIn) {
     document.getElementById("signOutButton").style.display = signedIn ? "inline-block" : "none";
 }
 
-function renderAdminProfile(user) {
+function renderAdminProfile(user, generation) {
     const name = user ? (user.displayName || user.email || "Administrator") : "DRRMO Verifier";
     document.getElementById("adminName").textContent = name;
     document.getElementById("adminAvatar").textContent = name.trim().charAt(0).toUpperCase() || "AD";
-    renderAdminRole(user);
+    return renderAdminRole(user, generation);
 }
 
-async function renderAdminRole(user) {
+async function renderAdminRole(user, generation) {
     const roleElement = document.getElementById("adminRole");
     if (!user) {
         roleElement.textContent = "Signed out";
-        return;
+        return false;
     }
     try {
         const snapshot = await window.db.collection("admins").doc(user.uid).get();
+        if (generation !== authGeneration || currentAdmin !== user) return false;
         const data = snapshot.exists ? snapshot.data() : null;
-        roleElement.textContent = data && data.active ? (data.role || "Administrator") : "Not an active administrator";
+        const active = Boolean(data && data.active);
+        isSuperAdmin = active && data.role === "superadmin";
+        roleElement.textContent = active ? (data.role || "Administrator") : "Not an active administrator";
     } catch (err) {
+        if (generation !== authGeneration || currentAdmin !== user) return false;
+        isSuperAdmin = false;
         roleElement.textContent = "Administrator";
+    }
+    applyAuditLogVisibility();
+    return isSuperAdmin;
+}
+
+function applyAuditLogVisibility() {
+    const navItem = document.getElementById("navAuditLogs");
+    const activityPanel = document.getElementById("overviewActivityPanel");
+    if (navItem) navItem.style.display = isSuperAdmin ? "" : "none";
+    if (activityPanel) activityPanel.style.display = isSuperAdmin ? "" : "none";
+    if (isSuperAdmin) return;
+    const logsTab = document.getElementById("tab-logs");
+    if (logsTab && logsTab.style.display !== "none") {
+        logsTab.style.display = "none";
+        switchTab(document.querySelector(".nav-list .nav-item"), "overview");
     }
 }
 
 function switchTab(tabEl, tabName) {
+    if (tabName === "logs" && !isSuperAdmin) return;
     document.querySelectorAll("section[id^='tab-']").forEach(section => { section.style.display = "none"; });
     const section = document.getElementById(`tab-${tabName}`);
     if (section) section.style.display = "block";
@@ -100,6 +127,9 @@ function switchTab(tabEl, tabName) {
 /* ---------- loading from Firestore ---------- */
 
 async function refreshAll() {
+    const generation = authGeneration;
+    await adminRoleCheck;
+    if (generation !== authGeneration) return;
     await Promise.all([refreshCenters(), refreshAnnouncements(), refreshAuditLogs()]);
 }
 
@@ -142,15 +172,24 @@ async function refreshAnnouncements() {
 
 async function refreshAuditLogs() {
     const tbody = document.getElementById("auditLogsBody");
+    if (!isSuperAdmin) {
+        auditLogs = [];
+        renderAuditLogsTable();
+        renderOverviewActivity();
+        return;
+    }
+    const generation = authGeneration;
     try {
         const snapshot = await window.db.collection(AUDIT_LOGS_COLLECTION)
             .orderBy("timestamp", "desc")
             .limit(50)
             .get();
+        if (generation !== authGeneration || !isSuperAdmin) return;
         auditLogs = snapshot.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
         renderAuditLogsTable();
         renderOverviewActivity();
     } catch (err) {
+        if (generation !== authGeneration || !isSuperAdmin) return;
         auditLogs = [];
         renderAuditLogsTable();
         renderOverviewActivity();
