@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PAGASA_OWNER, writePagasaAlerts } from "../src/pagasa/write.mjs";
+import { validateAnnouncement } from "../src/validate.mjs";
 
 const NOW = new Date("2026-12-26T00:00:00Z");
 const FUTURE = "2026-12-27T00:00:00+08:00";
@@ -12,10 +13,11 @@ const info = ({
   headline = "SYNTHETIC warning",
   event = "SYNTHETIC flood advisory",
   description = "Synthetic description.",
+  responseType = "Prepare",
 } = {}) => ({
   category: "Met",
   event,
-  responseType: "Prepare",
+  responseType,
   urgency: "Future",
   severity: "Severe",
   certainty: "Likely",
@@ -379,4 +381,200 @@ test("a same-severity update persists state without pushing again", async () => 
   assert.equal(stored.latestMessageId, "update-1");
   assert.equal(stored.latestSent, "2026-12-26T02:00:00+08:00");
   assert.ok(stored.messageIds.includes("update-1"));
+});
+
+test("only actual Alert, Update and Cancel messages create or update documents", async () => {
+  const ignored = [
+    { status: "Test" },
+    { status: "Exercise" },
+    { status: "Draft" },
+    { msgType: "Test" },
+    { msgType: "Exercise" },
+    { msgType: "Draft" },
+    { msgType: "Ack" },
+    { msgType: "Error" },
+  ];
+  for (const override of ignored) {
+    const db = fakeDb();
+    const sent = [];
+    const summary = await writePagasaAlerts(
+      db,
+      [alert("ignored-1", override)],
+      "publish",
+      options({ messaging: fakeMessaging(sent) }),
+    );
+
+    assert.equal(summary.written, 0, JSON.stringify(override));
+    assert.equal(db.docs.size, 0, JSON.stringify(override));
+    assert.equal(db.writes.length, 0, JSON.stringify(override));
+    assert.equal(db.logs.length, 0, JSON.stringify(override));
+    assert.equal(sent.length, 0, JSON.stringify(override));
+  }
+
+  for (const msgType of ["Alert", "Update", "Cancel"]) {
+    const db = fakeDb(msgType === "Cancel" ? { "pagasa-root-1": seedDoc() } : {});
+    const message = alert("ok-1", {
+      msgType,
+      references: msgType === "Cancel" ? ref("root-1") : "",
+      infos: msgType === "Cancel" ? [] : [info()],
+    });
+    const summary = await writePagasaAlerts(
+      db,
+      [message],
+      "publish",
+      options({ messaging: fakeMessaging([]) }),
+    );
+
+    assert.equal(summary.written, 1, msgType);
+  }
+});
+
+test("long PAGASA titles and bodies are truncated to fit validation", async () => {
+  const db = fakeDb();
+  const longTitle = "T".repeat(500);
+  const longBody = "B".repeat(5000);
+  const longAlert = alert("long-1", {
+    infos: [info({ headline: longTitle, description: longBody, instruction: "" })],
+  });
+
+  const summary = await writePagasaAlerts(db, [longAlert], "draft", options());
+
+  assert.equal(summary.written, 1);
+  const stored = db.docs.get("pagasa-long-1");
+  assert.ok(stored.title.length > 0 && stored.title.length <= 200);
+  assert.ok(stored.body.length > 0 && stored.body.length <= 4000);
+  assert.doesNotThrow(() => validateAnnouncement(stored));
+});
+
+test("Cancel and AllClear close events permanently even when a newer active message arrives", async () => {
+  const closers = [
+    alert("close-1", {
+      msgType: "Cancel",
+      references: ref("root-1"),
+      sent: "2026-12-26T02:00:00+08:00",
+      infos: [],
+    }),
+    alert("close-1", {
+      msgType: "Update",
+      references: ref("root-1"),
+      sent: "2026-12-26T02:00:00+08:00",
+      infos: [info({ responseType: "AllClear", severity: "Minor" })],
+    }),
+  ];
+  for (const closer of closers) {
+    const db = fakeDb({ "pagasa-root-1": seedDoc() });
+    const sent = [];
+    await writePagasaAlerts(
+      db,
+      [closer],
+      "publish",
+      options({ messaging: fakeMessaging(sent) }),
+    );
+    const closed = db.docs.get("pagasa-root-1");
+    assert.equal(closed.isHistory, true);
+
+    const active = alert("reopen-1", {
+      msgType: "Update",
+      references: ref("root-1"),
+      sent: "2026-12-26T03:00:00+08:00",
+      infos: [info()],
+    });
+    const summary = await writePagasaAlerts(
+      db,
+      [active],
+      "publish",
+      options({ messaging: fakeMessaging(sent) }),
+    );
+
+    assert.equal(summary.written, 0, closer.infos.length === 0 ? "Cancel" : "AllClear");
+    assert.equal(sent.length, 0);
+    const stored = db.docs.get("pagasa-root-1");
+    assert.equal(stored.isHistory, true);
+    assert.equal(stored.latestMessageId, "close-1");
+  }
+});
+
+test("an event archived after dropping Davao City returns and pushes again", async () => {
+  const db = fakeDb({
+    "pagasa-root-1": seedDoc({ notifiedSeverity: "Emergency" }),
+  });
+  const sent = [];
+  const opts = options();
+
+  const drop = alert("update-1", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T02:00:00+08:00",
+    infos: [info({ area: "Davao del Sur", geocode: "112400000" })],
+  });
+  const dropped = await writePagasaAlerts(
+    db,
+    [drop],
+    "publish",
+    { ...opts, messaging: fakeMessaging(sent) },
+  );
+  assert.equal(dropped.written, 1);
+  assert.equal(sent.length, 0);
+  assert.equal(db.docs.get("pagasa-root-1").isHistory, true);
+
+  const back = alert("update-2", {
+    msgType: "Update",
+    references: ref("root-1"),
+    sent: "2026-12-26T03:00:00+08:00",
+    infos: [info()],
+  });
+  const returned = await writePagasaAlerts(
+    db,
+    [back],
+    "publish",
+    { ...opts, messaging: fakeMessaging(sent) },
+  );
+
+  assert.equal(returned.written, 1);
+  assert.equal(returned.pushed, 1);
+  assert.equal(sent.length, 1);
+  const stored = db.docs.get("pagasa-root-1");
+  assert.equal(stored.isHistory, false);
+  assert.equal(stored.notifiedSeverity, "Urgent");
+  assert.equal(stored.latestMessageId, "update-2");
+});
+
+test("a failed write is logged with its event ID and the run continues", async () => {
+  const base = fakeDb();
+  const db = {
+    ...base,
+    collection(name) {
+      const collection = base.collection(name);
+      if (name !== "announcements") return collection;
+      return {
+        ...collection,
+        doc(id) {
+          const ref = collection.doc(id);
+          if (id !== "pagasa-fail-1") return ref;
+          return {
+            ...ref,
+            async set() {
+              throw new Error("write denied");
+            },
+          };
+        },
+      };
+    },
+  };
+  const sent = [];
+  const opts = options({ messaging: fakeMessaging(sent) });
+
+  const summary = await writePagasaAlerts(
+    db,
+    [alert("fail-1"), alert("ok-1")],
+    "publish",
+    opts,
+  );
+
+  assert.equal(summary.failed, 1);
+  assert.equal(summary.written, 1);
+  assert.equal(summary.pushed, 1);
+  assert.ok(opts.logs.some((line) => line.includes("fail-1")));
+  assert.equal(base.docs.has("pagasa-fail-1"), false);
+  assert.equal(base.docs.has("pagasa-ok-1"), true);
 });

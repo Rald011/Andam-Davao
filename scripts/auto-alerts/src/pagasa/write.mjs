@@ -10,9 +10,13 @@ export const PAGASA_ADMIN_ID = "pagasa-auto-alerts";
 export const PAGASA_ADMIN_NAME = "PAGASA auto-alerts";
 
 const SEVERITY_ORDER = ["Advisory", "Urgent", "Emergency"];
+const MAX_PAGASA_TITLE_LENGTH = 120;
+const MAX_PAGASA_BODY_LENGTH = 2000;
+const ALLOWED_MESSAGE_TYPES = new Set(["alert", "update", "cancel"]);
 
 const normalizedText = (value) => String(value ?? "").trim().toLowerCase();
 const text = (value) => String(value ?? "").trim();
+const fitText = (value, max) => value.length <= max ? value : value.slice(0, max);
 
 export function pagasaDocId(eventId) {
   if (eventId === null || eventId === undefined || String(eventId).trim() === "") {
@@ -80,17 +84,18 @@ async function loadStoredEvents(db) {
     .map(toStoredEvent);
 }
 
-function buildAnnouncement(alert, decision, existing, mode, serverTimestamp) {
+function buildAnnouncement(alert, decision, existing, mode, serverTimestamp, { reopened = false } = {}) {
   const info = chooseCityInfo(alert) ??
     (Array.isArray(alert?.infos) ? alert.infos[0] : null);
-  const title = text(info?.headline) || text(info?.event) ||
-    text(existing?.title) || text(alert?.identifier);
+  const title = fitText(text(info?.headline) || text(info?.event) ||
+    text(existing?.title) || text(alert?.identifier), MAX_PAGASA_TITLE_LENGTH);
   const description = text(info?.description);
   const instruction = text(info?.instruction);
-  const body = [description, instruction].filter(Boolean).join("\n\n") ||
+  const bodyText = [description, instruction].filter(Boolean).join("\n\n") ||
     [text(info?.event), text(info?.headline)].filter(Boolean).join(": ") ||
     text(existing?.body) ||
     title;
+  const body = fitText(bodyText, MAX_PAGASA_BODY_LENGTH);
   const web = text(info?.web);
   const sourceUrl = /^https?:\/\//i.test(web) ? web : (existing?.sourceUrl ?? "");
   const expiresAt = decision.expires
@@ -116,7 +121,13 @@ function buildAnnouncement(alert, decision, existing, mode, serverTimestamp) {
     messageIds: Array.isArray(decision.messageIds) ? [...decision.messageIds] : [],
     pushPending: false,
   };
-  if (existing?.isHistory) data.isHistory = true;
+  if (reopened) {
+    data.isHistory = false;
+    data.closed = false;
+    data.notifiedSeverity = null;
+  } else if (existing?.isHistory) {
+    data.isHistory = true;
+  }
   if (text(alert?.msgType)) data.msgType = text(alert.msgType);
   if (status === "published" && existing?.status !== "published") {
     if (typeof serverTimestamp !== "function") {
@@ -173,6 +184,12 @@ export async function writePagasaDecision(db, decision, options = {}) {
     return { written: false, skipped: true, pushed: false, reason: "stale" };
   }
 
+  const alert = options.alert ?? findAlert(alerts, decision);
+  if (normalizedText(alert?.status) !== "actual" ||
+    !ALLOWED_MESSAGE_TYPES.has(normalizedText(alert?.msgType))) {
+    return { written: false, skipped: true, pushed: false, reason: "ignored message" };
+  }
+
   const stored = Array.isArray(options.storedEvents)
     ? options.storedEvents.find((event) => String(event?.eventId) === String(decision.eventId))
     : null;
@@ -193,7 +210,6 @@ export async function writePagasaDecision(db, decision, options = {}) {
     existing = null;
   }
 
-  const alert = options.alert ?? findAlert(alerts, decision);
   const archive = decision.action === "history" ||
     decision.history === true ||
     Boolean(existing && !decision.relevant);
@@ -203,10 +219,14 @@ export async function writePagasaDecision(db, decision, options = {}) {
   }
 
   if (archive) {
+    const closesEvent = decision.action === "history" ||
+      decision.lifecycle === "cancel" ||
+      decision.lifecycle === "allClear";
     const data = {
       owner: PAGASA_OWNER,
       eventId: decision.eventId,
       isHistory: true,
+      closed: closesEvent,
       latestSent: latestSentValue(decision, alert, existing),
       latestMessageId: decision.latestMessageId,
       messageIds: Array.isArray(decision.messageIds) ? [...decision.messageIds] : [],
@@ -222,7 +242,21 @@ export async function writePagasaDecision(db, decision, options = {}) {
     return { written: true, skipped: false, pushed: false, action };
   }
 
-  const built = buildAnnouncement(alert, decision, existing, mode, serverTimestamp);
+  const reopened = decision.reopen === true ||
+    Boolean(
+      existing?.isHistory &&
+      decision.action !== "history" &&
+      decision.relevant === true &&
+      decision.history !== true,
+    );
+  const built = buildAnnouncement(
+    alert,
+    decision,
+    existing,
+    mode,
+    serverTimestamp,
+    { reopened },
+  );
   const data = built.data;
   const shouldNotify = mode === "publish" && decision.notify === true && data.isHistory !== true;
   data.pushPending = shouldNotify;
@@ -243,7 +277,7 @@ export async function writePagasaDecision(db, decision, options = {}) {
     return { written: true, skipped: false, pushed: false, pending: true, action: built.action };
   }
 
-  const previousSeverity = existing?.notifiedSeverity;
+  const previousSeverity = reopened ? null : existing?.notifiedSeverity;
   const notifiedSeverity = previousSeverity &&
     SEVERITY_ORDER.indexOf(previousSeverity) > SEVERITY_ORDER.indexOf(decision.severity)
     ? previousSeverity
@@ -282,19 +316,26 @@ export async function writePagasaAlerts(db, alerts, mode, options = {}) {
 
   const summary = { written: 0, skipped: 0, pushed: 0, failed: 0 };
   for (const decision of decisions) {
-    const result = await writePagasaDecision(db, decision, {
-      ...options,
-      mode,
-      alerts,
-      now,
-      log,
-      storedEvents: planEvents,
-      existingByEventId,
-    });
-    if (result.written) summary.written += 1;
-    else summary.skipped += 1;
-    if (result.pushed) summary.pushed += 1;
-    if (result.pending) summary.failed += 1;
+    try {
+      const result = await writePagasaDecision(db, decision, {
+        ...options,
+        mode,
+        alerts,
+        now,
+        log,
+        storedEvents: planEvents,
+        existingByEventId,
+      });
+      if (result.written) summary.written += 1;
+      else summary.skipped += 1;
+      if (result.pushed) summary.pushed += 1;
+      if (result.pending) summary.failed += 1;
+    } catch (error) {
+      summary.failed += 1;
+      log(
+        `pagasa write failed: eventId=${decision.eventId} error=${error?.message ?? error}`,
+      );
+    }
   }
   return summary;
 }

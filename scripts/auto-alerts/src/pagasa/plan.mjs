@@ -258,7 +258,15 @@ export function planPagasaAlerts(
       (!stored?.latestMessageId || stored.latestMessageId === alert.identifier);
     const stale = Boolean(storedLatest) && (!sent || sent.getTime() <= storedLatest.getTime());
     const relevant = history ? Boolean(stored) : mapped.relevant;
-    const notifiedSeverity = stored?.notifiedSeverity;
+    const storedLifecycle = normalizedText(stored?.lifecycle);
+    const storedClosed = stored?.closed === true ||
+      normalizedText(stored?.msgType) === "cancel" ||
+      storedLifecycle === "cancel" ||
+      storedLifecycle === "allclear";
+    const closed = storedClosed && !history;
+    const storedHistory = Boolean(stored?.history ?? stored?.isHistory);
+    const reopen = storedHistory && !storedClosed && !history && !stale && mapped.relevant;
+    const notifiedSeverity = reopen ? null : stored?.notifiedSeverity;
 
     let notify = false;
     let reason = "notRelevant";
@@ -267,6 +275,9 @@ export function planPagasaAlerts(
     if (olderThanLatest) {
       action = "stale";
       reason = "stale";
+    } else if (closed) {
+      action = "stale";
+      reason = "closed";
     } else if (history) {
       action = "history";
       reason = "history";
@@ -278,7 +289,7 @@ export function planPagasaAlerts(
       reason = "stale";
     } else if (!mapped.notifyEligible) {
       reason = mapped.relevant ? "notEligible" : "notRelevant";
-    } else if (!stored) {
+    } else if (!stored || reopen) {
       notify = true;
       reason = "firstUrgentOrEmergency";
     } else {
@@ -299,14 +310,15 @@ export function planPagasaAlerts(
       action,
       lifecycle,
       relevant,
-      severity: history ? "Advisory" : mapped.severity,
-      expires: cityInfo ? mapped.expires : null,
-      expired: history ? true : mapped.expired,
-      history: history || (stale ? Boolean(stored?.history) : false),
+      severity: history || closed ? "Advisory" : mapped.severity,
+      expires: history || closed ? null : cityInfo ? mapped.expires : null,
+      expired: history || closed ? true : mapped.expired,
+      history: history || closed || (stale ? storedHistory : false),
       notify,
       reason,
       sent,
       stale,
+      reopen,
       missingReference: resolution.missingReference,
       resolution,
       resolutionRoot: currentOwner,
